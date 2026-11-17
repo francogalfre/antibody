@@ -1,0 +1,32 @@
+{
+  "name": "@antibody/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./case": "./zod/case.ts",
+    "./configuration": "./zod/configuration.ts",
+    "./finding": "./zod/finding.ts",
+    "./group": "./zod/group.ts",
+    "./harness": "./zod/harness.ts",
+    "./memory": "./zod/memory.ts",
+    "./patch": "./zod/patch.ts",
+    "./report": "./zod/report.ts",
+    "./state": "./zod/state.ts"
+  },
+  "scripts": {
+    "generate": "uv run python -m antibody.contracts.export.run && bun generate.ts && oxfmt --config ../configuration/oxfmt.json --write schema zod",
+    "lint": "uv run ruff check src tests",
+    "format": "uv run ruff format src tests",
+    "check:format": "uv run ruff format --check src tests",
+    "check:types": "uv run pyright src tests && tsc",
+    "test": "uv run pytest tests"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@antibody/configuration": "workspace:*",
+    "json-schema-to-zod": "2.8.1"
+  }
+}

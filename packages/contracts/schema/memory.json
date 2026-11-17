@@ -1,0 +1,40 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "sections": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "enum": [
+              "overview",
+              "stack",
+              "commands",
+              "conventions",
+              "decisions",
+              "rejected",
+              "questions"
+            ],
+            "title": "MemorySectionName",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": ["name", "lines"],
+        "title": "MemorySection",
+        "type": "object"
+      },
+      "title": "Sections",
+      "type": "array"
+    }
+  },
+  "required": ["sections"],
+  "title": "MemoryFile",
+  "type": "object"
+}

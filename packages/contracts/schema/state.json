@@ -1,0 +1,112 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1,
+      "default": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "cursor": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Cursor"
+    },
+    "seen_groups": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "fingerprint": {
+            "title": "Fingerprint",
+            "type": "string"
+          },
+          "first_seen_at": {
+            "format": "date-time",
+            "title": "First Seen At",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "pull_request_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pull Request Url"
+          }
+        },
+        "required": ["fingerprint", "first_seen_at", "last_seen_at", "pull_request_url"],
+        "title": "SeenGroup",
+        "type": "object"
+      },
+      "title": "Seen Groups",
+      "type": "array"
+    },
+    "tracked_rules": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "group_fingerprint": {
+            "title": "Group Fingerprint",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "findings_before_count": {
+            "minimum": 0,
+            "title": "Findings Before Count",
+            "type": "integer"
+          },
+          "findings_after_count": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Findings After Count"
+          }
+        },
+        "required": [
+          "path",
+          "group_fingerprint",
+          "created_at",
+          "findings_before_count",
+          "findings_after_count"
+        ],
+        "title": "TrackedRule",
+        "type": "object"
+      },
+      "title": "Tracked Rules",
+      "type": "array"
+    }
+  },
+  "title": "StateFile",
+  "type": "object"
+}

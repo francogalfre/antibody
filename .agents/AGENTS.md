@@ -11,6 +11,7 @@ All project documentation lives in `documentation/`. There is no other source of
 | `documentation/code.md` | Naming, one-word files, docstrings, separated schemas, small functions, imports, types, anti-slop | writing any line of code |
 | `documentation/agent.md` | Antibody's own agent: inputs, fix ladder, write allowlist, memory, critic, skills | touching `packages/agent`, `packages/harness` or `packages/memory` |
 | `documentation/security.md` | Threat model, the three-job split, allowlist enforcement | touching workflows, the agent, publish or secrets |
+| `documentation/design.md` | Visual system: palette (red means problem, stone means immunity), typography, components, logo, voice, PR style | any UI, copy, image, README or pull request text |
 | `documentation/workflow.md` | Commands, hooks, branches, commits, pull requests, closing out a change | committing or opening a pull request |
 | `documentation/plan.md` | Waves, owners, done criteria | starting a new piece of work |
 
@@ -18,8 +19,9 @@ All project documentation lives in `documentation/`. There is no other source of
 
 - Work on a branch named `<type>/<what-it-does>`, never on `main`. Every change ends in a pull request to `main`.
 - Commits are one-line conventional commits. No body, no footer, no co-author line. Pull requests carry no co-author line and no "Generated with Claude Code" attribution.
-- No comments in TypeScript. In Python, only a short module docstring and Google-style docstrings on public functions.
-- Types live in `schema.py`, behavior lives in its own one-word module, one function does one thing.
+- No comments in TypeScript. In Python, docstrings only on functions (Google style), never on modules, classes or packages.
+- Types live in `schema.py`, enums in `enums.py`, behavior in its own one-word module, one function does one thing.
+- Never open a pull request before the user has reviewed the code and approved it.
 - Never use the em dash character.
 - When a decision is not covered, resolve it from the principles in `documentation/`, then write it down in `engineering.md` under locked decisions with the date.
 

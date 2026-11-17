@@ -1,0 +1,67 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1,
+      "default": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "lookback_in_days": {
+      "default": 90,
+      "maximum": 365,
+      "minimum": 1,
+      "title": "Lookback In Days",
+      "type": "integer"
+    },
+    "minimum_pull_requests_per_group": {
+      "default": 3,
+      "minimum": 2,
+      "title": "Minimum Pull Requests Per Group",
+      "type": "integer"
+    },
+    "sources": {
+      "default": ["coderabbit", "greptile", "copilot", "bot", "human", "ci"],
+      "items": {
+        "enum": ["coderabbit", "greptile", "copilot", "bot", "human", "ci"],
+        "title": "FindingSource",
+        "type": "string"
+      },
+      "title": "Sources",
+      "type": "array"
+    },
+    "ignored_authors": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Ignored Authors",
+      "type": "array"
+    },
+    "model_preset": {
+      "enum": ["economy", "balanced", "max"],
+      "title": "ModelPreset",
+      "type": "string",
+      "default": "balanced"
+    },
+    "model_provider": {
+      "default": "anthropic",
+      "title": "Model Provider",
+      "type": "string"
+    },
+    "budget_in_dollars_per_run": {
+      "default": 1.0,
+      "exclusiveMinimum": 0,
+      "maximum": 100,
+      "title": "Budget In Dollars Per Run",
+      "type": "number"
+    },
+    "is_dry_run": {
+      "default": true,
+      "title": "Is Dry Run",
+      "type": "boolean"
+    }
+  },
+  "title": "AntibodyConfiguration",
+  "type": "object"
+}

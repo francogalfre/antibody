@@ -1,5 +1,3 @@
-"""Entry point that regenerates the committed JSON Schema files."""
-
 from pathlib import Path
 
 from antibody.contracts.export.write import write_schemas

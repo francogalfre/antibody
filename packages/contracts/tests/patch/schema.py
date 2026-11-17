@@ -1,5 +1,3 @@
-"""Tests for the patch models."""
-
 import pytest
 from pydantic import JsonValue, ValidationError
 

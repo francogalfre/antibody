@@ -1,13 +1,11 @@
 {
   "additionalProperties": false,
-  "description": "A proposed harness improvement for one group.",
   "properties": {
     "group_fingerprint": {
       "title": "Group Fingerprint",
       "type": "string"
     },
     "fix_kind": {
-      "description": "The kind of harness improvement a patch makes.",
       "enum": [
         "edit_rule",
         "add_scoped_rule",
@@ -31,14 +29,12 @@
     "files": {
       "items": {
         "additionalProperties": false,
-        "description": "One file change inside a patch.",
         "properties": {
           "path": {
             "title": "Path",
             "type": "string"
           },
           "action": {
-            "description": "What a patch does to one file.",
             "enum": ["create", "replace", "delete"],
             "title": "PatchAction",
             "type": "string"

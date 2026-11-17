@@ -1,6 +1,5 @@
 {
   "additionalProperties": false,
-  "description": "Settings a repository gives Antibody.",
   "properties": {
     "version": {
       "const": 1,
@@ -24,7 +23,6 @@
     "sources": {
       "default": ["coderabbit", "greptile", "copilot", "bot", "human", "ci"],
       "items": {
-        "description": "Who produced a finding.",
         "enum": ["coderabbit", "greptile", "copilot", "bot", "human", "ci"],
         "title": "FindingSource",
         "type": "string"
@@ -41,7 +39,6 @@
       "type": "array"
     },
     "model_preset": {
-      "description": "How much to spend on model quality.",
       "enum": ["economy", "balanced", "max"],
       "title": "ModelPreset",
       "type": "string",

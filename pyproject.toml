@@ -34,7 +34,7 @@ select = [
   "I", "ISC", "N", "PERF", "PGH", "PIE", "PL", "PT", "PTH", "RET", "RSE", "RUF", "S", "SIM",
   "SLF", "T20", "TC", "TID", "TRY", "UP", "W",
 ]
-ignore = ["D203", "D213", "COM812", "ISC001"]
+ignore = ["D100", "D101", "D104", "D105", "D106", "D107", "D203", "D213", "COM812", "ISC001"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

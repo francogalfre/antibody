@@ -1,5 +1,3 @@
-"""Tests for reference inlining."""
-
 from typing import TYPE_CHECKING
 
 from antibody.contracts.export.inline import inline_references

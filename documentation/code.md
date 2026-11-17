@@ -16,7 +16,8 @@ The goal: a stranger can read the agent in an afternoon. Long explicit names, sm
 - **300 lines per file, maximum. Aim for under 150.** When a file grows, split it into a folder of one-word modules.
 - **One concept per module.** `check.py` exports the check and its private helpers, nothing else.
 - **Organize by feature, then by role.** A feature is a subfolder. Inside it:
-  - `schema.py`: the feature's models, protocols, enums and type aliases. No behavior beyond validation.
+  - `schema.py`: the feature's models, protocols and type aliases. No behavior beyond validation.
+  - `enums.py`: the feature's enums, kept out of `schema.py` so the schema stays short.
   - one-word constant modules such as `patterns.py` or `limits.py`: named constants.
   - one module per behavior, named after what it does: `check.py`, `parse.py`, `render.py`.
 - Behavior modules never declare models, and schema modules never perform I/O.
@@ -48,21 +49,14 @@ The goal: a stranger can read the agent in an afternoon. Long explicit names, sm
 
 **TypeScript: zero comments.** No line comments, no block comments, no JSDoc, no TODO, no `eslint-disable`, no `@ts-ignore`, no `@ts-expect-error`.
 
-**Python: docstrings only, short and plain.**
+**Python: docstrings on functions only, short and plain.**
 
-- Every module starts with a docstring of one to three short lines: what the module does and, when it is not obvious, what it does not do.
-- Every public function and class has a Google-style docstring: one summary line, then `Args`, `Returns` and `Raises` when they apply. Keep it short. Say what the caller needs to know, not how the body works.
+- Docstrings go on functions and methods, nowhere else. No module docstrings, no class docstrings, no package docstrings. The name of the file, the folder and the class already say what they are.
+- Every public function and method has a Google-style docstring: one summary line, then `Args`, `Returns` and `Raises` when they apply. Keep it short. Say what the caller needs to know, not how the body works.
 - No inline `#` comments, no commented-out code, no TODO, no `# noqa`, no `# type: ignore`, no `# pyright: ignore`. The only exception is a one-line "why" where a name cannot carry it.
 - If code seems to need a comment, the fix is a better name, a smaller function or a named constant.
 
 ```python
-"""Decide whether Antibody may write a path."""
-
-from pathlib import PurePosixPath
-
-from antibody.harness.allowlist.patterns import WRITABLE_PATTERNS
-
-
 def is_path_writable(path: PurePosixPath) -> bool:
     """Tell whether a repository-relative path is inside the write allowlist.
 

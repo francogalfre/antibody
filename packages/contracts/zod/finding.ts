@@ -3,12 +3,8 @@ import { z } from "zod";
 export const findingSchema = z
   .object({
     id: z.string(),
-    source: z
-      .enum(["coderabbit", "greptile", "copilot", "bot", "human", "ci"])
-      .describe("Who produced a finding."),
-    origin: z
-      .enum(["review_thread", "review", "issue_comment", "check_annotation"])
-      .describe("Where on GitHub a finding was read from."),
+    source: z.enum(["coderabbit", "greptile", "copilot", "bot", "human", "ci"]),
+    origin: z.enum(["review_thread", "review", "issue_comment", "check_annotation"]),
     repository: z.string().regex(new RegExp("^[\\w.-]+/[\\w.-]+$")),
     pull_request_number: z.number().int().gte(1),
     author_login: z.string(),
@@ -18,6 +14,6 @@ export const findingSchema = z
     url: z.string(),
     created_at: z.string().datetime({ offset: true }),
   })
-  .strict()
-  .describe("One review comment or CI failure.");
+  .strict();
+
 export type FindingSchema = z.infer<typeof findingSchema>;

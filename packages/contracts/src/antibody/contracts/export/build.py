@@ -1,5 +1,3 @@
-"""Build the self-contained JSON Schema of one contract model."""
-
 from pydantic import JsonValue
 
 from antibody.contracts.base.model import ContractModel

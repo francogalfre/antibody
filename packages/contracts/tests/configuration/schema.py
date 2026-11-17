@@ -1,7 +1,6 @@
-"""Tests for the configuration defaults."""
-
-from antibody.contracts.configuration.schema import AntibodyConfiguration, ModelPreset
-from antibody.contracts.finding.schema import FindingSource
+from antibody.contracts.configuration.enums import ModelPreset
+from antibody.contracts.configuration.schema import AntibodyConfiguration
+from antibody.contracts.finding.enums import FindingSource
 
 
 def test_empty_configuration_uses_defaults() -> None:

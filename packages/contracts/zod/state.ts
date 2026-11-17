@@ -13,8 +13,7 @@ export const stateSchema = z
             last_seen_at: z.string().datetime({ offset: true }),
             pull_request_url: z.union([z.string(), z.null()]),
           })
-          .strict()
-          .describe("A group Antibody has already handled."),
+          .strict(),
       )
       .default([]),
     tracked_rules: z
@@ -27,11 +26,10 @@ export const stateSchema = z
             findings_before_count: z.number().int().gte(0),
             findings_after_count: z.union([z.number().int().gte(0), z.null()]),
           })
-          .strict()
-          .describe("A rule Antibody added and keeps measuring."),
+          .strict(),
       )
       .default([]),
   })
-  .strict()
-  .describe("The whole state file.");
+  .strict();
+
 export type StateSchema = z.infer<typeof stateSchema>;

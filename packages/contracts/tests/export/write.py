@@ -1,5 +1,3 @@
-"""Tests for writing the JSON Schema files."""
-
 from pathlib import Path
 
 from antibody.contracts.export.registry import EXPORTED_MODELS

@@ -5,23 +5,20 @@ export const memorySchema = z
     sections: z.array(
       z
         .object({
-          name: z
-            .enum([
-              "overview",
-              "stack",
-              "commands",
-              "conventions",
-              "decisions",
-              "rejected",
-              "questions",
-            ])
-            .describe("The fixed sections of the memory file."),
+          name: z.enum([
+            "overview",
+            "stack",
+            "commands",
+            "conventions",
+            "decisions",
+            "rejected",
+            "questions",
+          ]),
           lines: z.array(z.string()),
         })
-        .strict()
-        .describe("One named section and its lines."),
+        .strict(),
     ),
   })
-  .strict()
-  .describe("The whole memory file.");
+  .strict();
+
 export type MemorySchema = z.infer<typeof memorySchema>;

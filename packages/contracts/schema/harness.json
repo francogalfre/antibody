@@ -1,13 +1,11 @@
 {
   "additionalProperties": false,
-  "description": "A harness file read from the repository.",
   "properties": {
     "path": {
       "title": "Path",
       "type": "string"
     },
     "kind": {
-      "description": "The role a harness file plays.",
       "enum": [
         "agents_instructions",
         "claude_instructions",

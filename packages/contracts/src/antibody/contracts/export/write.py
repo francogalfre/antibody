@@ -1,5 +1,3 @@
-"""Write the JSON Schema files of every exported model."""
-
 import json
 from pathlib import Path
 

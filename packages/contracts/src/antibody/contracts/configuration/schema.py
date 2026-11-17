@@ -1,6 +1,3 @@
-"""Model for the user's configuration file."""
-
-from enum import StrEnum
 from typing import Literal
 
 from pydantic import Field
@@ -14,20 +11,11 @@ from antibody.contracts.configuration.defaults import (
     MAXIMUM_BUDGET_IN_DOLLARS_PER_RUN,
     MAXIMUM_LOOKBACK_IN_DAYS,
 )
-from antibody.contracts.finding.schema import FindingSource
-
-
-class ModelPreset(StrEnum):
-    """How much to spend on model quality."""
-
-    ECONOMY = "economy"
-    BALANCED = "balanced"
-    MAX = "max"
+from antibody.contracts.configuration.enums import ModelPreset
+from antibody.contracts.finding.enums import FindingSource
 
 
 class AntibodyConfiguration(ContractModel):
-    """Settings a repository gives Antibody."""
-
     version: Literal[1] = 1
     lookback_in_days: int = Field(
         default=DEFAULT_LOOKBACK_IN_DAYS, ge=1, le=MAXIMUM_LOOKBACK_IN_DAYS

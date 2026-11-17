@@ -1,5 +1,3 @@
-"""Replace local references in a JSON Schema with the definitions they point to."""
-
 from pydantic import JsonValue
 
 DEFINITIONS_KEY = "$defs"

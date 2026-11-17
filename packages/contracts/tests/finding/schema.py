@@ -1,5 +1,3 @@
-"""Tests for the finding model."""
-
 import pytest
 from pydantic import JsonValue, ValidationError
 

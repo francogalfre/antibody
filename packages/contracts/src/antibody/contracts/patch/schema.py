@@ -1,11 +1,9 @@
-"""Models for the file changes the agent proposes."""
-
-from enum import StrEnum
 from typing import Self
 
 from pydantic import Field, model_validator
 
 from antibody.contracts.base.model import ContractModel
+from antibody.contracts.patch.enums import FixKind, PatchAction
 from antibody.contracts.patch.limits import TITLE_MAX_LENGTH
 from antibody.contracts.patch.messages import (
     DELETE_WITH_CONTENT_MESSAGE,
@@ -13,28 +11,7 @@ from antibody.contracts.patch.messages import (
 )
 
 
-class PatchAction(StrEnum):
-    """What a patch does to one file."""
-
-    CREATE = "create"
-    REPLACE = "replace"
-    DELETE = "delete"
-
-
-class FixKind(StrEnum):
-    """The kind of harness improvement a patch makes."""
-
-    EDIT_RULE = "edit_rule"
-    ADD_SCOPED_RULE = "add_scoped_rule"
-    INSTALL_SKILL = "install_skill"
-    WRITE_SKILL = "write_skill"
-    TUNE_REVIEWER = "tune_reviewer"
-    DELETE_RULE = "delete_rule"
-
-
 class PatchFile(ContractModel):
-    """One file change inside a patch."""
-
     path: str
     action: PatchAction
     content: str | None
@@ -58,8 +35,6 @@ class PatchFile(ContractModel):
 
 
 class Patch(ContractModel):
-    """A proposed harness improvement for one group."""
-
     group_fingerprint: str
     fix_kind: FixKind
     title: str = Field(max_length=TITLE_MAX_LENGTH)

@@ -1,6 +1,5 @@
 {
   "additionalProperties": false,
-  "description": "Everything the agent needs to decide a fix for one group.",
   "properties": {
     "repository": {
       "pattern": "^[\\w.-]+/[\\w.-]+$",
@@ -9,7 +8,6 @@
     },
     "group": {
       "additionalProperties": false,
-      "description": "Findings that describe the same recurring problem.",
       "properties": {
         "id": {
           "title": "Id",
@@ -26,20 +24,17 @@
         "findings": {
           "items": {
             "additionalProperties": false,
-            "description": "One review comment or CI failure.",
             "properties": {
               "id": {
                 "title": "Id",
                 "type": "string"
               },
               "source": {
-                "description": "Who produced a finding.",
                 "enum": ["coderabbit", "greptile", "copilot", "bot", "human", "ci"],
                 "title": "FindingSource",
                 "type": "string"
               },
               "origin": {
-                "description": "Where on GitHub a finding was read from.",
                 "enum": ["review_thread", "review", "issue_comment", "check_annotation"],
                 "title": "FindingOrigin",
                 "type": "string"
@@ -128,14 +123,12 @@
     "harness_files": {
       "items": {
         "additionalProperties": false,
-        "description": "A harness file read from the repository.",
         "properties": {
           "path": {
             "title": "Path",
             "type": "string"
           },
           "kind": {
-            "description": "The role a harness file plays.",
             "enum": [
               "agents_instructions",
               "claude_instructions",
@@ -163,15 +156,12 @@
     },
     "memory": {
       "additionalProperties": false,
-      "description": "The whole memory file.",
       "properties": {
         "sections": {
           "items": {
             "additionalProperties": false,
-            "description": "One named section and its lines.",
             "properties": {
               "name": {
-                "description": "The fixed sections of the memory file.",
                 "enum": [
                   "overview",
                   "stack",

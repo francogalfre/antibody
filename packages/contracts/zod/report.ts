@@ -17,12 +17,8 @@ export const reportSchema = z
               z
                 .object({
                   id: z.string(),
-                  source: z
-                    .enum(["coderabbit", "greptile", "copilot", "bot", "human", "ci"])
-                    .describe("Who produced a finding."),
-                  origin: z
-                    .enum(["review_thread", "review", "issue_comment", "check_annotation"])
-                    .describe("Where on GitHub a finding was read from."),
+                  source: z.enum(["coderabbit", "greptile", "copilot", "bot", "human", "ci"]),
+                  origin: z.enum(["review_thread", "review", "issue_comment", "check_annotation"]),
                   repository: z.string().regex(new RegExp("^[\\w.-]+/[\\w.-]+$")),
                   pull_request_number: z.number().int().gte(1),
                   author_login: z.string(),
@@ -32,29 +28,25 @@ export const reportSchema = z
                   url: z.string(),
                   created_at: z.string().datetime({ offset: true }),
                 })
-                .strict()
-                .describe("One review comment or CI failure."),
+                .strict(),
             )
             .min(1),
           pull_request_count: z.number().int().gte(1),
         })
-        .strict()
-        .describe("Findings that describe the same recurring problem."),
+        .strict(),
     ),
     patches: z.array(
       z
         .object({
           group_fingerprint: z.string(),
-          fix_kind: z
-            .enum([
-              "edit_rule",
-              "add_scoped_rule",
-              "install_skill",
-              "write_skill",
-              "tune_reviewer",
-              "delete_rule",
-            ])
-            .describe("The kind of harness improvement a patch makes."),
+          fix_kind: z.enum([
+            "edit_rule",
+            "add_scoped_rule",
+            "install_skill",
+            "write_skill",
+            "tune_reviewer",
+            "delete_rule",
+          ]),
           title: z.string().max(72),
           summary: z.string(),
           files: z
@@ -62,23 +54,19 @@ export const reportSchema = z
               z
                 .object({
                   path: z.string(),
-                  action: z
-                    .enum(["create", "replace", "delete"])
-                    .describe("What a patch does to one file."),
+                  action: z.enum(["create", "replace", "delete"]),
                   content: z.union([z.string(), z.null()]),
                 })
-                .strict()
-                .describe("One file change inside a patch."),
+                .strict(),
             )
             .min(1),
           evidence_urls: z.array(z.string()).min(1),
         })
-        .strict()
-        .describe("A proposed harness improvement for one group."),
+        .strict(),
     ),
     skipped_group_fingerprints: z.array(z.string()),
     cost_in_dollars: z.number().gte(0),
   })
-  .strict()
-  .describe("What one run found, proposed and spent.");
+  .strict();
+
 export type ReportSchema = z.infer<typeof reportSchema>;

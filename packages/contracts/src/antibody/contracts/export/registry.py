@@ -1,5 +1,3 @@
-"""The contract models exported to JSON Schema, keyed by file name."""
-
 from collections.abc import Mapping
 
 from antibody.contracts.base.model import ContractModel

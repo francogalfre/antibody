@@ -81,6 +81,7 @@ packages/harness/
     __init__.py
     allowlist/
       __init__.py
+      enums.py
       schema.py
       patterns.py
       check.py
@@ -91,7 +92,7 @@ packages/harness/
 
 - There is no `src/antibody/__init__.py`. Each package owns `src/antibody/<name>/`, so imports read `from antibody.harness.allowlist.check import is_path_writable`.
 - The build backend is `uv_build` with `module-name = "antibody.<name>"`.
-- Inside a package, code is organized in feature subfolders. A feature folder separates types from behavior: `schema.py` holds its models, protocols and type aliases, `patterns.py` or another one-word module holds constants, and each behavior gets its own one-word module. See [code.md](./code.md).
+- Inside a package, code is organized in feature subfolders. A feature folder separates types from behavior: `schema.py` holds its models, protocols and type aliases, `enums.py` holds its enums, `patterns.py` or another one-word module holds constants, and each behavior gets its own one-word module. See [code.md](./code.md).
 - Tests mirror the source tree under `tests/`, one test module per source module, same one-word name.
 
 ## Package boundaries
@@ -140,3 +141,6 @@ Do not reopen these. Extend what exists.
 - **2026-11-16. Python test files are one word and mirror the source.** pytest collects every `*.py` under `tests/` with `--import-mode=importlib`, so two packages can both have `tests/check.py`.
 - **2026-11-16. `apps/web` has no workspace entry yet.** Only its README exists. A workspace is created when the web phase starts.
 - **2026-11-16. Everything code-related lives in `packages/`.** The setup skill is `packages/skills` and the agent fixtures are `packages/evals`, so the root has no extra top-level folders.
+- **2026-11-16. Docstrings only on functions.** No module, class or package docstrings, so files stay short and the names carry the meaning. Ruff ignores `D100`, `D101`, `D104`, `D105`, `D106` and `D107`. This replaces the three-part module docstring from the first plan.
+- **2026-11-16. Enums live in `enums.py`.** Each feature keeps its enums next to `schema.py`, never inside it.
+- **2026-11-16. No pull requests before the user reviews the code.** An agent finishes the work, runs the checks, and stops. It opens a pull request only after the user has read the code and said yes.

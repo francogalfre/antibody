@@ -31,18 +31,26 @@ packages/contracts/
     base/
       model.py            ContractModel: frozen, rejects unknown fields
       patterns.py         shared regular expressions
-    finding/schema.py     Finding, FindingSource, FindingOrigin
+    finding/
+      schema.py           Finding
+      enums.py            FindingSource, FindingOrigin
     group/schema.py       Group of repeated findings
     case/schema.py        CaseFile handed to the agent
-    harness/schema.py     HarnessFile, HarnessFileKind
+    harness/
+      schema.py           HarnessFile
+      enums.py            HarnessFileKind
     patch/
-      schema.py           Patch, PatchFile, PatchAction, FixKind
+      schema.py           Patch, PatchFile
+      enums.py            PatchAction, FixKind
       limits.py           title length limit
       messages.py         validation error messages
-    memory/schema.py      MemoryFile, MemorySection, MemorySectionName
+    memory/
+      schema.py           MemoryFile, MemorySection
+      enums.py            MemorySectionName
     state/schema.py       StateFile, SeenGroup, TrackedRule
     configuration/
-      schema.py           AntibodyConfiguration, ModelPreset
+      schema.py           AntibodyConfiguration
+      enums.py            ModelPreset
       defaults.py         defaults and bounds
     report/schema.py      RunReport
     export/

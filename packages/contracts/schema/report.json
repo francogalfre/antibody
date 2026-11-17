@@ -1,6 +1,5 @@
 {
   "additionalProperties": false,
-  "description": "What one run found, proposed and spent.",
   "properties": {
     "repository": {
       "pattern": "^[\\w.-]+/[\\w.-]+$",
@@ -25,7 +24,6 @@
     "groups": {
       "items": {
         "additionalProperties": false,
-        "description": "Findings that describe the same recurring problem.",
         "properties": {
           "id": {
             "title": "Id",
@@ -42,20 +40,17 @@
           "findings": {
             "items": {
               "additionalProperties": false,
-              "description": "One review comment or CI failure.",
               "properties": {
                 "id": {
                   "title": "Id",
                   "type": "string"
                 },
                 "source": {
-                  "description": "Who produced a finding.",
                   "enum": ["coderabbit", "greptile", "copilot", "bot", "human", "ci"],
                   "title": "FindingSource",
                   "type": "string"
                 },
                 "origin": {
-                  "description": "Where on GitHub a finding was read from.",
                   "enum": ["review_thread", "review", "issue_comment", "check_annotation"],
                   "title": "FindingOrigin",
                   "type": "string"
@@ -147,14 +142,12 @@
     "patches": {
       "items": {
         "additionalProperties": false,
-        "description": "A proposed harness improvement for one group.",
         "properties": {
           "group_fingerprint": {
             "title": "Group Fingerprint",
             "type": "string"
           },
           "fix_kind": {
-            "description": "The kind of harness improvement a patch makes.",
             "enum": [
               "edit_rule",
               "add_scoped_rule",
@@ -178,14 +171,12 @@
           "files": {
             "items": {
               "additionalProperties": false,
-              "description": "One file change inside a patch.",
               "properties": {
                 "path": {
                   "title": "Path",
                   "type": "string"
                 },
                 "action": {
-                  "description": "What a patch does to one file.",
                   "enum": ["create", "replace", "delete"],
                   "title": "PatchAction",
                   "type": "string"

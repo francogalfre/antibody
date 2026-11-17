@@ -1,19 +1,16 @@
 {
   "additionalProperties": false,
-  "description": "One review comment or CI failure.",
   "properties": {
     "id": {
       "title": "Id",
       "type": "string"
     },
     "source": {
-      "description": "Who produced a finding.",
       "enum": ["coderabbit", "greptile", "copilot", "bot", "human", "ci"],
       "title": "FindingSource",
       "type": "string"
     },
     "origin": {
-      "description": "Where on GitHub a finding was read from.",
       "enum": ["review_thread", "review", "issue_comment", "check_annotation"],
       "title": "FindingOrigin",
       "type": "string"

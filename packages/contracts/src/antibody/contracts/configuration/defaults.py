@@ -1,5 +1,3 @@
-"""Default values and bounds for the configuration."""
-
 DEFAULT_LOOKBACK_IN_DAYS = 90
 MAXIMUM_LOOKBACK_IN_DAYS = 365
 DEFAULT_MINIMUM_PULL_REQUESTS_PER_GROUP = 3

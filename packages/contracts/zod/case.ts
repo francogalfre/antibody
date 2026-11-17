@@ -13,12 +13,8 @@ export const caseSchema = z
             z
               .object({
                 id: z.string(),
-                source: z
-                  .enum(["coderabbit", "greptile", "copilot", "bot", "human", "ci"])
-                  .describe("Who produced a finding."),
-                origin: z
-                  .enum(["review_thread", "review", "issue_comment", "check_annotation"])
-                  .describe("Where on GitHub a finding was read from."),
+                source: z.enum(["coderabbit", "greptile", "copilot", "bot", "human", "ci"]),
+                origin: z.enum(["review_thread", "review", "issue_comment", "check_annotation"]),
                 repository: z.string().regex(new RegExp("^[\\w.-]+/[\\w.-]+$")),
                 pull_request_number: z.number().int().gte(1),
                 author_login: z.string(),
@@ -28,60 +24,51 @@ export const caseSchema = z
                 url: z.string(),
                 created_at: z.string().datetime({ offset: true }),
               })
-              .strict()
-              .describe("One review comment or CI failure."),
+              .strict(),
           )
           .min(1),
         pull_request_count: z.number().int().gte(1),
       })
-      .strict()
-      .describe("Findings that describe the same recurring problem."),
+      .strict(),
     harness_files: z.array(
       z
         .object({
           path: z.string(),
-          kind: z
-            .enum([
-              "agents_instructions",
-              "claude_instructions",
-              "claude_rule",
-              "skill",
-              "cursor_rule",
-              "copilot_instructions",
-              "reviewer_configuration",
-              "memory",
-            ])
-            .describe("The role a harness file plays."),
+          kind: z.enum([
+            "agents_instructions",
+            "claude_instructions",
+            "claude_rule",
+            "skill",
+            "cursor_rule",
+            "copilot_instructions",
+            "reviewer_configuration",
+            "memory",
+          ]),
           content: z.string(),
         })
-        .strict()
-        .describe("A harness file read from the repository."),
+        .strict(),
     ),
     memory: z
       .object({
         sections: z.array(
           z
             .object({
-              name: z
-                .enum([
-                  "overview",
-                  "stack",
-                  "commands",
-                  "conventions",
-                  "decisions",
-                  "rejected",
-                  "questions",
-                ])
-                .describe("The fixed sections of the memory file."),
+              name: z.enum([
+                "overview",
+                "stack",
+                "commands",
+                "conventions",
+                "decisions",
+                "rejected",
+                "questions",
+              ]),
               lines: z.array(z.string()),
             })
-            .strict()
-            .describe("One named section and its lines."),
+            .strict(),
         ),
       })
-      .strict()
-      .describe("The whole memory file."),
+      .strict(),
   })
-  .strict()
-  .describe("Everything the agent needs to decide a fix for one group.");
+  .strict();
+
 export type CaseSchema = z.infer<typeof caseSchema>;

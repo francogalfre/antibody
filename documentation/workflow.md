@@ -41,7 +41,7 @@ Lefthook runs on every commit and push. Never bypass it with `--no-verify`.
 - Examples: `feature/write-allowlist`, `fix/review-thread-pagination`.
 - Never commit or push to `main`.
 - One branch per feature.
-- Open a pull request to `main`. Squash merge with the PR title as the commit. Delete the branch after merge.
+- Open a pull request to `main` only after the user has reviewed the code and approved it. Squash merge with the PR title as the commit. Delete the branch after merge.
 
 ## Commits
 

@@ -1,14 +1,11 @@
 {
   "additionalProperties": false,
-  "description": "The whole memory file.",
   "properties": {
     "sections": {
       "items": {
         "additionalProperties": false,
-        "description": "One named section and its lines.",
         "properties": {
           "name": {
-            "description": "The fixed sections of the memory file.",
             "enum": [
               "overview",
               "stack",

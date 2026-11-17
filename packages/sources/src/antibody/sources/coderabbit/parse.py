@@ -21,5 +21,7 @@ def parse_coderabbit_comment(candidate: Candidate, repository: str) -> Finding |
     """
     if candidate.origin is not FindingOrigin.REVIEW_THREAD:
         return None
+
     body = strip_boilerplate(ALSO_APPLIES_PATTERN.sub("", candidate.body))
+
     return build_finding(candidate, repository, FindingSource.CODERABBIT, body)

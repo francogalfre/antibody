@@ -36,6 +36,7 @@ def build_annotation_body(annotation: CheckAnnotation, check_run: CheckRun) -> s
     title = f"{annotation.title}: " if annotation.title else ""
     excerpt = build_log_excerpt(check_run)
     suffix = f"\n\n{excerpt}" if excerpt else ""
+
     return f"{title}{annotation.message}{suffix}"
 
 
@@ -56,8 +57,10 @@ def list_failure_descriptions(
         for annotation in check_run.annotations.nodes
         if annotation.annotation_level == FAILURE_ANNOTATION_LEVEL
     )
+
     if not annotations:
         return ((check_run.summary or build_log_excerpt(check_run), None, None),)
+
     return tuple(
         (
             build_annotation_body(annotation, check_run),
@@ -82,8 +85,10 @@ def build_annotation_candidates(
     """
     if check_run.completed_at is None:
         return ()
+
     url = check_run.details_url or pull_request.url
     bodies_with_locations = list_failure_descriptions(check_run)
+
     return tuple(
         Candidate(
             id=f"{check_run.id}:{index}",

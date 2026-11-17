@@ -20,6 +20,7 @@ def label_vectors(
     model.set_params(
         n_clusters=None, metric="cosine", linkage="average", distance_threshold=distance_threshold
     )
+
     return model.fit_predict(vectors).tolist()
 
 
@@ -38,4 +39,5 @@ def cluster_vectors(vectors: list[list[float]], distance_threshold: float) -> li
     """
     if len(vectors) < MINIMUM_VECTORS_TO_CLUSTER:
         return [0] * len(vectors)
+
     return label_vectors(AgglomerativeClustering(), vectors, distance_threshold)

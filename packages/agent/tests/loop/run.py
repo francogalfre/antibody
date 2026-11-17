@@ -6,6 +6,7 @@ from pydantic_ai.models.function import FunctionModel
 from pydantic_ai.models.test import TestModel
 
 from antibody.agent.critic.schema import CriticVerdict
+from antibody.agent.loop.reasons import FORBIDDEN_PATH_DROP_REASON, MODEL_BEHAVIOR_REASON
 from antibody.agent.loop.run import handle_group
 from antibody.agent.loop.schema import GroupRunInput
 from antibody.agent.outcome.schema import (
@@ -69,6 +70,7 @@ async def test_rejected_patch_is_revised_once_then_approved(
     outcome = await handle_group(make_run_input(proposer, critic, 1.0))
 
     assert outcome == PatchReady(patch=allowed_patch)
+
     assert any(
         "rule is not testable" in prompt for prompt in collect_user_prompts(proposer_received[1])
     )
@@ -109,3 +111,29 @@ async def test_token_limit_derived_from_the_budget_stops_the_run(
 
     assert isinstance(outcome, BudgetExceeded)
     assert outcome.spent_in_dollars == outcome.limit_in_dollars
+
+
+async def test_path_that_turns_forbidden_after_approval_is_dropped(
+    allowed_patch: Patch,
+    build_scripted_model: BuildScriptedModel,
+    make_run_input: MakeRunInput,
+    flip_path_policy: Callable[[GroupRunInput, Sequence[bool]], GroupRunInput],
+) -> None:
+    proposer, _ = build_scripted_model([allowed_patch])
+    critic, _ = build_scripted_model([APPROVED])
+    run_input = flip_path_policy(make_run_input(proposer, critic, 1.0), [True, False, True, False])
+
+    outcome = await handle_group(run_input)
+
+    assert outcome == PatchDropped(reasons=(FORBIDDEN_PATH_DROP_REASON,))
+
+
+async def test_model_failure_is_reported_with_a_fixed_reason(
+    forbidden_patch: Patch, build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    proposer, _ = build_scripted_model([forbidden_patch])
+    critic, _ = build_scripted_model([APPROVED])
+
+    outcome = await handle_group(make_run_input(proposer, critic, 1.0))
+
+    assert outcome == PatchDropped(reasons=(MODEL_BEHAVIOR_REASON,))

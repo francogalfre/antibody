@@ -12,7 +12,7 @@ from antibody.memory.storage.schema import TextFileSystem
 def write_state_file(
     file_system: TextFileSystem, repository_directory: Path, state: StateFile
 ) -> None:
-    """Save .antibody/state.json atomically: write a temporary file, then rename it.
+    """Save .antibody/state.json atomically: write, flush to disk, then rename.
 
     Args:
         file_system: Where to write the text to.
@@ -22,4 +22,5 @@ def write_state_file(
     text = state.model_dump_json(indent=STATE_JSON_INDENT_IN_SPACES) + "\n"
     temporary_path = repository_directory / TEMPORARY_STATE_FILE_PATH
     file_system.write_text(temporary_path, text)
+    file_system.sync_file(temporary_path)
     file_system.replace_path(temporary_path, repository_directory / STATE_FILE_PATH)

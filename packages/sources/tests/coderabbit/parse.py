@@ -35,6 +35,7 @@ def test_body_is_the_complaint_without_boilerplate() -> None:
     assert finding is not None
     assert finding.body.startswith("**The FIFO test needs a POSIX guard before it can run")
     assert finding.body.endswith("keep the other bounded-read tests running on every platform:")
+
     for noise in ("<details", "<picture", "<!--", "Prompt for AI", "Also applies to", "Source:"):
         assert noise not in finding.body
 

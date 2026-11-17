@@ -1,7 +1,6 @@
 from datetime import datetime
 
 from antibody.github.collect.documents import REVIEWS_SELECTION
-from antibody.github.collect.pages import collect_pull_requests
 from antibody.github.collect.query import build_query
 from antibody.github.collect.schema import (
     CollectionRequest,
@@ -9,6 +8,7 @@ from antibody.github.collect.schema import (
     PullRequestReviews,
     Review,
 )
+from antibody.github.collect.window import collect_within_window
 from antibody.github.transport.schema import GraphQLTransport
 
 REVIEWS_QUERY = build_query(REVIEWS_SELECTION)
@@ -25,6 +25,33 @@ def is_review_new(review: Review, since: datetime) -> bool:
         True when the review has a submission time inside the window.
     """
     return review.submitted_at is not None and review.submitted_at >= since
+
+
+def narrow_reviews(pull_request: PullRequestReviews, since: datetime) -> PullRequestReviews:
+    """Keep only the reviews submitted at or after `since`.
+
+    Args:
+        pull_request: A pull request with its reviews.
+        since: The start of the collection window.
+
+    Returns:
+        A copy of the pull request with the recent reviews only.
+    """
+    recent = tuple(review for review in pull_request.reviews.nodes if is_review_new(review, since))
+
+    return pull_request.model_copy(update={"reviews": Connection[Review](nodes=recent)})
+
+
+def has_reviews(pull_request: PullRequestReviews) -> bool:
+    """Tell whether a pull request still has reviews.
+
+    Args:
+        pull_request: A narrowed pull request.
+
+    Returns:
+        True when at least one review remains.
+    """
+    return bool(pull_request.reviews.nodes)
 
 
 async def collect_reviews(
@@ -46,19 +73,5 @@ async def collect_reviews(
         query=REVIEWS_QUERY,
         node_model=PullRequestReviews,
     )
-    pull_requests = await collect_pull_requests(transport, request)
-    kept = tuple(
-        pull_request.model_copy(
-            update={
-                "reviews": Connection[Review](
-                    nodes=tuple(
-                        review
-                        for review in pull_request.reviews.nodes
-                        if is_review_new(review, since)
-                    )
-                )
-            }
-        )
-        for pull_request in pull_requests
-    )
-    return tuple(pull_request for pull_request in kept if pull_request.reviews.nodes)
+
+    return await collect_within_window(transport, request, narrow_reviews, has_reviews)

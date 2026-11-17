@@ -27,6 +27,7 @@ def is_check_run_failed_in_window(check_run: CheckRun, since: datetime) -> bool:
     """
     if check_run.conclusion not in FAILED_CHECK_CONCLUSIONS:
         return False
+
     return check_run.completed_at is not None and check_run.completed_at >= since
 
 
@@ -49,6 +50,7 @@ def flatten_failed_check_runs(
         for check_run in suite.check_runs.nodes
         if is_check_run_failed_in_window(check_run, since)
     )
+
     return PullRequestFailedChecks(
         number=pull_request.number,
         url=pull_request.url,
@@ -76,6 +78,11 @@ async def collect_failed_annotations(
         query=CHECK_RUNS_QUERY,
         node_model=PullRequestCommits,
     )
+
     pull_requests = await collect_pull_requests(transport, request)
-    flattened = tuple(flatten_failed_check_runs(item, since) for item in pull_requests)
-    return tuple(item for item in flattened if item.check_runs)
+
+    flattened = tuple(
+        flatten_failed_check_runs(pull_request, since) for pull_request in pull_requests
+    )
+
+    return tuple(pull_request for pull_request in flattened if pull_request.check_runs)

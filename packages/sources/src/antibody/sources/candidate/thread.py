@@ -16,9 +16,12 @@ def build_thread_candidate(pull_request_number: int, thread: ReviewThread) -> Ca
     """
     if not thread.comments.nodes:
         return None
+
     root = thread.comments.nodes[0]
+
     if root.author is None:
         return None
+
     return Candidate(
         id=root.id,
         origin=FindingOrigin.REVIEW_THREAD,
@@ -48,4 +51,5 @@ def build_thread_candidates(pull_requests: tuple[PullRequestThreads, ...]) -> tu
         for pull_request in pull_requests
         for thread in pull_request.review_threads.nodes
     )
+
     return tuple(candidate for candidate in candidates if candidate is not None)

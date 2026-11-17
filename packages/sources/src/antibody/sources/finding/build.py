@@ -22,7 +22,9 @@ def build_finding(
     """
     if not body:
         return None
+
     has_line = candidate.line is not None and candidate.line >= MINIMUM_LINE_NUMBER
+
     return Finding(
         id=compute_finding_id(repository, candidate.id),
         source=source,

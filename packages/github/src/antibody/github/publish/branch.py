@@ -19,10 +19,14 @@ async def create_branch(transport: RestTransport, request: BranchRequest) -> str
     if request.is_dry_run:
         logger.info("github.branch.dry_run", branch_name=request.branch_name)
         return None
+
     base_sha = await transport.read_branch_head_sha(request.repository, request.base_branch)
+
     reference = BranchReference(
         repository=request.repository, branch_name=request.branch_name, commit_sha=base_sha
     )
+
     await transport.create_branch_reference(reference)
     logger.info("github.branch.created", branch_name=request.branch_name)
+
     return base_sha

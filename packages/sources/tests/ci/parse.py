@@ -13,6 +13,7 @@ def load_findings() -> list[tuple[str, str | None, int | None, str]]:
     pull_request = PullRequestFailedChecks.model_validate_json(text)
     candidates = build_failed_check_candidates((pull_request,))
     findings = [parse_check_failure(candidate, REPOSITORY) for candidate in candidates]
+
     return [
         (finding.author_login, finding.path, finding.line, finding.body)
         for finding in findings

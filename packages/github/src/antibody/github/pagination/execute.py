@@ -34,9 +34,12 @@ class BudgetedTransport:
             The `data` object of the response.
         """
         wait_in_seconds = compute_wait_in_seconds(self._last_rate_limit, self._clock.now())
+
         if wait_in_seconds > 0:
             logger.warning("github.rate_limit.backoff", wait_in_seconds=wait_in_seconds)
             await self._sleeper.sleep(wait_in_seconds)
+
         response = await execute_with_retry(self._transport, self._retrying, query, variables)
         self._last_rate_limit = read_rate_limit(response)
+
         return response

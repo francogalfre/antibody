@@ -21,6 +21,8 @@ async def open_pull_request(
     if request.is_dry_run:
         logger.info("github.pull_request.dry_run", title=request.title)
         return None
+
     opened = await transport.create_pull_request(request)
     logger.info("github.pull_request.opened", number=opened.number)
+
     return opened

@@ -21,6 +21,8 @@ def parse_human_comment(candidate: Candidate, repository: str) -> Finding | None
         The finding, or None when the text carries no complaint.
     """
     body = strip_boilerplate(candidate.body)
+
     if len(body) < MINIMUM_BODY_LENGTH_IN_CHARACTERS or BOT_COMMAND_PATTERN.fullmatch(body):
         return None
+
     return build_finding(candidate, repository, FindingSource.HUMAN, body)

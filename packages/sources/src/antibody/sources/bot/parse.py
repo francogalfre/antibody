@@ -20,6 +20,7 @@ def parse_bot_comment(candidate: Candidate, repository: str) -> Finding | None:
     """
     if candidate.origin is not FindingOrigin.REVIEW_THREAD:
         return None
+
     return build_finding(
         candidate, repository, FindingSource.BOT, strip_boilerplate(candidate.body)
     )

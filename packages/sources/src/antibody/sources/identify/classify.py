@@ -38,8 +38,11 @@ def classify_source(candidate: Candidate) -> FindingSource:
     """
     if candidate.origin is FindingOrigin.CHECK_ANNOTATION:
         return FindingSource.CI
+
     login = normalize_login(candidate.author_login)
+
     for logins, source in NAMED_BOT_SOURCES:
         if login in logins:
             return source
+
     return FindingSource.BOT if candidate.is_bot_author else FindingSource.HUMAN

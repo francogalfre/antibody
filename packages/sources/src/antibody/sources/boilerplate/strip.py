@@ -42,9 +42,11 @@ def remove_details_blocks(text: str) -> str:
         The body without any collapsed block.
     """
     previous = ""
+
     while previous != text:
         previous = text
         text = INNERMOST_DETAILS_PATTERN.sub("", text)
+
     return text
 
 
@@ -60,6 +62,7 @@ def remove_patterns(text: str, patterns: tuple[re.Pattern[str], ...]) -> str:
     """
     for pattern in patterns:
         text = pattern.sub("", text)
+
     return text
 
 
@@ -92,4 +95,5 @@ def strip_boilerplate(text: str) -> str:
     text = remove_patterns(text, MARKUP_PATTERNS)
     text = html.unescape(HTML_TAG_PATTERN.sub("", text))
     text = remove_patterns(text, HEADER_AND_SIGNATURE_PATTERNS)
+
     return trim_body(text)

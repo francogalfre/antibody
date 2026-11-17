@@ -1,16 +1,8 @@
 from pydantic_ai import Agent
-from pydantic_ai.exceptions import UnexpectedModelBehavior, UsageLimitExceeded
 from pydantic_ai.models import Model
 
-from antibody.agent.budget.track import (
-    calculate_cost_in_dollars,
-    ensure_budget_remains,
-    mark_budget_exhausted,
-    record_spend,
-)
-from antibody.agent.budget.usage import build_usage_limits
-from antibody.agent.errors.exceptions import BudgetExhaustedError, ModelBehaviorError
-from antibody.agent.loop.schema import Proposal, ProposalRequest
+from antibody.agent.loop.budgeted import run_with_budget
+from antibody.agent.loop.schema import BudgetedCall, Proposal, ProposalRequest
 from antibody.agent.outcome.schema import NoChangeNeeded
 from antibody.agent.prompt.load import load_proposer_prompt
 from antibody.agent.tools.memory import read_memory_section
@@ -44,7 +36,9 @@ def build_proposer(model: Model | str) -> Agent[AgentDependencies, Patch | NoCha
         ],
         name="antibody_proposer",
     )
+
     agent.output_validator(reject_forbidden_paths)
+
     return agent
 
 
@@ -62,23 +56,15 @@ async def request_proposal(request: ProposalRequest) -> Proposal:
         ModelBehaviorError: When the model cannot produce a valid result.
     """
     run_input = request.run_input
-    ensure_budget_remains(run_input.budget)
-    limits = build_usage_limits(run_input.budget, run_input.proposer.prices)
-    try:
-        run = await build_proposer(run_input.proposer.model).run(
-            request.prompt,
-            deps=run_input.dependencies,
-            message_history=request.history,
-            usage_limits=limits,
-        )
-    except UsageLimitExceeded as error:
-        mark_budget_exhausted(run_input.budget)
-        raise BudgetExhaustedError from error
-    except UnexpectedModelBehavior as error:
-        raise ModelBehaviorError(str(error)) from error
-    usage = run.usage
-    cost = calculate_cost_in_dollars(
-        usage.input_tokens, usage.output_tokens, run_input.proposer.prices
+
+    call = BudgetedCall(
+        prompt=request.prompt,
+        prices=run_input.proposer.prices,
+        budget=run_input.budget,
+        dependencies=run_input.dependencies,
+        history=request.history,
     )
-    record_spend(run_input.budget, cost)
+
+    run = await run_with_budget(build_proposer(run_input.proposer.model), call)
+
     return Proposal(output=run.output, messages=run.all_messages())

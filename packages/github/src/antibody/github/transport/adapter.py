@@ -28,6 +28,7 @@ def build_tree_entry(change: FileChange) -> ReposOwnerRepoGitTreesPostBodyPropTr
     """
     if change.content is None:
         return {"path": change.path, "mode": REGULAR_FILE_MODE, "type": "blob", "sha": None}
+
     return {
         "path": change.path,
         "mode": REGULAR_FILE_MODE,
@@ -68,46 +69,57 @@ class GitHubKitTransport:
         """
         try:
             return await self._client.async_graphql(query, variables)
+
         except GitHubException as error:
             raise translate_failure(error) from error
 
     async def read_branch_head_sha(self, repository: str, branch_name: str) -> str:
         """Return the commit sha a branch points at."""
         owner, name = split_repository(repository)
+
         try:
             response = await self._client.rest.git.async_get_ref(
                 owner, name, f"heads/{branch_name}"
             )
+
         except GitHubException as error:
             raise translate_failure(error) from error
+
         return response.parsed_data.object_.sha
 
     async def read_commit_tree_sha(self, repository: str, commit_sha: str) -> str:
         """Return the tree sha of a commit."""
         owner, name = split_repository(repository)
+
         try:
             response = await self._client.rest.git.async_get_commit(owner, name, commit_sha)
+
         except GitHubException as error:
             raise translate_failure(error) from error
+
         return response.parsed_data.tree.sha
 
     async def create_branch_reference(self, reference: BranchReference) -> None:
         """Create a branch pointing at a commit."""
         owner, name = split_repository(reference.repository)
+
         try:
             await self._client.rest.git.async_create_ref(
                 owner, name, ref=f"refs/heads/{reference.branch_name}", sha=reference.commit_sha
             )
+
         except GitHubException as error:
             raise translate_failure(error) from error
 
     async def move_branch_reference(self, reference: BranchReference) -> None:
         """Point an existing branch at a commit."""
         owner, name = split_repository(reference.repository)
+
         try:
             await self._client.rest.git.async_update_ref(
                 owner, name, f"heads/{reference.branch_name}", sha=reference.commit_sha
             )
+
         except GitHubException as error:
             raise translate_failure(error) from error
 
@@ -115,17 +127,21 @@ class GitHubKitTransport:
         """Create a tree from file changes and return its sha."""
         owner, name = split_repository(request.repository)
         entries = [build_tree_entry(change) for change in request.files]
+
         try:
             response = await self._client.rest.git.async_create_tree(
                 owner, name, tree=entries, base_tree=request.base_tree_sha
             )
+
         except GitHubException as error:
             raise translate_failure(error) from error
+
         return response.parsed_data.sha
 
     async def create_commit(self, creation: CommitCreation) -> str:
         """Create a commit and return its sha."""
         owner, name = split_repository(creation.repository)
+
         try:
             response = await self._client.rest.git.async_create_commit(
                 owner,
@@ -134,13 +150,16 @@ class GitHubKitTransport:
                 tree=creation.tree_sha,
                 parents=[creation.parent_sha],
             )
+
         except GitHubException as error:
             raise translate_failure(error) from error
+
         return response.parsed_data.sha
 
     async def create_pull_request(self, request: PullRequestRequest) -> OpenedPullRequest:
         """Open a pull request."""
         owner, name = split_repository(request.repository)
+
         try:
             response = await self._client.rest.pulls.async_create(
                 owner,
@@ -150,8 +169,10 @@ class GitHubKitTransport:
                 head=request.head_branch,
                 base=request.base_branch,
             )
+
         except GitHubException as error:
             raise translate_failure(error) from error
+
         return OpenedPullRequest(
             number=response.parsed_data.number, url=response.parsed_data.html_url
         )

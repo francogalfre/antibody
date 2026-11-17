@@ -1,5 +1,7 @@
 import httpx
+import pytest
 
+from antibody.harness.skills.errors import InvalidSkillQueryError
 from antibody.harness.skills.fake import InMemorySkillRegistry
 from antibody.harness.skills.lookup import find_trusted_skills, rank_skill_candidates
 from antibody.harness.skills.registry import SkillsShRegistry
@@ -60,4 +62,32 @@ async def test_skills_sh_registry_parses_the_search_response() -> None:
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
         found = await SkillsShRegistry(client).search_skills("react")
+
     assert found == (build_candidate("o/r", "s", 1234).model_copy(update={"id": "o/r/s"}),)
+
+
+@pytest.mark.parametrize("query", ["x" * 65, "react;rm", "secret=abc", "a/b", ""])
+async def test_unsafe_queries_are_refused_before_any_request(query: str) -> None:
+    seen: list[str] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        return httpx.Response(200, content='{"skills":[]}')
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+        with pytest.raises(InvalidSkillQueryError):
+            await SkillsShRegistry(client).search_skills(query)
+    assert seen == []
+
+
+async def test_request_uses_the_search_timeout() -> None:
+    seen: list[object] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        seen.append(request.extensions["timeout"])
+        return httpx.Response(200, content='{"skills":[]}')
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+        await SkillsShRegistry(client).search_skills("react-1.0 a_b")
+
+    assert seen == [{"connect": 10.0, "read": 10.0, "write": 10.0, "pool": 10.0}]

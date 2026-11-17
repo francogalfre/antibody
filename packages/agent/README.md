@@ -29,7 +29,7 @@ packages/agent/
     prompt/      prompt.md (write rules), critic.md (checklist), load.py, render.py (quotes comments as data)
     tools/       schema.py (dependencies and Protocols), read.py, memory.py, search.py, propose.py (path check)
     outcome/     schema.py: NoChangeNeeded, PatchReady, PatchDropped, BudgetExceeded
-    loop/        schema.py, propose.py (proposing agent), run.py (propose, review, one revision), limits.py
+    loop/        schema.py, budgeted.py (one budgeted agent call), propose.py (proposing agent), run.py (propose, review, one revision, path re-check), reasons.py, limits.py
     critic/      schema.py (verdict), review.py (the critic agent)
     preset/      schema.py, models.py (economy, balanced, max per provider), select.py
     budget/      schema.py, limits.py, track.py (dollars), usage.py (UsageLimits from dollars)

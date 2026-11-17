@@ -14,6 +14,11 @@ class SkillCandidate(ContractModel):
     install_count: int
 
 
+class SkillSearchOutcome(ContractModel):
+    candidates: tuple[SkillCandidate, ...]
+    refusal_reason: str | None
+
+
 class PathVerdict(ContractModel):
     path: str
     is_writable: bool

@@ -34,6 +34,12 @@ def test_write_goes_through_a_temporary_file_that_is_renamed() -> None:
     assert list(file_system.texts_by_path) == [REPOSITORY / ".antibody/state.json"]
 
 
+def test_temporary_file_is_synced_before_the_rename() -> None:
+    file_system = InMemoryTextFileSystem()
+    write_state_file(file_system, REPOSITORY, StateFile())
+    assert file_system.synced_paths == [REPOSITORY / ".antibody/state.json.tmp"]
+
+
 def test_real_file_system_write_leaves_no_temporary_file(tmp_path: Path) -> None:
     write_state_file(LocalTextFileSystem(), tmp_path, StateFile(cursor="c"))
     assert sorted(path.name for path in (tmp_path / ".antibody").iterdir()) == ["state.json"]

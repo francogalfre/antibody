@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 
@@ -13,6 +14,7 @@ class LocalTextFileSystem:
         """
         if not path.is_file():
             return None
+
         return path.read_text(encoding="utf-8")
 
     def write_text(self, path: Path, text: str) -> None:
@@ -33,3 +35,16 @@ class LocalTextFileSystem:
             destination: File to replace.
         """
         source.replace(destination)
+
+    def sync_file(self, path: Path) -> None:
+        """Flush a written file to disk so a later rename never exposes empty content.
+
+        Args:
+            path: File to flush.
+        """
+        descriptor = os.open(path, os.O_RDONLY)
+
+        try:
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)

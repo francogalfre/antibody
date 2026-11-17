@@ -1,8 +1,7 @@
 from datetime import datetime
 from typing import Protocol
 
-from pydantic import SecretStr
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import BaseModel, ConfigDict, SecretStr
 
 from antibody.github.collect.schema import (
     PullRequestFailedChecks,
@@ -18,8 +17,8 @@ from antibody.github.publish.schema import (
 )
 
 
-class GitHubSettings(BaseSettings):
-    model_config = SettingsConfigDict(frozen=True, extra="ignore")
+class GitHubSettings(BaseModel):
+    model_config = ConfigDict(frozen=True)
 
     github_token: SecretStr
 

@@ -17,4 +17,5 @@ def extract_first_sentence(text: str) -> str:
     """
     plain = MARKDOWN_EMPHASIS_PATTERN.sub("", text).strip()
     first_sentence = SENTENCE_END_PATTERN.split(plain, maxsplit=1)[0]
+
     return " ".join(first_sentence.split())[:LABEL_MAXIMUM_LENGTH_IN_CHARACTERS].rstrip()

@@ -49,6 +49,7 @@ def record_group(state: StateFile, recording: GroupRecording) -> StateFile:
             pull_request_url=recording.pull_request_url,
         )
         groups = (*state.seen_groups, new_group)
+
     return state.model_copy(update={"seen_groups": groups})
 
 

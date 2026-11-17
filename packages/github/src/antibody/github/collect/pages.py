@@ -17,14 +17,20 @@ async def collect_pull_requests[NodeT: PullRequestNode](
     """
     collected: list[NodeT] = []
     cursor: str | None = None
+
     while True:
         response = await transport.execute_graphql(request.query, build_variables(request, cursor))
         page = PullRequestsPage.model_validate(response).repository.pull_requests
+
         for raw_node in page.nodes:
             node = request.node_model.model_validate(raw_node)
+
             if node.updated_at < request.since:
                 return tuple(collected)
+
             collected.append(node)
+
         if not page.page_info.has_next_page:
             return tuple(collected)
+
         cursor = page.page_info.end_cursor

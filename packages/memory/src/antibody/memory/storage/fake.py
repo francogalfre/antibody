@@ -5,6 +5,7 @@ class InMemoryTextFileSystem:
     def __init__(self, texts_by_path: dict[Path, str] | None = None) -> None:
         self.texts_by_path: dict[Path, str] = dict(texts_by_path or {})
         self.written_paths: list[Path] = []
+        self.synced_paths: list[Path] = []
 
     def read_text(self, path: Path) -> str | None:
         """Read a text file from memory.
@@ -35,3 +36,14 @@ class InMemoryTextFileSystem:
             destination: File to replace.
         """
         self.texts_by_path[destination] = self.texts_by_path.pop(source)
+
+    def sync_file(self, path: Path) -> None:
+        """Remember that a file was flushed, failing when it does not exist.
+
+        Args:
+            path: File to flush.
+        """
+        if path not in self.texts_by_path:
+            raise FileNotFoundError(path)
+
+        self.synced_paths.append(path)

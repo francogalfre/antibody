@@ -19,6 +19,8 @@ def read_state_file(file_system: TextFileSystem, repository_directory: Path) -> 
         pydantic.ValidationError: When the file is not a valid state file.
     """
     text = file_system.read_text(repository_directory / STATE_FILE_PATH)
+
     if text is None:
         return StateFile()
+
     return StateFile.model_validate_json(text)

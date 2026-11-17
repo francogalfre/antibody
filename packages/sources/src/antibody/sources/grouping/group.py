@@ -30,6 +30,7 @@ def build_group(
     members = tuple(findings[index] for index in member_indexes)
     central = findings[find_most_central_index(vectors, member_indexes)]
     fingerprint = compute_group_fingerprint(tuple(member.id for member in members))
+
     return Group(
         id=f"group-{fingerprint[:GROUP_IDENTIFIER_LENGTH_IN_CHARACTERS]}",
         fingerprint=fingerprint,
@@ -54,12 +55,15 @@ def group_findings(
     """
     if not findings:
         return ()
+
     vectors = embedder.embed([finding.body for finding in findings])
     labels = cluster_vectors(vectors, COSINE_DISTANCE_THRESHOLD)
+
     groups = (
         build_group(findings, vectors, member_indexes)
         for member_indexes in partition_indexes_by_label(labels)
     )
+
     return tuple(
         group for group in groups if group.pull_request_count >= minimum_pull_requests_per_group
     )

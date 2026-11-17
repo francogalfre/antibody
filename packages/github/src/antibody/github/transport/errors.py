@@ -4,3 +4,7 @@ class TransientGitHubError(Exception):
 
 class GitHubRequestError(Exception):
     pass
+
+
+class ProtectedBranchError(Exception):
+    pass

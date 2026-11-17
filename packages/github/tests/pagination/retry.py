@@ -10,6 +10,7 @@ POLICY = RetryPolicy(maximum_attempts=3, base_wait_in_seconds=1.0, maximum_wait_
 
 async def test_transient_error_is_retried_until_success() -> None:
     sleeper = FakeSleeper()
+
     transport = FakeGraphQLTransport(
         [TransientGitHubError("502"), TransientGitHubError("502"), {"ok": True}]
     )

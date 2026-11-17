@@ -16,6 +16,7 @@ def load_comment_candidates() -> list[Candidate]:
     text = Path(__file__).with_name("comments.json").read_text()
     comments = TypeAdapter(list[Comment]).validate_json(text)
     candidates = (build_comment_candidate(11, comment) for comment in comments)
+
     return [candidate for candidate in candidates if candidate is not None]
 
 

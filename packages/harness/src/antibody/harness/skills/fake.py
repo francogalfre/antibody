@@ -17,6 +17,7 @@ class InMemorySkillRegistry:
         """
         self.queries.append(query)
         needle = query.casefold()
+
         return tuple(
             candidate
             for candidate in self.candidates

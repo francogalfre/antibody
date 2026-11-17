@@ -19,6 +19,7 @@ def test_inline_comment_loses_the_category_prefix_and_footer() -> None:
     assert finding is not None
     assert finding.source is FindingSource.GREPTILE
     assert finding.body.startswith("`apply_discount` rounds before summing")
+
     for noise in ("logic:", "Fix in Cursor", "Note: If this", "Last reviewed", "<details"):
         assert noise not in finding.body
 

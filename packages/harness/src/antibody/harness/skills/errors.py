@@ -1,0 +1,2 @@
+class InvalidSkillQueryError(ValueError):
+    pass

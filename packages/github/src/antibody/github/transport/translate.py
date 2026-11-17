@@ -37,10 +37,15 @@ def translate_failure(error: GitHubException) -> TransientGitHubError | GitHubRe
     Returns:
         A transient error when retrying can help, otherwise a permanent request error.
     """
-    if isinstance(error, GraphQLFailed):
-        return GitHubRequestError(str(error))
-    if isinstance(error, RequestTimeout | RateLimitExceeded):
-        return TransientGitHubError(str(error))
-    if isinstance(error, RequestFailed) and is_status_code_transient(error.response.status_code):
-        return TransientGitHubError(str(error))
-    return GitHubRequestError(str(error))
+    match error:
+        case GraphQLFailed():
+            return GitHubRequestError(str(error))
+
+        case RequestTimeout() | RateLimitExceeded():
+            return TransientGitHubError(str(error))
+
+        case RequestFailed() if is_status_code_transient(error.response.status_code):
+            return TransientGitHubError(str(error))
+
+        case _:
+            return GitHubRequestError(str(error))

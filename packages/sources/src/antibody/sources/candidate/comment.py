@@ -16,6 +16,7 @@ def build_comment_candidate(pull_request_number: int, comment: Comment) -> Candi
     """
     if comment.author is None:
         return None
+
     return Candidate(
         id=comment.id,
         origin=FindingOrigin.ISSUE_COMMENT,
@@ -47,4 +48,5 @@ def build_comment_candidates(
         for pull_request in pull_requests
         for comment in pull_request.comments.nodes
     )
+
     return tuple(candidate for candidate in candidates if candidate is not None)

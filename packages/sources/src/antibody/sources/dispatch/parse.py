@@ -22,12 +22,16 @@ def parse_candidate(
         unrelated to the repository, or the text is not a complaint.
     """
     source = classify_source(candidate)
+
     if source not in configuration.sources:
         return None
+
     if is_author_ignored(candidate, configuration.ignored_authors):
         return None
+
     if source is FindingSource.HUMAN and is_author_unrelated(candidate):
         return None
+
     return PARSERS[source](candidate, repository)
 
 

@@ -33,6 +33,7 @@ def rank_skill_candidates(candidates: tuple[SkillCandidate, ...]) -> tuple[Skill
     ]
     trusted.sort(key=lambda candidate: (_is_official_source(candidate), candidate.install_count))
     trusted.reverse()
+
     return tuple(trusted[:MAXIMUM_RECOMMENDED_SKILL_COUNT])
 
 

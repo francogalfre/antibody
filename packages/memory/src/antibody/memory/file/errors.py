@@ -16,3 +16,15 @@ class MemoryLineNotFoundError(ValueError):
 
 class MemoryVerbatimCopyError(ValueError):
     pass
+
+
+class MemoryLineBreakError(ValueError):
+    pass
+
+
+class MemoryLineHeadingError(ValueError):
+    pass
+
+
+class MemoryLineTooLongError(ValueError):
+    pass

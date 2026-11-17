@@ -27,6 +27,7 @@ async def test_branch_starts_at_the_base_branch_head() -> None:
     sha = await create_branch(transport, build_request(is_dry_run=False))
 
     assert sha == "head-sha"
+
     assert transport.operations == [
         "read_branch_head_sha:acme/widgets:main",
         "create_branch_reference:antibody/rule",

@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from typing import Protocol
+from typing import Protocol, Self
 
 
 class Embedder(Protocol):
@@ -15,7 +15,7 @@ class LabelArray(Protocol):
 
 
 class ClusterModel(Protocol):
-    def set_params(self, **parameters: float | str | None) -> object:
+    def set_params(self, **parameters: float | str | None) -> Self:
         """Set the model parameters."""
         ...
 

@@ -38,6 +38,7 @@ def test_humans_without_a_relationship_are_dropped_but_bots_are_kept() -> None:
     findings = parse_candidates(candidates, REPOSITORY, AntibodyConfiguration())
 
     assert [finding.author_login for finding in findings] == ["maintainer", "coderabbitai"]
+
     assert [finding.source for finding in findings] == [
         FindingSource.HUMAN,
         FindingSource.CODERABBIT,

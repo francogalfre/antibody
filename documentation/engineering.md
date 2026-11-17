@@ -144,3 +144,6 @@ Do not reopen these. Extend what exists.
 - **2026-11-16. Docstrings only on functions.** No module, class or package docstrings, so files stay short and the names carry the meaning. Ruff ignores `D100`, `D101`, `D104`, `D105`, `D106` and `D107`. This replaces the three-part module docstring from the first plan.
 - **2026-11-16. Enums live in `enums.py`.** Each feature keeps its enums next to `schema.py`, never inside it.
 - **2026-11-16. No pull requests before the user reviews the code.** An agent finishes the work, runs the checks, and stops. It opens a pull request only after the user has read the code and said yes.
+- **2026-11-16. Code spacing.** A blank line separates each logical step inside a function, as shown in `code.md`. Ruff does not enforce it, review does.
+- **2026-11-16. import-linter runs without cache.** The root `lint` script runs `lint-imports --no-cache`, so no `.import_linter_cache` folder is created.
+- **2026-11-16. Worktrees are temporary.** Remove them when the work is done. Ruff excludes `.claude`, so linting inside a worktree checks nothing: verify in the main checkout.

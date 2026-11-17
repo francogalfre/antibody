@@ -14,9 +14,7 @@ def load_page(name: str) -> JsonObject:
 
 
 async def test_pagination_follows_cursor_and_stops_at_old_pull_request() -> None:
-    transport = FakeGraphQLTransport(
-        [load_page("threads_first.json"), load_page("threads_second.json")]
-    )
+    transport = FakeGraphQLTransport([load_page("first.json"), load_page("second.json")])
 
     pull_requests = await collect_review_threads(transport, "acme/widgets", SINCE)
 
@@ -27,9 +25,7 @@ async def test_pagination_follows_cursor_and_stops_at_old_pull_request() -> None
 
 
 async def test_threads_without_comments_inside_the_window_are_dropped() -> None:
-    transport = FakeGraphQLTransport(
-        [load_page("threads_first.json"), load_page("threads_second.json")]
-    )
+    transport = FakeGraphQLTransport([load_page("first.json"), load_page("second.json")])
 
     pull_requests = await collect_review_threads(transport, "acme/widgets", SINCE)
 
@@ -38,9 +34,7 @@ async def test_threads_without_comments_inside_the_window_are_dropped() -> None:
 
 
 async def test_comment_author_type_and_association_are_kept() -> None:
-    transport = FakeGraphQLTransport(
-        [load_page("threads_first.json"), load_page("threads_second.json")]
-    )
+    transport = FakeGraphQLTransport([load_page("first.json"), load_page("second.json")])
 
     pull_requests = await collect_review_threads(transport, "acme/widgets", SINCE)
 

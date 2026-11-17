@@ -1,13 +1,17 @@
 from collections.abc import Callable, Iterator, Sequence
+from dataclasses import replace
 from datetime import UTC, datetime
 
 import pytest
 from pydantic import BaseModel
+from pydantic_ai import RunContext
 from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models import Model, override_allow_model_requests
 from pydantic_ai.models.function import AgentInfo, FunctionModel
+from pydantic_ai.models.test import TestModel
+from pydantic_ai.usage import RunUsage
 
-from antibody.agent.budget.schema import BudgetState, ModelPrices
+from antibody.agent.budget.schema import ModelPrices, SequentialBudget
 from antibody.agent.loop.schema import GroupRunInput
 from antibody.agent.preset.schema import ModelAssignment
 from antibody.agent.tools.schema import AgentDependencies, SkillCandidate
@@ -66,6 +70,17 @@ class FakePathPolicy:
         return path.startswith(WRITABLE_PATHS)
 
 
+class FlippingPathPolicy:
+    def __init__(self, answers: Sequence[bool]) -> None:
+        self.answers = list(answers)
+        self.paths_checked: list[str] = []
+
+    def is_path_writable(self, path: str) -> bool:
+        """Record the path and answer with the next scripted verdict."""
+        self.paths_checked.append(path)
+        return self.answers.pop(0)
+
+
 class ScriptedModel:
     def __init__(self, outputs: Sequence[BaseModel]) -> None:
         self.outputs = outputs
@@ -75,11 +90,14 @@ class ScriptedModel:
         """Answer with the next scripted output as a tool call."""
         output = self.outputs[min(len(self.received), len(self.outputs) - 1)]
         self.received.append(list(messages))
+
         tool = next(
             (tool for tool in info.output_tools if tool.name.endswith(type(output).__name__)),
             info.output_tools[0],
         )
+
         part = ToolCallPart(tool_name=tool.name, args=output.model_dump(mode="json"))
+
         return ModelResponse(parts=[part])
 
     def build_model(self) -> FunctionModel:
@@ -104,9 +122,8 @@ def forbid_model_requests() -> Iterator[None]:
         yield
 
 
-@pytest.fixture
-def case_file() -> CaseFile:
-    finding = Finding(
+def build_finding() -> Finding:
+    return Finding(
         id="finding-1",
         source=FindingSource.CODERABBIT,
         origin=FindingOrigin.REVIEW_THREAD,
@@ -119,19 +136,31 @@ def case_file() -> CaseFile:
         url="https://example.test/comment/1",
         created_at=datetime(2026, 1, 1, tzinfo=UTC),
     )
-    group = Group(
+
+
+def build_group() -> Group:
+    return Group(
         id="group-1",
         fingerprint="fingerprint-1",
         label="missing type hints",
-        findings=(finding,),
+        findings=(build_finding(),),
         pull_request_count=3,
     )
+
+
+@pytest.fixture
+def case_file() -> CaseFile:
     harness_file = HarnessFile(
         path="AGENTS.md", kind=HarnessFileKind.AGENTS_INSTRUCTIONS, content="Use type hints."
     )
+
     memory = MemoryFile(sections=(MemorySection(name=MemorySectionName.STACK, lines=("python",)),))
+
     return CaseFile(
-        repository="acme/widgets", group=group, harness_files=(harness_file,), memory=memory
+        repository="acme/widgets",
+        group=build_group(),
+        harness_files=(harness_file,),
+        memory=memory,
     )
 
 
@@ -158,6 +187,20 @@ def build_patch(path: str) -> Patch:
 
 
 @pytest.fixture
+def flip_path_policy() -> Callable[[GroupRunInput, Sequence[bool]], GroupRunInput]:
+    def flip(run_input: GroupRunInput, answers: Sequence[bool]) -> GroupRunInput:
+        dependencies = replace(run_input.dependencies, path_policy=FlippingPathPolicy(answers))
+        return replace(run_input, dependencies=dependencies)
+
+    return flip
+
+
+@pytest.fixture
+def run_context(dependencies: AgentDependencies) -> RunContext[AgentDependencies]:
+    return RunContext(deps=dependencies, model=TestModel(), usage=RunUsage())
+
+
+@pytest.fixture
 def allowed_patch() -> Patch:
     return build_patch("AGENTS.md")
 
@@ -176,7 +219,7 @@ def make_run_input(
             dependencies=dependencies,
             proposer=ModelAssignment(model=proposer, prices=TEST_PRICES),
             critic=ModelAssignment(model=critic, prices=TEST_PRICES),
-            budget=BudgetState(limit_in_dollars=limit_in_dollars),
+            budget=SequentialBudget(limit_in_dollars=limit_in_dollars),
         )
 
     return make

@@ -16,4 +16,5 @@ def find_harness_file_kind(relative_path: str) -> HarnessFileKind | None:
     for pattern, kind in KIND_PATTERNS:
         if re.fullmatch(pattern, relative_path):
             return kind
+
     return None

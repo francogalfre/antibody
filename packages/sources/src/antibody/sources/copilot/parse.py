@@ -21,5 +21,7 @@ def parse_copilot_comment(candidate: Candidate, repository: str) -> Finding | No
     """
     if candidate.origin is not FindingOrigin.REVIEW_THREAD:
         return None
+
     body = strip_boilerplate(SUGGESTION_BLOCK_PATTERN.sub("", candidate.body))
+
     return build_finding(candidate, repository, FindingSource.COPILOT, body)

@@ -21,12 +21,18 @@ def test_each_harness_file_gets_its_kind(tmp_path: Path) -> None:
         ".agents/skills/b/SKILL.md": HarnessFileKind.SKILL,
         ".cursor/rules/style.mdc": HarnessFileKind.CURSOR_RULE,
         ".github/copilot-instructions.md": HarnessFileKind.COPILOT_INSTRUCTIONS,
+        "GEMINI.md": HarnessFileKind.GEMINI_INSTRUCTIONS,
+        "CONVENTIONS.md": HarnessFileKind.CONVENTIONS_INSTRUCTIONS,
+        ".cursorrules": HarnessFileKind.CURSOR_RULE,
+        ".windsurfrules": HarnessFileKind.WINDSURF_RULE,
         ".coderabbit.yaml": HarnessFileKind.REVIEWER_CONFIGURATION,
         "greptile.json": HarnessFileKind.REVIEWER_CONFIGURATION,
         ".antibody/memory.md": HarnessFileKind.MEMORY,
     }
+
     for relative_path in expected:
         write_file(tmp_path, relative_path, f"content of {relative_path}")
+
     files = scan_harness_files(tmp_path)
     assert {file.path: file.kind for file in files} == expected
     assert all(file.content == f"content of {file.path}" for file in files)
@@ -71,5 +77,7 @@ def test_oversized_files_are_skipped(tmp_path: Path) -> None:
 
 
 def test_unrelated_paths_have_no_kind() -> None:
+    assert find_harness_file_kind(".agents/skills/x/run.sh") is None
+    assert find_harness_file_kind(".claude/skills/x/Makefile") is None
     assert find_harness_file_kind("docs/guide.md") is None
     assert find_harness_file_kind("agents.md") is None

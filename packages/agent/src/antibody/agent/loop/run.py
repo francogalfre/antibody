@@ -1,9 +1,10 @@
-from antibody.agent.budget.schema import BudgetState
+from antibody.agent.budget.schema import SequentialBudget
 from antibody.agent.critic.review import review_patch
 from antibody.agent.critic.schema import ReviewRequest
 from antibody.agent.errors.exceptions import BudgetExhaustedError, ModelBehaviorError
 from antibody.agent.loop.limits import MAXIMUM_REVISIONS_PER_GROUP
 from antibody.agent.loop.propose import request_proposal
+from antibody.agent.loop.reasons import FORBIDDEN_PATH_DROP_REASON, MODEL_BEHAVIOR_REASON
 from antibody.agent.loop.schema import GroupRunInput, Proposal, ProposalRequest
 from antibody.agent.outcome.schema import (
     BudgetExceeded,
@@ -13,9 +14,11 @@ from antibody.agent.outcome.schema import (
     PatchReady,
 )
 from antibody.agent.prompt.render import render_case_file, render_revision_feedback
+from antibody.agent.tools.schema import PathPolicy
+from antibody.contracts.patch.schema import Patch
 
 
-def describe_exhausted_budget(budget: BudgetState) -> BudgetExceeded:
+def describe_exhausted_budget(budget: SequentialBudget) -> BudgetExceeded:
     """Build the outcome that reports a stopped run.
 
     Args:
@@ -27,6 +30,19 @@ def describe_exhausted_budget(budget: BudgetState) -> BudgetExceeded:
     return BudgetExceeded(
         spent_in_dollars=budget.spent_in_dollars, limit_in_dollars=budget.limit_in_dollars
     )
+
+
+def are_all_paths_writable(path_policy: PathPolicy, patch: Patch) -> bool:
+    """Check every patch file path against the write allowlist.
+
+    Args:
+        path_policy: The injected write allowlist.
+        patch: The approved patch.
+
+    Returns:
+        True when every file path is writable.
+    """
+    return all(path_policy.is_path_writable(file.path) for file in patch.files)
 
 
 async def judge_proposal(run_input: GroupRunInput, proposal: Proposal) -> GroupOutcome:
@@ -41,6 +57,7 @@ async def judge_proposal(run_input: GroupRunInput, proposal: Proposal) -> GroupO
     """
     if isinstance(proposal.output, NoChangeNeeded):
         return proposal.output
+
     verdict = await review_patch(
         ReviewRequest(
             case_file=run_input.dependencies.case_file,
@@ -49,9 +66,14 @@ async def judge_proposal(run_input: GroupRunInput, proposal: Proposal) -> GroupO
             budget=run_input.budget,
         )
     )
-    if verdict.is_approved:
-        return PatchReady(patch=proposal.output)
-    return PatchDropped(reasons=verdict.reasons)
+
+    if not verdict.is_approved:
+        return PatchDropped(reasons=verdict.reasons)
+
+    if not are_all_paths_writable(run_input.dependencies.path_policy, proposal.output):
+        return PatchDropped(reasons=(FORBIDDEN_PATH_DROP_REASON,))
+
+    return PatchReady(patch=proposal.output)
 
 
 async def decide_group(run_input: GroupRunInput) -> GroupOutcome:
@@ -64,14 +86,18 @@ async def decide_group(run_input: GroupRunInput) -> GroupOutcome:
         The final outcome for the group.
     """
     case_prompt = render_case_file(run_input.dependencies.case_file)
+
     proposal = await request_proposal(ProposalRequest(run_input, case_prompt, ()))
     outcome = await judge_proposal(run_input, proposal)
+
     for _ in range(MAXIMUM_REVISIONS_PER_GROUP):
         if not isinstance(outcome, PatchDropped):
             break
+
         feedback = render_revision_feedback(outcome.reasons)
         proposal = await request_proposal(ProposalRequest(run_input, feedback, proposal.messages))
         outcome = await judge_proposal(run_input, proposal)
+
     return outcome
 
 
@@ -86,7 +112,9 @@ async def handle_group(run_input: GroupRunInput) -> GroupOutcome:
     """
     try:
         return await decide_group(run_input)
+
     except BudgetExhaustedError:
         return describe_exhausted_budget(run_input.budget)
-    except ModelBehaviorError as error:
-        return PatchDropped(reasons=(str(error),))
+
+    except ModelBehaviorError:
+        return PatchDropped(reasons=(MODEL_BEHAVIOR_REASON,))

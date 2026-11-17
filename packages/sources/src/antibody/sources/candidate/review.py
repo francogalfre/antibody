@@ -16,6 +16,7 @@ def build_review_candidate(pull_request_number: int, review: Review) -> Candidat
     """
     if review.author is None or review.submitted_at is None:
         return None
+
     return Candidate(
         id=review.id,
         origin=FindingOrigin.REVIEW,
@@ -45,4 +46,5 @@ def build_review_candidates(pull_requests: tuple[PullRequestReviews, ...]) -> tu
         for pull_request in pull_requests
         for review in pull_request.reviews.nodes
     )
+
     return tuple(candidate for candidate in candidates if candidate is not None)

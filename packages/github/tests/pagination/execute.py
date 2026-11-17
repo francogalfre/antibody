@@ -21,6 +21,7 @@ def build_budgeted(transport: FakeGraphQLTransport, sleeper: FakeSleeper) -> Bud
 
 async def test_low_budget_waits_until_the_reset_before_the_next_request() -> None:
     sleeper = FakeSleeper()
+
     budgeted = build_budgeted(
         FakeGraphQLTransport([build_response(remaining=3), build_response(remaining=5000)]),
         sleeper,
@@ -34,6 +35,7 @@ async def test_low_budget_waits_until_the_reset_before_the_next_request() -> Non
 
 async def test_healthy_budget_never_waits() -> None:
     sleeper = FakeSleeper()
+
     budgeted = build_budgeted(
         FakeGraphQLTransport([build_response(remaining=4000), build_response(remaining=3999)]),
         sleeper,

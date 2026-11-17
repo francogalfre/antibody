@@ -21,10 +21,13 @@ class FakeGraphQLTransport:
         """Return or raise the next scripted response and record the request."""
         self.queries_sent.append(query)
         self.variables_sent.append(variables)
-        response = self._responses.pop(0)
-        if isinstance(response, Exception):
-            raise response
-        return response
+
+        match self._responses.pop(0):
+            case Exception() as failure:
+                raise failure
+
+            case response:
+                return response
 
 
 class FakeRestTransport:

@@ -31,3 +31,11 @@ class TextFileSystem(Protocol):
             destination: File to replace.
         """
         ...
+
+    def sync_file(self, path: Path) -> None:
+        """Flush a written file to durable storage.
+
+        Args:
+            path: File to flush.
+        """
+        ...

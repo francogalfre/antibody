@@ -4,7 +4,7 @@ The GitHub client. It authenticates, collects raw data and publishes branches an
 
 ## Responsibilities
 
-- Authentication with `GITHUB_TOKEN`, read through pydantic-settings.
+- Authentication with `GITHUB_TOKEN`.
 - GraphQL collection of review threads, reviews, issue comments and failed check runs with annotations, paged by pull request and bounded by a `since` datetime.
 - Rate limit backoff (reads `rateLimit` from every response) and tenacity retries of transient errors.
 - Branches, commits and pull requests for the publish step, dry-run by default.
@@ -66,7 +66,7 @@ packages/github/
 
 ## Depends on
 
-- githubkit (`transport/adapter.py` only), tenacity (`pagination`), pydantic-settings (`client`), structlog.
+- githubkit (`transport/adapter.py` only), tenacity (`pagination`), structlog.
 
 ## Done when
 

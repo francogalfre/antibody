@@ -25,7 +25,9 @@ def parse_greptile_comment(candidate: Candidate, repository: str) -> Finding | N
     """
     if candidate.origin is not FindingOrigin.REVIEW_THREAD:
         return None
+
     without_links = FIX_LINK_PATTERN.sub("", LEARNING_NOTE_PATTERN.sub("", candidate.body))
     cleaned = strip_boilerplate(without_links)
     body = CATEGORY_PREFIX_PATTERN.sub("", cleaned).strip()
+
     return build_finding(candidate, repository, FindingSource.GREPTILE, body)

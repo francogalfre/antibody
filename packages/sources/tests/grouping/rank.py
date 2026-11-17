@@ -20,6 +20,7 @@ def build_group(fingerprint: str, pull_request_count: int, finding_count: int) -
         url="https://github.com/acme/widgets/pull/1#r1",
         created_at=datetime(2026, 11, 12, tzinfo=UTC),
     )
+
     return Group(
         id=f"group-{fingerprint}",
         fingerprint=fingerprint,

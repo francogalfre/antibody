@@ -10,7 +10,7 @@
   "type": "module",
   "scripts": {
     "prepare": "lefthook install",
-    "lint": "oxlint --config packages/configuration/oxlint.json --deny-warnings apps packages && turbo run lint",
+    "lint": "oxlint --config packages/configuration/oxlint.json --deny-warnings apps packages && turbo run lint && uv run lint-imports --no-cache",
     "format": "oxfmt --config packages/configuration/oxfmt.json --write apps packages && turbo run format",
     "check:format": "oxfmt --config packages/configuration/oxfmt.json --check apps packages && turbo run check:format",
     "check:types": "turbo run check:types",

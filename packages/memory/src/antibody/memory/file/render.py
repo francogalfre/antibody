@@ -22,6 +22,8 @@ def render_memory_text(memory: MemoryFile) -> str:
         Markdown text ending with a single newline.
     """
     lines = [MEMORY_TITLE, ""]
+
     for section in memory.sections:
         lines.extend(_render_section(section))
+
     return "\n".join(lines).rstrip("\n") + "\n"

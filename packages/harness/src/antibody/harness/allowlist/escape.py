@@ -33,6 +33,10 @@ def _has_trailing_dot_or_space(path: str) -> bool:
     return any(segment.endswith((".", " ")) for segment in path.split("/"))
 
 
+def _has_alternate_data_stream(path: str) -> bool:
+    return ":" in path
+
+
 REJECTIONS: tuple[tuple[Callable[[str], bool], PathDenialReason], ...] = (
     (lambda path: path == "", PathDenialReason.EMPTY_PATH),
     (_has_control_character, PathDenialReason.CONTROL_CHARACTER),
@@ -45,6 +49,7 @@ REJECTIONS: tuple[tuple[Callable[[str], bool], PathDenialReason], ...] = (
     (_has_current_segment, PathDenialReason.CURRENT_SEGMENT),
     (_has_empty_segment, PathDenialReason.EMPTY_SEGMENT),
     (_has_trailing_dot_or_space, PathDenialReason.TRAILING_DOT_OR_SPACE),
+    (_has_alternate_data_stream, PathDenialReason.ALTERNATE_DATA_STREAM),
 )
 
 
@@ -60,6 +65,7 @@ def find_escape_reason(path: str) -> PathDenialReason | None:
     for is_rejected, reason in REJECTIONS:
         if is_rejected(path):
             return reason
+
     return None
 
 
@@ -75,10 +81,14 @@ def find_symlink_reason(path: str, checkout_directory: Path) -> PathDenialReason
         resolved path leaves the checkout, otherwise None.
     """
     current = checkout_directory
+
     for segment in PurePosixPath(path).parts:
         current = current / segment
+
         if current.is_symlink():
             return PathDenialReason.SYMLINK
+
     if not current.resolve().is_relative_to(checkout_directory.resolve()):
         return PathDenialReason.OUTSIDE_REPOSITORY
+
     return None

@@ -18,7 +18,10 @@ def select_model_assignment(model_provider: str, model_preset: ModelPreset) -> M
         UnsupportedProviderError: When the provider has no preset table.
     """
     presets = PRESET_MODELS.get(model_provider)
+
     if presets is None:
         raise UnsupportedProviderError(model_provider)
+
     choice = presets[model_preset]
+
     return ModelAssignment(model=f"{model_provider}:{choice.name}", prices=choice.prices)

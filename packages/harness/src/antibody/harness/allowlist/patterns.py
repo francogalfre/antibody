@@ -1,6 +1,8 @@
 from antibody.harness.allowlist.enums import PathDenialReason
 
 ANYWHERE = r"(?:.*/)?"
+HARNESS_TEXT_EXTENSIONS = r"(?:md|mdc|ya?ml)"
+HARNESS_TREES = r"(?:\.agents|\.claude/skills|\.claude/rules|\.cursor/rules)"
 SOURCE_EXTENSIONS = (
     "py|pyi|js|jsx|mjs|cjs|ts|tsx|go|rs|java|kt|rb|php|c|cc|cpp|h|hpp|cs|swift"
     "|sh|bash|zsh|ps1|bat|cmd|vue|svelte"
@@ -59,15 +61,29 @@ FORBIDDEN_PATTERNS: dict[PathDenialReason, tuple[str, ...]] = {
         ANYWHERE + r"test_[^/]*",
         ANYWHERE + r"[^/]*_test\.[^/]+",
     ),
+    PathDenialReason.FORBIDDEN_VENDORED: (
+        ANYWHERE + r"(?:node_modules|vendor|\.venv|venv|dist|build)(?:/.*)?",
+    ),
+    PathDenialReason.FORBIDDEN_HARNESS_EXECUTABLE: (
+        HARNESS_TREES + r"/(?:.*/)?(?:hooks|scripts|bin|mcp)(?:/.*)?",
+    ),
+    PathDenialReason.FORBIDDEN_HOOK_CONFIGURATION: (
+        ANYWHERE + r"[^/]*hooks\.json",
+        ANYWHERE + r"\.claude/hooks(?:/.*)?",
+    ),
 }
 
 WRITABLE_PATTERNS: tuple[str, ...] = (
     ANYWHERE + r"AGENTS\.md",
     ANYWHERE + r"CLAUDE\.md",
-    r"\.claude/rules/.+",
-    r"\.claude/skills/.+",
-    r"\.agents/.+",
-    r"\.cursor/rules/.+",
+    ANYWHERE + r"GEMINI\.md",
+    ANYWHERE + r"CONVENTIONS\.md",
+    r"\.cursorrules",
+    r"\.windsurfrules",
+    r"\.claude/rules/(?:.+/)?[^/]+\." + HARNESS_TEXT_EXTENSIONS,
+    r"\.claude/skills/(?:.+/)?[^/]+\." + HARNESS_TEXT_EXTENSIONS,
+    r"\.agents/(?:.+/)?[^/]+\." + HARNESS_TEXT_EXTENSIONS,
+    r"\.cursor/rules/(?:.+/)?[^/]+\." + HARNESS_TEXT_EXTENSIONS,
     r"\.github/copilot-instructions\.md",
     r"\.github/instructions/[^/]+\.instructions\.md",
     r"\.coderabbit\.ya?ml",

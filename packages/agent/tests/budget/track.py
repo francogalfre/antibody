@@ -1,6 +1,6 @@
 import pytest
 
-from antibody.agent.budget.schema import BudgetState, ModelPrices
+from antibody.agent.budget.schema import ModelPrices, SequentialBudget
 from antibody.agent.budget.track import (
     calculate_cost_in_dollars,
     ensure_budget_remains,
@@ -8,7 +8,7 @@ from antibody.agent.budget.track import (
     remaining_budget_in_dollars,
 )
 from antibody.agent.budget.usage import build_usage_limits
-from antibody.agent.errors.exceptions import BudgetExhaustedError
+from antibody.agent.errors.exceptions import BudgetExhaustedError, InvalidPricesError
 
 PRICES = ModelPrices(2.0, 10.0)
 
@@ -18,7 +18,7 @@ def test_cost_uses_separate_input_and_output_prices() -> None:
 
 
 def test_spending_reduces_the_remaining_budget() -> None:
-    budget = BudgetState(limit_in_dollars=1.0)
+    budget = SequentialBudget(limit_in_dollars=1.0)
 
     record_spend(budget, 0.25)
 
@@ -26,7 +26,7 @@ def test_spending_reduces_the_remaining_budget() -> None:
 
 
 def test_spending_past_the_limit_stops_the_run() -> None:
-    budget = BudgetState(limit_in_dollars=1.0)
+    budget = SequentialBudget(limit_in_dollars=1.0)
     record_spend(budget, 1.5)
 
     with pytest.raises(BudgetExhaustedError):
@@ -34,6 +34,12 @@ def test_spending_past_the_limit_stops_the_run() -> None:
 
 
 def test_token_limit_cannot_cost_more_than_the_remaining_dollars() -> None:
-    limits = build_usage_limits(BudgetState(limit_in_dollars=1.0), PRICES)
+    limits = build_usage_limits(SequentialBudget(limit_in_dollars=1.0), PRICES)
 
     assert limits.total_tokens_limit == 100_000
+
+
+@pytest.mark.parametrize("prices", [(0.0, 0.0), (-1.0, 2.0)])
+def test_zero_or_negative_prices_are_rejected(prices: tuple[float, float]) -> None:
+    with pytest.raises(InvalidPricesError):
+        ModelPrices(*prices)

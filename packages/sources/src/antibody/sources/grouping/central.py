@@ -1,6 +1,18 @@
 import math
 
 
+def compute_norm(vector: list[float]) -> float:
+    """Compute the length of a vector.
+
+    Args:
+        vector: The coordinates.
+
+    Returns:
+        The euclidean norm.
+    """
+    return math.sqrt(sum(coordinate * coordinate for coordinate in vector))
+
+
 def compute_cosine_distance(first: list[float], second: list[float]) -> float:
     """Compute the cosine distance between two vectors.
 
@@ -12,10 +24,9 @@ def compute_cosine_distance(first: list[float], second: list[float]) -> float:
         Zero for identical directions, up to two for opposite ones.
     """
     dot_product = sum(left * right for left, right in zip(first, second, strict=True))
-    norms = math.sqrt(sum(value * value for value in first)) * math.sqrt(
-        sum(value * value for value in second)
-    )
-    return 1.0 - dot_product / norms
+    norm_product = compute_norm(first) * compute_norm(second)
+
+    return 1.0 - dot_product / norm_product
 
 
 def find_most_central_index(vectors: list[list[float]], member_indexes: tuple[int, ...]) -> int:
@@ -32,4 +43,5 @@ def find_most_central_index(vectors: list[list[float]], member_indexes: tuple[in
         sum(compute_cosine_distance(vectors[index], vectors[other]) for other in member_indexes)
         for index in member_indexes
     ]
+
     return member_indexes[total_distances.index(min(total_distances))]

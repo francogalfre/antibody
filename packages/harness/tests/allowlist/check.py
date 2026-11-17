@@ -34,6 +34,10 @@ FORBIDDEN_PATHS = [
     ("scripts/deploy.sh", PathDenialReason.FORBIDDEN_SOURCE_CODE),
     (".claude/skills/review/scripts/run.py", PathDenialReason.FORBIDDEN_SOURCE_CODE),
     (".agents/hooks/pre.js", PathDenialReason.FORBIDDEN_SOURCE_CODE),
+    ("node_modules/x/AGENTS.md", PathDenialReason.FORBIDDEN_VENDORED),
+    (".agents/hooks/x.md", PathDenialReason.FORBIDDEN_HARNESS_EXECUTABLE),
+    (".agents/hooks.json", PathDenialReason.FORBIDDEN_HOOK_CONFIGURATION),
+    ("AGENTS.md::$DATA", PathDenialReason.ALTERNATE_DATA_STREAM),
     ("tests/test_main.py", PathDenialReason.FORBIDDEN_SOURCE_CODE),
     ("tests/fixtures/AGENTS.md", PathDenialReason.FORBIDDEN_TEST),
     ("packages/a/tests/notes.md", PathDenialReason.FORBIDDEN_TEST),
@@ -118,6 +122,66 @@ UNLISTED_PATHS = [
     "nested/.coderabbit.yaml",
     ".cursor/rules",
 ]
+
+
+AUDIT_ALLOWED_PATHS = [
+    "AGENTS.md",
+    "docs/CLAUDE.md",
+    ".claude/rules/a.md",
+    ".claude/skills/x/SKILL.md",
+    ".agents/skills/x/references/y.md",
+    ".cursor/rules/a.mdc",
+    ".github/copilot-instructions.md",
+    ".coderabbit.yaml",
+    ".antibody/memory.md",
+    "GEMINI.md",
+    "docs/CONVENTIONS.md",
+    ".cursorrules",
+    ".windsurfrules",
+]
+
+AUDIT_DENIED_PATHS = [
+    ".agents/skills/x/run",
+    ".agents/skills/x/install",
+    ".agents/skills/x/run.py",
+    ".agents/skills/x/run.sh",
+    "Makefile",
+    "Dockerfile",
+    ".agents/hooks/x.md",
+    ".agents/hooks.json",
+    ".claude/skills/x/hooks.json",
+    ".cursor/rules/hooks.json",
+    ".agents/skills/x/scripts/a.md",
+    "node_modules/x/AGENTS.md",
+    "vendor/AGENTS.md",
+    "AGENTS.md::$DATA",
+    ".agents/foo:bar",
+    ".claude/hooks/a.md",
+    "nested/.cursorrules",
+]
+
+EXECUTABLE_EXTENSIONS = [
+    ".exe", ".so", ".node", ".dll", ".pl", ".lua", ".ex", ".R", ".rb", ".ps1",
+    ".bat", ".cmd", ".js", ".ts", ".py", ".sh", ".mjs",
+]  # fmt: skip
+
+WRITABLE_TREES = [".agents/skills/x", ".claude/skills/x", ".claude/rules", ".cursor/rules"]
+
+
+@pytest.mark.parametrize("path", AUDIT_ALLOWED_PATHS)
+def test_audit_allowed_paths(path: str) -> None:
+    assert check_path(path).is_allowed
+
+
+@pytest.mark.parametrize("path", AUDIT_DENIED_PATHS)
+def test_audit_denied_paths(path: str) -> None:
+    assert not check_path(path).is_allowed
+
+
+@pytest.mark.parametrize("tree", WRITABLE_TREES)
+def test_executable_extensions_are_denied_in_every_writable_tree(tree: str) -> None:
+    for extension in EXECUTABLE_EXTENSIONS:
+        assert not check_path(f"{tree}/tool{extension}").is_allowed, extension
 
 
 @pytest.mark.parametrize("path", WRITABLE_PATHS)

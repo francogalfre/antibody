@@ -20,6 +20,7 @@ class FileChange(PublishModel):
 class CommitRequest(PublishModel):
     repository: str
     branch_name: str
+    base_branch: str
     message: str
     files: tuple[FileChange, ...] = Field(min_length=1)
     is_dry_run: bool = True

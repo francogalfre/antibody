@@ -1,13 +1,9 @@
-<svg width="1200" height="320" viewBox="0 0 1200 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="antibody">
-  <rect width="1200" height="320" fill="#f7f3ea" />
-
-  <g transform="translate(380, 80)" fill="none" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M40 70 L40 120" stroke="#1f3a5f" />
-    <path d="M40 70 L8 22" stroke="#1f3a5f" />
-    <path d="M40 70 L72 22" stroke="#d9622b" />
+<svg width="1200" height="320" viewBox="0 0 1200 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="antibody. Every review comment, only once.">
+  <rect width="1200" height="320" fill="#08080a" />
+  <g transform="translate(404 92) scale(1.25)">
+    <polyline points="12,16 32,40 52,16" fill="none" stroke="#f3efe8" stroke-width="7" stroke-linejoin="miter" stroke-linecap="butt" />
+    <circle cx="32" cy="21" r="4.5" fill="#d7261e" />
   </g>
-
-  <text x="490" y="150" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="700" letter-spacing="-1.5" fill="#1f3a5f">antibody</text>
-
-  <text x="600" y="228" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#5f6b7a">Stop the same review comment from coming back.</text>
+  <text x="500" y="150" fill="#f3efe8" font-family="Geist, ui-sans-serif, system-ui, sans-serif" font-size="68" font-weight="600" letter-spacing="-2">antibody</text>
+  <text x="502" y="198" fill="#8e8b85" font-family="Geist, ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="400">Every review comment, only once.</text>
 </svg>

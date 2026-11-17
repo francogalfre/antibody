@@ -1,0 +1,186 @@
+# Antibody design system
+
+How Antibody looks and sounds. Read this file before writing any UI, component, chart, landing section, PR template or product copy. If something is not covered here, decide from the principles section instead of inventing a new pattern, then write the decision down in this file.
+
+## The idea behind the look
+
+Antibody treats a recurring review comment as an infection and the rule that stops it as an antibody. The interface is a quiet, dark lab: almost everything is bone on black, and color only appears when it means something. Red is the infection. Stone blue is immunity. Nothing else gets a color.
+
+## Principles
+
+1. **Color is information, never decoration.** If a colored element does not tell the user "this is a problem" or "this is resolved", it is bone or muted.
+2. **Red always means problem.** Recurring comments, failing groups, budget alerts, errors. Never use red for a primary button, a link, a highlight or a brand flourish (the only exception is the infection fragment in the logo).
+3. **Typography creates hierarchy, not boxes.** Try a size or weight change before adding a border or a background.
+4. **One surface per screen.** The background is flat `void`. A card never sits inside another card.
+5. **Evidence over claims.** Every number links to where it came from: a PR, a comment, a run. No metric is shown without its source.
+6. **Minimal and geometric.** No gradients, no glow, no shadows, no glassmorphism, no illustrations of robots or cells, no icons inside colored tiles.
+7. **One primary action per screen.**
+8. **Never use the em dash character.** Separate ideas with a period or a comma.
+
+## Palette
+
+Dark is the default. Five base colors, plus derived tokens for text and lines.
+
+```css
+:root {
+	--color-void: #08080a;
+	--color-surface: #121215;
+	--color-bone: #e8e4dc;
+	--color-bone-bright: #f3efe8;
+	--color-muted: #8e8b85;
+	--color-line: rgba(232, 228, 220, 0.1);
+	--color-line-strong: rgba(232, 228, 220, 0.18);
+
+	--color-infection: #d7261e;
+	--color-infection-bright: #e0261e;
+	--color-infection-deep: #c0141c;
+	--color-infection-text: #f0483d;
+
+	--color-immune: #6e87a8;
+	--color-immune-text: #8ba3c2;
+}
+```
+
+| token                    | role                                                                                               |
+| ------------------------ | -------------------------------------------------------------------------------------------------- |
+| `--color-void`           | page background                                                                                    |
+| `--color-surface`        | the only secondary surface: a panel, a code block, a selected row                                  |
+| `--color-bone`           | body text                                                                                          |
+| `--color-bone-bright`    | headings, the wordmark, the primary button background                                              |
+| `--color-muted`          | metadata, timestamps, secondary labels (5.9:1 on void)                                             |
+| `--color-line`           | borders and dividers, always subtle                                                                |
+| `--color-infection`      | marks that signal a problem: dots, chart lines, bars, the logo fragment                            |
+| `--color-infection-deep` | background of an infection tag, with bone text (5.5:1)                                             |
+| `--color-infection-text` | red text at small sizes (5.4:1 on void). Plain `--color-infection` text only at 18px and up        |
+| `--color-immune`         | marks that signal immunity: resolved groups, falling recurrence, merged antibodies (5.4:1 on void) |
+| `--color-immune-text`    | stone text when it must read at small sizes (7.7:1 on void)                                        |
+
+Light variant, for the README in light mode, printed reports and social images on a light background:
+
+```css
+[data-theme="light"] {
+	--color-void: #f3efe8;
+	--color-surface: #e8e4dc;
+	--color-bone: #08080a;
+	--color-bone-bright: #08080a;
+	--color-muted: #5c5a56;
+	--color-line: rgba(8, 8, 10, 0.12);
+	--color-infection-text: #c0141c;
+	--color-immune-text: #4a6385;
+}
+```
+
+The surface and the two light-variant text tones were derived from the base palette. Check them visually before locking them.
+
+## Typography
+
+Not locked yet. The proposal is **Geist** for everything and **Geist Mono** for anything a developer would copy or compare: file paths, rule names, commands, counts, costs, PR numbers.
+
+```css
+--font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+--font-mono: "Geist Mono", ui-monospace, monospace;
+```
+
+| role                          | font | size       | weight | tracking |
+| ----------------------------- | ---- | ---------- | ------ | -------- |
+| hero title                    | sans | 48 to 64px | 600    | -0.03em  |
+| page title                    | sans | 28 to 32px | 600    | -0.02em  |
+| section title                 | sans | 18 to 20px | 600    | -0.01em  |
+| key number (recurrence, cost) | mono | 32 to 48px | 500    | 0        |
+| body                          | sans | 15 to 16px | 400    | 0        |
+| label, metadata               | sans | 13px       | 500    | 0        |
+| path, command, code           | mono | 13 to 14px | 400    | 0        |
+
+Sentence case everywhere. No all-caps labels or eyebrows above titles. Equivalent peers share size and weight.
+
+## Spacing and shape
+
+8px scale, nothing in between:
+
+```css
+--space-1: 4px;
+--space-2: 8px;
+--space-3: 12px;
+--space-4: 16px;
+--space-6: 24px;
+--space-8: 32px;
+--space-12: 48px;
+--space-16: 64px;
+```
+
+- Radius: 8px for buttons, inputs and tags, 12px for panels. Never more than two radius values on one screen.
+- Borders: `1px solid var(--color-line)`. No shadows to fake depth.
+- Generous negative space. Dense tables are fine, dense decoration is not.
+
+## Components
+
+- **Primary button:** `--color-bone-bright` background, `--color-void` text, 8px radius, no shadow. There is only one per screen.
+- **Secondary button:** transparent, `1px solid var(--color-line-strong)`, bone text.
+- **Infection tag** ("Recurring", "5 PRs"): `--color-infection-deep` background, bone text, 999px radius.
+- **Immune tag** ("Resolved", "Merged"): transparent, `1px solid var(--color-immune)`, `--color-immune-text` text, 999px radius.
+- **Pending or neutral tag:** transparent, `1px solid var(--color-line-strong)`, muted text.
+- **Group row** (a recurring problem): a 6px dot in infection red or immune stone, the group name in bone, counts in mono muted, the sources as plain text, and a link to the evidence. No card around it, just a divider.
+- **Code and diffs:** `--color-surface` background, mono, added lines marked with stone, removed lines with infection red at low opacity. Never green.
+- **Charts:** recurrence lines in infection red, immunity in stone, axes and grid in `--color-line`, labels in muted mono. One series highlighted at a time. No area fills, no gradients, no 3D.
+- **Empty states:** one sentence that says what will happen next ("No recurring comments yet. The next run is in 2 days."). No illustration.
+
+## Motion
+
+Motion explains state changes and never decorates.
+
+- Easing `cubic-bezier(0.16, 1, 0.3, 1)`. Durations: 150ms feedback, 250ms state change, 400ms layout.
+- Moves allowed: fade with a 8px rise for entering content, and a crossfade when a group changes from infection to immune (red dot to stone dot). That color change is the product's signature moment.
+- Respect `prefers-reduced-motion`: keep opacity and color, drop movement.
+
+## Logo
+
+- **Chosen on 2026-11-16: the chevron.** Two bone strokes converge downward, like the paths in `branding/fork.png`, and a single red dot sits in the opening: the infection, isolated. It is geometric, flat, two colors, and holds at 16px. It deliberately has no stem, so it is not a letter Y.
+- Files in `branding/`: `mark.svg` (on dark), `light.svg` (on light), `mono.svg` (`currentColor`), `favicon.svg` (16 to 32px, with a void background), `logo.svg` (mark plus wordmark), `banner.svg` (README). The wordmark is live text in Geist with a sans fallback, outline it before print use.
+- Mood images: `branding/monolith.png` (a hooded figure facing a monolith on a red plain) and `branding/fork.png` (a stone path forking across a red field, with one red dot). They set the cinematic, apocalyptic tone: black sky, red ground, cold stone. Use them for social images, the landing hero and talks, never inside the product UI.
+- Whatever replaces this mark must stay geometric, flat, two colors at most (bone plus one infection red fragment), and readable at 16px.
+- The red fragment in the logo is the infection being cut off or isolated. It is the only decorative use of red allowed.
+- Wordmark: `antibody`, lowercase, sans at weight 600 with tight tracking.
+- Never use a letter "Y" shape, a literal antibody molecule, a virus illustration, a shield or a robot.
+
+## Voice and tone
+
+Product copy is in English, because Antibody is open source and global. Short sentences, active verbs, numbers instead of adjectives, a calm and precise tone.
+
+Taglines:
+
+- Every review comment, only once.
+- Build immunity.
+
+| do                                                   | don't                                                |
+| ---------------------------------------------------- | ---------------------------------------------------- |
+| "This comment appeared in 5 PRs in 3 weeks."         | "AI-powered insights to supercharge your workflow!"  |
+| "Added one rule to `.claude/rules/api.md`."          | "We optimized your harness for maximum performance." |
+| "No new comments since the last run. Nothing to do." | "Great news! Everything looks amazing!"              |
+| "This run cost USD 0.04."                            | "Affordable, cost-effective AI."                     |
+
+- Say what changed, why, and where the evidence is. In that order.
+- No exclamation marks, no emojis in product copy, no "magic", "supercharge", "seamless" or "revolutionary".
+- Name files, rules and PRs exactly. Developers trust precision.
+
+## Pull request style
+
+The PR is the screen most people see, so it follows the same rules in Markdown:
+
+```text
+Antibody: avoid any in packages/api
+
+Appeared in 5 PRs in 3 weeks: CodeRabbit (3), human reviewers (2)
+
+Changes
+  .claude/rules/api.md   +4 lines   new rule, scoped to packages/api/**
+  .antibody/memory.md    +1 line    learned convention
+
+Evidence: #212 #219 #224 #230 #233
+Cost: USD 0.04   Reply /antibody ignore to dismiss
+```
+
+- Title: `Antibody: <what the rule prevents>`, sentence case, under 60 characters.
+- First line: the recurrence, with counts and sources.
+- A short table or aligned list of changed files with line counts.
+- Evidence as PR links, then cost and the dismiss command.
+- No images, no badges, no external URLs other than github.com.

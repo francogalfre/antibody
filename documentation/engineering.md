@@ -53,7 +53,7 @@ packages/
 tools/
   oxlint/          vendored anti-slop plugin
 documentation/     this folder, the only source of truth
-branding/          banner and visual assets
+branding/          logo SVGs, banner and mood images, see design.md
 .agents/           AGENTS.md, shared rules, installed skills
 .claude/           CLAUDE.md, settings, symlinks to .agents rules and skills
 .github/           workflows, pull request and issue templates, CODEOWNERS, Dependabot

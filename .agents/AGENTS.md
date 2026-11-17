@@ -11,6 +11,7 @@ All project documentation lives in `documentation/`. There is no other source of
 | `documentation/code.md` | Naming, one-word files, docstrings, separated schemas, small functions, imports, types, anti-slop | writing any line of code |
 | `documentation/agent.md` | Antibody's own agent: inputs, fix ladder, write allowlist, memory, critic, skills | touching `packages/agent`, `packages/harness` or `packages/memory` |
 | `documentation/security.md` | Threat model, the three-job split, allowlist enforcement | touching workflows, the agent, publish or secrets |
+| `documentation/design.md` | Visual system: palette (red means problem, stone means immunity), typography, components, logo, voice, PR style | any UI, copy, image, README or pull request text |
 | `documentation/workflow.md` | Commands, hooks, branches, commits, pull requests, closing out a change | committing or opening a pull request |
 | `documentation/plan.md` | Waves, owners, done criteria | starting a new piece of work |
 

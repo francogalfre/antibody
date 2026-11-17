@@ -9,12 +9,21 @@ const ZOD_EXTENSION = ".ts";
 const MODULE_FORMAT = "esm";
 const TYPE_EXPORT_MARKER = "\nexport type";
 const SEPARATED_TYPE_EXPORT = "\n\nexport type";
+const REGULAR_EXPRESSION_CONSTRUCTOR = /new RegExp\(("(?:[^"\\]|\\.)*")\)/g;
+const SLASH = /\//g;
 
 function listSchemaNames(): string[] {
   return readdirSync(SCHEMA_DIRECTORY)
     .filter((fileName) => fileName.endsWith(SCHEMA_EXTENSION))
     .map((fileName) => fileName.slice(0, -SCHEMA_EXTENSION.length))
     .toSorted();
+}
+
+function toRegularExpressionLiterals(source: string): string {
+  return source.replace(REGULAR_EXPRESSION_CONSTRUCTOR, (_match, quotedPattern: string) => {
+    const pattern: string = JSON.parse(quotedPattern);
+    return `/${pattern.replace(SLASH, "\\/")}/`;
+  });
 }
 
 function generateZodSource(name: string): string {
@@ -26,7 +35,7 @@ function generateZodSource(name: string): string {
     name: `${name}Schema`,
     type: true,
   });
-  return source.replace(TYPE_EXPORT_MARKER, SEPARATED_TYPE_EXPORT);
+  return toRegularExpressionLiterals(source).replace(TYPE_EXPORT_MARKER, SEPARATED_TYPE_EXPORT);
 }
 
 function writeZodFile(name: string): void {

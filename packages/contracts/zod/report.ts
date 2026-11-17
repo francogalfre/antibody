@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const reportSchema = z
   .object({
-    repository: z.string().regex(new RegExp("^[\\w.-]+/[\\w.-]+$")),
+    repository: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
     started_at: z.string().datetime({ offset: true }),
     finished_at: z.string().datetime({ offset: true }),
     findings_count: z.number().int().gte(0),
@@ -19,7 +19,7 @@ export const reportSchema = z
                   id: z.string(),
                   source: z.enum(["coderabbit", "greptile", "copilot", "bot", "human", "ci"]),
                   origin: z.enum(["review_thread", "review", "issue_comment", "check_annotation"]),
-                  repository: z.string().regex(new RegExp("^[\\w.-]+/[\\w.-]+$")),
+                  repository: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
                   pull_request_number: z.number().int().gte(1),
                   author_login: z.string(),
                   body: z.string(),

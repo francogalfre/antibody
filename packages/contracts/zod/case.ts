@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const caseSchema = z
   .object({
-    repository: z.string().regex(new RegExp("^[\\w.-]+/[\\w.-]+$")),
+    repository: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
     group: z
       .object({
         id: z.string(),
@@ -15,7 +15,7 @@ export const caseSchema = z
                 id: z.string(),
                 source: z.enum(["coderabbit", "greptile", "copilot", "bot", "human", "ci"]),
                 origin: z.enum(["review_thread", "review", "issue_comment", "check_annotation"]),
-                repository: z.string().regex(new RegExp("^[\\w.-]+/[\\w.-]+$")),
+                repository: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
                 pull_request_number: z.number().int().gte(1),
                 author_login: z.string(),
                 body: z.string(),

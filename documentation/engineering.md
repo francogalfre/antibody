@@ -117,6 +117,7 @@ Pydantic models in `packages/contracts` are the single source of truth for every
 - Models are frozen and reject unknown fields.
 - They are exported to JSON Schema, then to Zod for TypeScript. CI regenerates both and fails on `git diff --exit-code`.
 - Generated files are never edited by hand and are excluded from lint and format.
+- Cross-field rules (for example a deleted file must not carry content) are enforced only by the Python models. The generated Zod describes shape, not those rules, so TypeScript code never treats a Zod parse as proof of a valid patch. Validation that matters runs in Python.
 - A package that needs a new field asks for a contract change. It never defines a parallel type.
 
 ## The pipeline

@@ -1,0 +1,43 @@
+{
+  "additionalProperties": false,
+  "description": "The whole memory file.",
+  "properties": {
+    "sections": {
+      "items": {
+        "additionalProperties": false,
+        "description": "One named section and its lines.",
+        "properties": {
+          "name": {
+            "description": "The fixed sections of the memory file.",
+            "enum": [
+              "overview",
+              "stack",
+              "commands",
+              "conventions",
+              "decisions",
+              "rejected",
+              "questions"
+            ],
+            "title": "MemorySectionName",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": ["name", "lines"],
+        "title": "MemorySection",
+        "type": "object"
+      },
+      "title": "Sections",
+      "type": "array"
+    }
+  },
+  "required": ["sections"],
+  "title": "MemoryFile",
+  "type": "object"
+}

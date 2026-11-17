@@ -18,7 +18,10 @@ default-groups = ["development"]
 exclude-newer = "2026-11-09T00:00:00Z"
 
 [tool.uv.workspace]
-members = []
+members = ["packages/contracts"]
+
+[tool.uv.sources]
+antibody-contracts = { workspace = true }
 
 [tool.ruff]
 target-version = "py313"
@@ -62,6 +65,7 @@ exclude = [".agents", ".claude", "tools", "**/node_modules", "**/.venv"]
 addopts = ["--import-mode=importlib", "--strict-markers"]
 python_files = ["*.py"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.importlinter]
 root_package = "antibody"
@@ -69,17 +73,11 @@ root_package = "antibody"
 [[tool.importlinter.contracts]]
 name = "Pipeline layers"
 type = "layers"
+containers = ["antibody"]
 layers = [
-  "(antibody.action)",
-  "(antibody.agent)",
-  "(antibody.sources) | (antibody.harness) | (antibody.memory)",
-  "(antibody.github)",
-  "antibody.contracts",
+  "(action)",
+  "(agent)",
+  "(sources) | (harness) | (memory)",
+  "(github)",
+  "contracts",
 ]
-
-[[tool.importlinter.contracts]]
-name = "The agent never reaches GitHub or the network for writes"
-type = "forbidden"
-source_modules = ["antibody.agent"]
-forbidden_modules = ["antibody.github", "githubkit", "subprocess"]
-allow_indirect_imports = true

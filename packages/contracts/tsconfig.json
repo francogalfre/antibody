@@ -1,0 +1,4 @@
+{
+  "extends": "@antibody/configuration/tsconfig.base.json",
+  "include": ["generate.ts", "zod"]
+}

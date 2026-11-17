@@ -1,0 +1,118 @@
+{
+  "additionalProperties": false,
+  "description": "Findings that describe the same recurring problem.",
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "fingerprint": {
+      "title": "Fingerprint",
+      "type": "string"
+    },
+    "label": {
+      "title": "Label",
+      "type": "string"
+    },
+    "findings": {
+      "items": {
+        "additionalProperties": false,
+        "description": "One review comment or CI failure.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "description": "Who produced a finding.",
+            "enum": ["coderabbit", "greptile", "copilot", "bot", "human", "ci"],
+            "title": "FindingSource",
+            "type": "string"
+          },
+          "origin": {
+            "description": "Where on GitHub a finding was read from.",
+            "enum": ["review_thread", "review", "issue_comment", "check_annotation"],
+            "title": "FindingOrigin",
+            "type": "string"
+          },
+          "repository": {
+            "pattern": "^[\\w.-]+/[\\w.-]+$",
+            "title": "Repository",
+            "type": "string"
+          },
+          "pull_request_number": {
+            "minimum": 1,
+            "title": "Pull Request Number",
+            "type": "integer"
+          },
+          "author_login": {
+            "title": "Author Login",
+            "type": "string"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "origin",
+          "repository",
+          "pull_request_number",
+          "author_login",
+          "body",
+          "path",
+          "line",
+          "url",
+          "created_at"
+        ],
+        "title": "Finding",
+        "type": "object"
+      },
+      "minItems": 1,
+      "title": "Findings",
+      "type": "array"
+    },
+    "pull_request_count": {
+      "minimum": 1,
+      "title": "Pull Request Count",
+      "type": "integer"
+    }
+  },
+  "required": ["id", "fingerprint", "label", "findings", "pull_request_count"],
+  "title": "Group",
+  "type": "object"
+}

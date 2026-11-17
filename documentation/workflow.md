@@ -9,7 +9,7 @@ Run from the repo root.
 | command                | what it does                                                  |
 | ---------------------- | ------------------------------------------------------------- |
 | `bun install`          | install JS workspaces and the git hooks                       |
-| `uv sync`              | install the Python workspace                                  |
+| `uv sync --all-packages`            | install the Python workspace                                  |
 | `bun run lint`         | Oxlint with warnings as errors, then Ruff through Turborepo   |
 | `bun run format`       | Oxfmt and Ruff format, write in place                         |
 | `bun run check:format` | Oxfmt and Ruff format in check mode                           |
@@ -24,7 +24,7 @@ Python packages run through Turborepo: each has a minimal `package.json` whose s
 1. Install Bun 1.4.2.
 2. Install uv, then Python 3.13 with `uv python install 3.13`.
 3. `bun install`. The `prepare` script runs `lefthook install`, which sets up the git hooks.
-4. `uv sync`.
+4. `uv sync --all-packages`.
 
 ## Git hooks
 

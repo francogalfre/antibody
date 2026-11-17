@@ -1,0 +1,29 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "stream",
+  "globalDependencies": ["packages/configuration/**", "pyproject.toml", "uv.lock"],
+  "globalEnv": ["GITHUB_TOKEN"],
+  "tasks": {
+    "generate": {
+      "dependsOn": ["^generate"],
+      "outputs": ["schema/**", "zod/**"]
+    },
+    "lint": {
+      "outputs": []
+    },
+    "format": {
+      "cache": false
+    },
+    "check:format": {
+      "outputs": []
+    },
+    "check:types": {
+      "dependsOn": ["^check:types"],
+      "outputs": []
+    },
+    "test": {
+      "dependsOn": ["^check:types"],
+      "outputs": []
+    }
+  }
+}

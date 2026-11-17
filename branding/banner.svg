@@ -1,0 +1,13 @@
+<svg width="1200" height="320" viewBox="0 0 1200 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="antibody">
+  <rect width="1200" height="320" fill="#f7f3ea" />
+
+  <g transform="translate(380, 80)" fill="none" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M40 70 L40 120" stroke="#1f3a5f" />
+    <path d="M40 70 L8 22" stroke="#1f3a5f" />
+    <path d="M40 70 L72 22" stroke="#d9622b" />
+  </g>
+
+  <text x="490" y="150" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="700" letter-spacing="-1.5" fill="#1f3a5f">antibody</text>
+
+  <text x="600" y="228" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#5f6b7a">Stop the same review comment from coming back.</text>
+</svg>

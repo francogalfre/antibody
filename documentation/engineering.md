@@ -48,11 +48,10 @@ packages/
   memory/          .antibody/memory.md and .antibody/state.json
   agent/           Pydantic AI agent: prompt, loop, critic, tools, model presets
   configuration/   shared tsconfig, Oxlint, Oxfmt, commitlint config
-skills/
-  setup/           the setup-antibody skill for coding agents
+  skills/          the setup-antibody skill for coding agents
+  evals/           fixtures from real public repos to measure the agent
 tools/
   oxlint/          vendored anti-slop plugin
-evals/             fixtures from real public repos to measure the agent
 documentation/     this folder, the only source of truth
 branding/          banner and visual assets
 .agents/           AGENTS.md, shared rules, installed skills
@@ -139,3 +138,4 @@ Do not reopen these. Extend what exists.
 - **2026-11-16. Python tool config lives in the root `pyproject.toml`.** It is required at the root for the uv workspace anyway, and every Python tool discovers it there.
 - **2026-11-16. Python test files are one word and mirror the source.** pytest collects every `*.py` under `tests/` with `--import-mode=importlib`, so two packages can both have `tests/check.py`.
 - **2026-11-16. `apps/web` has no workspace entry yet.** Only its README exists. A workspace is created when the web phase starts.
+- **2026-11-16. Everything code-related lives in `packages/`.** The setup skill is `packages/skills` and the agent fixtures are `packages/evals`, so the root has no extra top-level folders.

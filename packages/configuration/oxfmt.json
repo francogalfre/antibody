@@ -5,8 +5,8 @@
     ".claude/**",
     "documentation/**",
     "tools/**",
-    "skills/**",
-    "evals/**",
+    "**/skills/**",
+    "**/evals/**",
     "**/zod/**",
     "**/schema/**",
     "skills-lock.json"

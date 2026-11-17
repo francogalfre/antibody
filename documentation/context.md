@@ -74,7 +74,7 @@ Details of steps 4 to 7 are in [agent.md](./agent.md). Commands and checks are i
 Three paths, all ending in the same setup PR (the workflow plus `.antibody/config.yml`):
 
 1. **Web app.** The main path. Later phase.
-2. **`setup-antibody` skill.** For coding agents. Lives in `skills/setup/`.
+2. **`setup-antibody` skill.** For coding agents. Lives in `packages/skills/setup/`.
 3. **Optional CLI.** `uvx antibody scan` prints a ranked report of recurring problems. `uvx antibody run --dry-run` runs the full pipeline without opening PRs.
 
 ## Glossary

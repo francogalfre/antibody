@@ -6,7 +6,7 @@ Shared TypeScript tooling configuration. It has a `package.json` (`@antibody/con
 
 - `tsconfig.base.json`: strict TypeScript with target and module `ESNext`, `moduleResolution` `bundler`, `verbatimModuleSyntax`, `noUncheckedIndexedAccess`, unused locals and parameters errors, `noEmit`, `types: ["node"]`. Exported as `@antibody/configuration/tsconfig.base.json`.
 - `oxlint.json`: plugins typescript, unicorn, oxc, import and node; correctness, suspicious and perf as errors; bans `any`, non-null assertions, type assertions, ts-comment directives, `console`, warning comments, relative imports and default exports (off for `*.ts`); loads the vendored anti-slop plugin from `tools/oxlint/anti-slop/index.ts` and enables its 15 rules.
-- `oxfmt.json`: ignores `.agents`, `.claude`, `documentation`, `tools`, `skills`, `evals`, generated `zod` and `schema` folders and `skills-lock.json`.
+- `oxfmt.json`: ignores `.agents`, `.claude`, `documentation`, `tools`, `skills`, `evals` (inside `packages`), generated `zod` and `schema` folders and `skills-lock.json`.
 - `commitlint.ts`: conventional commits with types feat, fix, refactor, docs, style, test, chore, perf, ci, build and revert; subject case unchecked; body and footer must be empty.
 
 ## Never

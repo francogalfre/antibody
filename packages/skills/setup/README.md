@@ -6,7 +6,7 @@ The `setup-antibody` skill for coding agents. It guides an agent to install Anti
 
 - Add the three-job workflow and `.antibody/config.yml` on a branch and open the setup pull request.
 - Ask the user for frequency and model preset, and tell them which secret to add.
-- Point to [the engineering documentation](../../documentation/engineering.md) for what Antibody does.
+- Point to [the engineering documentation](../../../documentation/engineering.md) for what Antibody does.
 
 ## Never
 
@@ -28,4 +28,4 @@ skills/setup/
 
 ## Done when
 
-`SKILL.md` exists and an agent can open a valid setup pull request from it. It follows `feature/action` in [plan.md](../../documentation/plan.md).
+`SKILL.md` exists and an agent can open a valid setup pull request from it. It follows `feature/action` in [plan.md](../../../documentation/plan.md).

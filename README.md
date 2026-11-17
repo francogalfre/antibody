@@ -19,50 +19,24 @@
 
 ## The problem
 
-The same review comments keep coming back. A bot flags the same mistake on every PR, a reviewer repeats the same advice every week, CI fails the same way on three branches. The code gets fixed each time, but the rules your AI coding agents read never change, so the next PR makes the same mistake.
+The same review comments keep coming back. A bot flags the same mistake on every PR, a reviewer repeats the same advice every week, CI fails the same way on three branches. The code gets fixed each time, but the rules your AI coding agents read never change.
 
 ## The solution
 
-**antibody** is a GitHub Action that runs every few days and opens pull requests that improve your repository's AI harness: `AGENTS.md`, `CLAUDE.md`, rules, skills and reviewer bot configs. It reads the comments from bots, humans and CI, finds what repeats, and proposes the smallest fix, with the original comments linked as evidence. It never merges, never touches source code, and later checks whether the comment stopped.
+**antibody** is a GitHub Action that runs every few days and opens pull requests that improve your repository's AI harness: `AGENTS.md`, `CLAUDE.md`, rules, skills and reviewer bot configs. It reads comments from bots, humans and CI, finds what repeats, and proposes the smallest fix with the original comments linked as evidence. It never merges and never touches source code.
 
 ## How it works
 
-1. Collect new reviews, comments and CI failures since the last run. No LLM.
-2. Group repeated problems with local embeddings. No LLM.
-3. Read the current harness and the repo memory.
-4. An agent picks the smallest fix per group, and a critic reviews it.
-5. Open one pull request per topic with linked evidence.
-6. In later runs, measure whether the comment stopped.
+1. Collect new reviews, comments and CI failures since the last run, with no LLM.
+2. Group repeated problems with local embeddings, with no LLM.
+3. An agent picks the smallest fix per group and a critic reviews it.
+4. Open one pull request per topic. Later runs measure if the comment stopped.
 
-See [documentation/context.md](documentation/context.md) and [documentation/agent.md](documentation/agent.md).
-
-## Quick start
-
-Coming in the next phase:
-
-```sh
-uvx antibody scan --repository owner/name
-uvx antibody run --dry-run
-```
-
-## Repository layout
-
-```text
-apps/            GitHub Action and CLI (Python), web app (TypeScript, later)
-packages/        agent, sources, harness, memory, github, contracts, configuration
-skills/          the setup-antibody skill
-documentation/   the single source of truth
-```
-
-Full layout in [documentation/engineering.md](documentation/engineering.md).
-
-## Contributing
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [documentation](documentation) first.
+Read more in [context](documentation/context.md), [agent](documentation/agent.md) and [security](documentation/security.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 <!-- MARKDOWN LINKS & IMAGES -->
 

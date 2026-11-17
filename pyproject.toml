@@ -1,0 +1,85 @@
+[project]
+name = "antibody-workspace"
+version = "0.0.0"
+requires-python = ">=3.13,<3.14"
+
+[dependency-groups]
+development = [
+  "import-linter==2.16",
+  "pyright==1.1.414",
+  "pytest==9.2.0",
+  "pytest-asyncio==1.4.1",
+  "ruff==0.17.4",
+]
+
+[tool.uv]
+package = false
+default-groups = ["development"]
+exclude-newer = "2026-11-09T00:00:00Z"
+
+[tool.uv.workspace]
+members = []
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+extend-exclude = [".agents", ".claude", "tools"]
+
+[tool.ruff.lint]
+select = [
+  "A", "ANN", "ARG", "ASYNC", "B", "BLE", "C4", "D", "DTZ", "E", "EM", "ERA", "F", "FBT",
+  "I", "ISC", "N", "PERF", "PGH", "PIE", "PL", "PT", "PTH", "RET", "RSE", "RUF", "S", "SIM",
+  "SLF", "T20", "TC", "TID", "TRY", "UP", "W",
+]
+ignore = ["D203", "D213", "COM812", "ISC001"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"typing.Any".msg = "Any is forbidden. Model the type."
+"typing.cast".msg = "cast is forbidden. Parse the value into a real type."
+"unittest.mock".msg = "Module mocking is forbidden. Pass a fake through the real interface."
+
+[tool.ruff.lint.isort]
+known-first-party = ["antibody"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "PLR2004", "D103"]
+
+[tool.pyright]
+pythonVersion = "3.13"
+typeCheckingMode = "strict"
+reportMissingTypeStubs = false
+reportUnnecessaryTypeIgnoreComment = "error"
+enableTypeIgnoreComments = false
+exclude = [".agents", ".claude", "tools", "**/node_modules", "**/.venv"]
+
+[tool.pytest.ini_options]
+addopts = ["--import-mode=importlib", "--strict-markers"]
+python_files = ["*.py"]
+asyncio_mode = "auto"
+
+[tool.importlinter]
+root_package = "antibody"
+
+[[tool.importlinter.contracts]]
+name = "Pipeline layers"
+type = "layers"
+layers = [
+  "(antibody.action)",
+  "(antibody.agent)",
+  "(antibody.sources) | (antibody.harness) | (antibody.memory)",
+  "(antibody.github)",
+  "antibody.contracts",
+]
+
+[[tool.importlinter.contracts]]
+name = "The agent never reaches GitHub or the network for writes"
+type = "forbidden"
+source_modules = ["antibody.agent"]
+forbidden_modules = ["antibody.github", "githubkit", "subprocess"]
+allow_indirect_imports = true

@@ -1,0 +1,40 @@
+# Contributing
+
+The source of truth is [documentation/](./documentation/). Start with [workflow.md](./documentation/workflow.md), [engineering.md](./documentation/engineering.md) and [code.md](./documentation/code.md).
+
+## Setup
+
+1. Install Bun 1.4.2 and uv.
+2. `uv python install 3.13`
+3. `bun install` (also installs the git hooks)
+4. `uv sync`
+
+## Branch and pull request flow
+
+- Branch from `main` as `<type>/<what-it-does>`, for example `feature/write-allowlist`. Types: `feature`, `fix`, `refactor`, `docs`, `chore`, `ci`, `test`, `perf`.
+- Never commit or push to `main`.
+- One topic per pull request. Fill the template, link the issue, get CI green and at least one review.
+- Pull requests are squash merged.
+
+## Commits
+
+One line, no body, no footer: `type(scope): summary`, lowercase and imperative. Example: `fix(sources): paginate review threads`.
+
+## Checks
+
+Run from the root before opening a pull request:
+
+```bash
+bun run lint
+bun run check:format
+bun run check:types
+bun run test
+```
+
+## Security
+
+Report vulnerabilities privately, see [SECURITY.md](./SECURITY.md).
+
+## Conduct
+
+Be respectful and constructive; harassment is not tolerated.

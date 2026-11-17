@@ -22,3 +22,5 @@ __pycache__
 .mypy_cache
 *.egg-info
 .antibody/cache
+.import_linter_cache
+.claude/worktrees

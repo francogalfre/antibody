@@ -48,6 +48,7 @@ Lefthook runs on every commit and push. Never bypass it with `--no-verify`.
 - One-line conventional commit: `type(scope): summary`.
 - Lowercase, imperative, no trailing period. Scope is the package or app: `feat(harness): add write allowlist`.
 - No body, no footer, no `Co-Authored-By`. commitlint enforces `body-empty` and `footer-empty`.
+- Pull request descriptions follow the same rule: no `Co-Authored-By`, no "Generated with Claude Code" or other tool attribution, even when a tool suggests one.
 - Never commit a formatter pass over `documentation/`, `tools/` or `.agents/`.
 
 ## Pull requests

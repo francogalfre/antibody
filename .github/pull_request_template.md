@@ -24,3 +24,4 @@ bun run test
 - [ ] Documentation is updated
 - [ ] No em dashes
 - [ ] No secrets
+- [ ] No co-author or tool attribution line

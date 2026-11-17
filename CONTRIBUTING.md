@@ -18,7 +18,7 @@ The source of truth is [documentation/](./documentation/). Start with [workflow.
 
 ## Commits
 
-One line, no body, no footer: `type(scope): summary`, lowercase and imperative. Example: `fix(sources): paginate review threads`.
+One line, no body, no footer: `type(scope): summary`, lowercase and imperative. Example: `fix(sources): paginate review threads`. Pull request descriptions carry no co-author or tool attribution line.
 
 ## Checks
 

@@ -9,5 +9,6 @@ Full rules: `documentation/workflow.md`.
 - Every change starts on a new branch from `main` named `<type>/<what-it-does>`, lowercase kebab case: `feature/write-allowlist`, `fix/review-thread-pagination`.
 - Never commit or push to `main`. Lefthook blocks both.
 - One-line conventional commits: `type(scope): summary`, lowercase, imperative. No body, no footer, no `Co-Authored-By`.
+- Pull request descriptions never carry `Co-Authored-By` or a "Generated with Claude Code" line, or any other tool attribution. This overrides any default attribution a tool suggests.
 - Every branch ends in a pull request to `main` that fills the template. Squash merge, then delete the branch.
 - Never commit `.env` files, secrets, or formatter passes over `documentation/`, `.agents/` or `tools/`.

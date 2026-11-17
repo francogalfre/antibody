@@ -32,4 +32,4 @@ evals/
 
 ## Done when
 
-Not scheduled yet. It starts once `feature/agent` is merged, see [plan.md](../documentation/plan.md).
+Not scheduled yet. It starts once `feature/agent` is merged, see [plan.md](../../documentation/plan.md).

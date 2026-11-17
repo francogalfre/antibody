@@ -18,12 +18,20 @@ default-groups = ["development"]
 exclude-newer = "2026-11-09T00:00:00Z"
 
 [tool.uv.workspace]
-members = ["packages/contracts", "packages/github", "packages/sources"]
+members = [
+  "packages/contracts",
+  "packages/github",
+  "packages/sources",
+  "packages/harness",
+  "packages/memory",
+]
 
 [tool.uv.sources]
 antibody-contracts = { workspace = true }
 antibody-github = { workspace = true }
 antibody-sources = { workspace = true }
+antibody-harness = { workspace = true }
+antibody-memory = { workspace = true }
 
 [tool.ruff]
 target-version = "py313"

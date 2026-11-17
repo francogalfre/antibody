@@ -1,0 +1,27 @@
+from enum import StrEnum
+
+
+class PathDenialReason(StrEnum):
+    EMPTY_PATH = "empty_path"
+    CONTROL_CHARACTER = "control_character"
+    NON_NORMALIZED_UNICODE = "non_normalized_unicode"
+    BACKSLASH = "backslash"
+    ABSOLUTE_PATH = "absolute_path"
+    HOME_DIRECTORY = "home_directory"
+    DRIVE_PREFIX = "drive_prefix"
+    PARENT_SEGMENT = "parent_segment"
+    CURRENT_SEGMENT = "current_segment"
+    EMPTY_SEGMENT = "empty_segment"
+    TRAILING_DOT_OR_SPACE = "trailing_dot_or_space"
+    SYMLINK = "symlink"
+    OUTSIDE_REPOSITORY = "outside_repository"
+    FORBIDDEN_WORKFLOW = "forbidden_workflow"
+    FORBIDDEN_HOOK = "forbidden_hook"
+    FORBIDDEN_LOCKFILE = "forbidden_lockfile"
+    FORBIDDEN_MANIFEST = "forbidden_manifest"
+    FORBIDDEN_CREDENTIAL = "forbidden_credential"
+    FORBIDDEN_MCP_CONFIGURATION = "forbidden_mcp_configuration"
+    FORBIDDEN_ANTIBODY_PRIVATE = "forbidden_antibody_private"
+    FORBIDDEN_SOURCE_CODE = "forbidden_source_code"
+    FORBIDDEN_TEST = "forbidden_test"
+    NOT_WRITABLE = "not_writable"

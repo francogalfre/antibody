@@ -36,6 +36,14 @@
       "name": "@antibody/github",
       "version": "0.0.0",
     },
+    "packages/harness": {
+      "name": "@antibody/harness",
+      "version": "0.0.0",
+    },
+    "packages/memory": {
+      "name": "@antibody/memory",
+      "version": "0.0.0",
+    },
     "packages/sources": {
       "name": "@antibody/sources",
       "version": "0.0.0",
@@ -47,6 +55,10 @@
     "@antibody/contracts": ["@antibody/contracts@workspace:packages/contracts"],
 
     "@antibody/github": ["@antibody/github@workspace:packages/github"],
+
+    "@antibody/harness": ["@antibody/harness@workspace:packages/harness"],
+
+    "@antibody/memory": ["@antibody/memory@workspace:packages/memory"],
 
     "@antibody/sources": ["@antibody/sources@workspace:packages/sources"],
 

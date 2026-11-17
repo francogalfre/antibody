@@ -26,26 +26,29 @@ packages/harness/
     __init__.py
     allowlist/
       __init__.py
-      schema.py           verdict model
+      schema.py           PathVerdict model
+      enums.py            PathDenialReason, one value per denial
       patterns.py         writable and forbidden patterns
-      check.py            is a path writable
-      escape.py           reject .., absolute paths and symlinks
+      check.py            check_path and check_path_in_checkout
+      escape.py           reject .., absolute paths, tricks and symlinks
     inventory/
       __init__.py
-      schema.py           inventory inputs
-      patterns.py         known harness file locations
-      scan.py             list harness files in a checkout
+      patterns.py         known harness file locations and kinds
+      limits.py           maximum file size
+      classify.py         kind of a repository-relative path
+      scan.py             list and read harness files in a checkout
     skills/
       __init__.py
-      schema.py           SkillRegistry protocol and skill model
-      lookup.py           find a skill by topic
-      registry.py         skills.sh client
+      schema.py           SkillRegistry protocol and skill models
+      limits.py           install threshold, official owners, skills.sh URL
+      lookup.py           rank trusted candidates, find skills by topic
+      registry.py         skills.sh client (httpx)
+      fake.py             in memory SkillRegistry for tests of any package
   tests/
     allowlist/check.py
     allowlist/escape.py
     inventory/scan.py
     skills/lookup.py
-    skills/fake.py        in memory SkillRegistry for tests
 ```
 
 ## Depends on

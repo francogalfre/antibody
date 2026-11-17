@@ -27,28 +27,38 @@ packages/memory/
     __init__.py
     file/
       __init__.py
-      schema.py           sections of memory.md
-      limits.py           line budget per section
-      read.py             parse memory.md
-      edit.py             replace one section
-      render.py           write memory.md text
+      schema.py           SectionEdit input
+      defaults.py         file path, headings
+      limits.py           line budget per section and in total
+      errors.py           typed errors
+      parse.py            parse memory.md text
+      render.py           render memory.md text
+      read.py             read memory.md through a file system
+      write.py            write memory.md through a file system
+      edit.py             replace, append, remove lines of one section
+      guard.py            refuse verbatim copies of comment text
     state/
       __init__.py
-      schema.py           state inputs
+      schema.py           GroupRecording input
+      defaults.py         file paths
       read.py             load state.json
-      write.py            save state.json
+      write.py            save state.json atomically
+      update.py           has seen group, record group, advance cursor
+    storage/
+      __init__.py
+      schema.py           TextFileSystem protocol
+      local.py            real file system
+      fake.py             in memory file system for tests
   tests/
     file/read.py
     file/edit.py
-    file/render.py
-    state/read.py
     state/write.py
 ```
 
 ## Depends on
 
 - `antibody.contracts` (`MemoryFile`, `StateFile`).
-- Standard library only for file access and JSON.
+- Standard library only for file access and JSON, through the `TextFileSystem` protocol.
 
 ## Done when
 

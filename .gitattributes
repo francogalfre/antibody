@@ -1,0 +1,10 @@
+.agents/** linguist-vendored
+.claude/** linguist-vendored
+
+tools/** linguist-vendored
+
+packages/*/zod/** linguist-generated
+packages/*/schema/** linguist-generated
+
+bun.lock linguist-generated
+uv.lock linguist-generated

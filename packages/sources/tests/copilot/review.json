@@ -1,0 +1,9 @@
+{
+  "id": "PRR_kwDOAcme03",
+  "author": { "login": "copilot-pull-request-reviewer", "__typename": "Bot" },
+  "authorAssociation": "NONE",
+  "body": "## Pull request overview\n\nCopilot reviewed 3 out of 3 changed files in this pull request and generated 2 comments.",
+  "state": "COMMENTED",
+  "submittedAt": "2026-11-12T09:31:00Z",
+  "url": "https://github.com/acme/widgets/pull/9#pullrequestreview-3002"
+}

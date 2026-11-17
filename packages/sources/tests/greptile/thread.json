@@ -1,0 +1,19 @@
+{
+  "id": "PRRT_kwDOAcme02",
+  "isResolved": false,
+  "isOutdated": false,
+  "path": "src/cart/discount.py",
+  "line": 88,
+  "comments": {
+    "nodes": [
+      {
+        "id": "PRRC_kwDOAcme02",
+        "author": { "login": "greptile-apps", "__typename": "Bot" },
+        "authorAssociation": "NONE",
+        "body": "**logic:** `apply_discount` rounds before summing, so a cart of many cheap items loses cents. Round once after the total instead.\n\n```suggestion\ntotal = round(sum(prices), 2)\n```\n\n<details><summary>Prompt To Fix With AI</summary>\n\nFix the rounding in `apply_discount`.\n\n</details>\n\n[Fix in Cursor](https://cursor.com/open?prompt=abc) [Fix in Claude Code](https://claude.ai/open?prompt=abc)\n\nNote: If this suggestion doesn't match your team's coding style, reply to this and let me know. I'll remember it for next time!\n\n<sub>Last reviewed commit: 1a2b3c4</sub>",
+        "createdAt": "2026-11-12T09:30:00Z",
+        "url": "https://github.com/acme/widgets/pull/8#discussion_r1002"
+      }
+    ]
+  }
+}

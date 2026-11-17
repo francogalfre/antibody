@@ -1,0 +1,44 @@
+{
+  "repository": {
+    "pullRequests": {
+      "pageInfo": { "hasNextPage": true, "endCursor": "cursor-two" },
+      "nodes": [
+        {
+          "number": 9,
+          "url": "https://github.com/acme/widgets/pull/9",
+          "updatedAt": "2026-11-10T10:00:00Z",
+          "reviewThreads": {
+            "nodes": [
+              {
+                "id": "PRRT_nine",
+                "isResolved": false,
+                "isOutdated": false,
+                "path": "src/cart/total.py",
+                "line": 18,
+                "comments": {
+                  "nodes": [
+                    {
+                      "id": "PRRC_9",
+                      "author": { "login": "coderabbitai", "__typename": "Bot" },
+                      "authorAssociation": "NONE",
+                      "body": "Guard against an empty cart.",
+                      "createdAt": "2026-11-10T09:30:00Z",
+                      "url": "https://github.com/acme/widgets/pull/9#discussion_r9"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "number": 3,
+          "url": "https://github.com/acme/widgets/pull/3",
+          "updatedAt": "2026-10-01T10:00:00Z",
+          "reviewThreads": { "nodes": [] }
+        }
+      ]
+    }
+  },
+  "rateLimit": { "remaining": 4989, "cost": 1, "resetAt": "2026-11-12T11:00:00Z" }
+}

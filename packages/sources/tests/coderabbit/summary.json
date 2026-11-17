@@ -1,0 +1,8 @@
+{
+  "id": "IC_kwDOAcme01",
+  "author": { "login": "coderabbitai", "__typename": "Bot" },
+  "authorAssociation": "NONE",
+  "body": "<!-- coderabbit-ai-generated:v1 -->\n\n<!-- This is an auto-generated comment: summarize by coderabbit.ai -->\n\n<!-- walkthrough_start -->\n\n<details>\n<summary><strong>Walkthrough</strong></summary>\n\nThe cart tests now isolate their environment.\n\n</details>\n\n<!-- walkthrough_end -->",
+  "createdAt": "2026-11-12T08:00:00Z",
+  "url": "https://github.com/acme/widgets/pull/7#issuecomment-2001"
+}

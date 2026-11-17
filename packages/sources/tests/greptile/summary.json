@@ -1,0 +1,9 @@
+{
+  "id": "PRR_kwDOAcme02",
+  "author": { "login": "greptile-apps", "__typename": "Bot" },
+  "authorAssociation": "NONE",
+  "body": "<h3>Greptile Summary</h3>\n\nThis PR adds discounts to the cart.\n\n<h3>Confidence Score: 3/5</h3>\n\n<sub>Last reviewed commit: 1a2b3c4</sub>",
+  "state": "COMMENTED",
+  "submittedAt": "2026-11-12T09:31:00Z",
+  "url": "https://github.com/acme/widgets/pull/8#pullrequestreview-3001"
+}

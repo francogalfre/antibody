@@ -32,11 +32,23 @@
         "json-schema-to-zod": "2.8.1",
       },
     },
+    "packages/github": {
+      "name": "@antibody/github",
+      "version": "0.0.0",
+    },
+    "packages/sources": {
+      "name": "@antibody/sources",
+      "version": "0.0.0",
+    },
   },
   "packages": {
     "@antibody/configuration": ["@antibody/configuration@workspace:packages/configuration"],
 
     "@antibody/contracts": ["@antibody/contracts@workspace:packages/contracts"],
+
+    "@antibody/github": ["@antibody/github@workspace:packages/github"],
+
+    "@antibody/sources": ["@antibody/sources@workspace:packages/sources"],
 
     "@babel/code-frame": ["@babel/code-frame@7.29.7", "", { "dependencies": { "@babel/helper-validator-identifier": "^7.29.7", "js-tokens": "^4.0.0", "picocolors": "^1.1.1" } }, "sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw=="],
 

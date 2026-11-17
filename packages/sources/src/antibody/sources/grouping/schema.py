@@ -1,0 +1,24 @@
+from collections.abc import Sequence
+from typing import Protocol
+
+
+class Embedder(Protocol):
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        """Turn each text into a vector, in the same order."""
+        ...
+
+
+class LabelArray(Protocol):
+    def tolist(self) -> list[int]:
+        """Return the labels as a plain list."""
+        ...
+
+
+class ClusterModel(Protocol):
+    def set_params(self, **parameters: float | str | None) -> object:
+        """Set the model parameters."""
+        ...
+
+    def fit_predict(self, vectors: list[list[float]], /) -> LabelArray:
+        """Cluster the vectors and return one label per vector."""
+        ...

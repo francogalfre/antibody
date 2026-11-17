@@ -1,0 +1,2 @@
+PROPOSER_PROMPT_FILE_NAME = "prompt.md"
+CRITIC_PROMPT_FILE_NAME = "critic.md"

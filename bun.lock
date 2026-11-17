@@ -17,6 +17,10 @@
         "typescript": "7.0.2",
       },
     },
+    "packages/agent": {
+      "name": "@antibody/agent",
+      "version": "0.0.0",
+    },
     "packages/configuration": {
       "name": "@antibody/configuration",
       "version": "0.0.0",
@@ -50,6 +54,8 @@
     },
   },
   "packages": {
+    "@antibody/agent": ["@antibody/agent@workspace:packages/agent"],
+
     "@antibody/configuration": ["@antibody/configuration@workspace:packages/configuration"],
 
     "@antibody/contracts": ["@antibody/contracts@workspace:packages/contracts"],

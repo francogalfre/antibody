@@ -26,45 +26,20 @@ packages/agent/
   pyproject.toml
   README.md
   src/antibody/agent/
-    __init__.py
-    prompt/
-      prompt.md           the write rules
-      load.py             read prompt.md
-    loop/
-      __init__.py
-      schema.py           loop inputs and outputs
-      run.py              handle one group
-    critic/
-      __init__.py
-      schema.py           verdict model
-      review.py           approve or reject a patch
-    tools/
-      __init__.py
-      schema.py           tool dependencies
-      read.py             read a harness file from the case file
-      propose.py          propose an edit
-      search.py           skills.sh lookup through SkillRegistry
-    preset/
-      __init__.py
-      schema.py           preset model
-      models.py           economy, balanced, max
-      select.py           choose a preset
-    budget/
-      __init__.py
-      schema.py           budget model
-      limits.py           UsageLimits values
-      track.py            remaining dollars
-  tests/
-    loop/run.py
-    critic/review.py
-    tools/propose.py
-    preset/select.py
-    budget/track.py
+    prompt/      prompt.md (write rules), critic.md (checklist), load.py, render.py (quotes comments as data)
+    tools/       schema.py (dependencies and Protocols), read.py, memory.py, search.py, propose.py (path check)
+    outcome/     schema.py: NoChangeNeeded, PatchReady, PatchDropped, BudgetExceeded
+    loop/        schema.py, propose.py (proposing agent), run.py (propose, review, one revision), limits.py
+    critic/      schema.py (verdict), review.py (the critic agent)
+    preset/      schema.py, models.py (economy, balanced, max per provider), select.py
+    budget/      schema.py, limits.py, track.py (dollars), usage.py (UsageLimits from dollars)
+    errors/      exceptions.py
+  tests/         mirrors src, fakes live in conftest.py, TestModel and FunctionModel only
 ```
 
 ## Depends on
 
-- `antibody.contracts`, `antibody.harness` (the `SkillRegistry` protocol only).
+- `antibody.contracts` only. The `SkillRegistry`, `HarnessReader`, `MemoryReader` and `PathPolicy` protocols live in `tools/schema.py`; the action injects real implementations.
 - Pydantic AI, the single external library, wrapped by `loop` and `critic`. Tests use `TestModel` and `FunctionModel` with no network.
 
 ## Done when

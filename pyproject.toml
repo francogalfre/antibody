@@ -24,6 +24,7 @@ members = [
   "packages/sources",
   "packages/harness",
   "packages/memory",
+  "packages/agent",
 ]
 
 [tool.uv.sources]
@@ -32,6 +33,7 @@ antibody-github = { workspace = true }
 antibody-sources = { workspace = true }
 antibody-harness = { workspace = true }
 antibody-memory = { workspace = true }
+antibody-agent = { workspace = true }
 
 [tool.ruff]
 target-version = "py313"
@@ -79,6 +81,7 @@ asyncio_default_fixture_loop_scope = "function"
 
 [tool.importlinter]
 root_package = "antibody"
+include_external_packages = true
 
 [[tool.importlinter.contracts]]
 name = "Pipeline layers"
@@ -91,3 +94,10 @@ layers = [
   "(github)",
   "contracts",
 ]
+
+[[tool.importlinter.contracts]]
+name = "The agent has no hands"
+type = "forbidden"
+source_modules = ["antibody.agent"]
+forbidden_modules = ["antibody.github", "githubkit", "subprocess"]
+allow_indirect_imports = false

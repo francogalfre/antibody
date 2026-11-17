@@ -1,0 +1,12 @@
+{
+  "name": "@antibody/agent",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "uv run ruff check src tests",
+    "format": "uv run ruff format src tests",
+    "check:format": "uv run ruff format --check src tests",
+    "check:types": "uv run pyright src tests",
+    "test": "uv run pytest tests"
+  }
+}

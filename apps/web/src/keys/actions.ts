@@ -2,35 +2,55 @@
 
 import { revalidatePath } from "next/cache";
 
+import { runAuthorizedAction } from "@/forms/guard";
+import { INVALID_FORM_MESSAGE } from "@/forms/state";
 import { apiKeyDeleteSchema, apiKeyFormSchema } from "@/keys/schema";
 import { deleteApiKey, saveApiKey } from "@/keys/store";
 import { requireAdministeredOrganization } from "@/organization/authorize";
 
+import type { FormState } from "@/forms/state";
+
 const SETTINGS_PATH = "/settings";
 
-export async function submitApiKey(form: FormData): Promise<void> {
-  const parsed = apiKeyFormSchema.parse({
+export async function submitApiKey(_previous: FormState, form: FormData): Promise<FormState> {
+  const parsed = apiKeyFormSchema.safeParse({
     owner: form.get("owner"),
     provider: form.get("provider"),
     apiKey: form.get("apiKey"),
   });
 
-  const organization = await requireAdministeredOrganization(parsed.owner);
+  if (!parsed.success) {
+    return { error: INVALID_FORM_MESSAGE };
+  }
 
-  await saveApiKey(organization.organizationId, parsed.provider, parsed.apiKey);
+  const state = await runAuthorizedAction(async () => {
+    const organization = await requireAdministeredOrganization(parsed.data.owner);
+
+    await saveApiKey(organization.organizationId, parsed.data.provider, parsed.data.apiKey);
+  });
 
   revalidatePath(SETTINGS_PATH);
+
+  return state;
 }
 
-export async function removeApiKey(form: FormData): Promise<void> {
-  const parsed = apiKeyDeleteSchema.parse({
+export async function removeApiKey(_previous: FormState, form: FormData): Promise<FormState> {
+  const parsed = apiKeyDeleteSchema.safeParse({
     owner: form.get("owner"),
     provider: form.get("provider"),
   });
 
-  const organization = await requireAdministeredOrganization(parsed.owner);
+  if (!parsed.success) {
+    return { error: INVALID_FORM_MESSAGE };
+  }
 
-  await deleteApiKey(organization.organizationId, parsed.provider);
+  const state = await runAuthorizedAction(async () => {
+    const organization = await requireAdministeredOrganization(parsed.data.owner);
+
+    await deleteApiKey(organization.organizationId, parsed.data.provider);
+  });
 
   revalidatePath(SETTINGS_PATH);
+
+  return state;
 }

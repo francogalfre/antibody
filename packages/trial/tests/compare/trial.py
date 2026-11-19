@@ -97,3 +97,25 @@ async def test_every_run_removes_its_worktree(tmp_path: Path) -> None:
     removals = [r for r in runner.requests if r.arguments[:3] == ("git", "worktree", "remove")]
 
     assert len(removals) == 6
+
+
+class UndeterminedJudge:
+    async def judge_run(self, run: RunToJudge) -> JudgeVerdict:
+        """Never decide."""
+        return JudgeVerdict(
+            is_problem_repeated=None,
+            method=JudgeMethod.UNDETERMINED,
+            explanation=f"No deterministic check for {run.worktree_directory.name}.",
+        )
+
+
+async def test_undetermined_runs_are_counted_apart_and_never_as_repeated(tmp_path: Path) -> None:
+    result = await run_trial(ScriptedCommandRunner(), UndeterminedJudge(), build_request(tmp_path))
+
+    assert result.repeated_without_patch_count == 0
+    assert result.repeated_with_patch_count == 0
+    assert result.undetermined_without_patch_count == 3
+    assert result.undetermined_with_patch_count == 3
+    assert "Undetermined, not counted: 3 without the change, 3 with it." in describe_trial_result(
+        result
+    )

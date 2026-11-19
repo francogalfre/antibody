@@ -1,6 +1,6 @@
 import { buildReplacements, renderTemplate } from "@/setup/template";
 
-import type { SetupChoices, SetupFile } from "@/setup/schema";
+import type { SetupChoices, SetupDeployment, SetupFile } from "@/setup/schema";
 import type { TemplateSources } from "@/setup/source";
 
 export const WORKFLOW_PATH = ".github/workflows/antibody.yml";
@@ -9,9 +9,9 @@ export const CONFIGURATION_PATH = ".antibody/config.yml";
 export function buildSetupFiles(
   choices: SetupChoices,
   sources: TemplateSources,
-  actionReference: string,
+  deployment: SetupDeployment,
 ): SetupFile[] {
-  const replacements = buildReplacements(choices, actionReference);
+  const replacements = buildReplacements(choices, deployment);
 
   return [
     { path: WORKFLOW_PATH, content: renderTemplate(sources.workflow, replacements) },

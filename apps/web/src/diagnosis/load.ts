@@ -1,3 +1,4 @@
+import { DIAGNOSIS_PERMISSIONS } from "@/github/permissions";
 import { mintInstallationToken } from "@/github/token";
 import { requestDiagnosis } from "@/diagnosis/request";
 import { storeDiagnosis } from "@/diagnosis/store";
@@ -10,7 +11,11 @@ export async function loadDiagnosis(access: RepositoryAccess): Promise<Diagnosis
 
   const outcome = await requestDiagnosis({
     repository: `${repository.owner}/${repository.name}`,
-    installationToken: await mintInstallationToken(repository.installationId),
+    installationToken: await mintInstallationToken({
+      installationId: repository.installationId,
+      permissions: DIAGNOSIS_PERMISSIONS,
+      repositoryName: repository.name,
+    }),
   });
 
   if (outcome.kind === "ready") {

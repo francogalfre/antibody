@@ -48,21 +48,23 @@ apps/web/
 
 ## Environment
 
-Every variable is validated by `src/environment/schema.ts` when it is first read, never at import time, so `bun run build` needs no environment. Copy these into `.env.local` (the sandbox that built this blocked writing a `.env.example`, so the list lives here).
+Every variable is validated by `src/environment/schema.ts` when it is first read, never at import time, so `bun run build` needs no environment. Copy `.env.example` to `.env.local` and fill it in.
 
-| variable                                   | meaning                                                            |
-| ------------------------------------------ | ------------------------------------------------------------------ |
-| `DATABASE_URL`                             | Postgres URL, role must not be superuser or `BYPASSRLS`            |
-| `KEY_WRAPPER`                              | `local` or `aws`                                                   |
-| `LOCAL_ROOT_KEY`                           | `local`: 32 bytes as base64                                        |
-| `AWS_REGION`, `AWS_KMS_KEY_ID`             | `aws`                                                              |
-| `BETTER_AUTH_SECRET`                       | at least 32 characters                                             |
-| `BETTER_AUTH_URL`                          | public origin of the app                                           |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | OAuth credentials of the GitHub App itself (user to server tokens) |
-| `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`  | the GitHub App, newlines may be written as `\n`                    |
-| `GITHUB_APP_SLUG`                          | used for the install link                                          |
-| `ANTIBODY_DIAGNOSIS_URL`                   | the Python diagnosis service                                       |
-| `ANTIBODY_ACTION_REFERENCE`                | what the workflow `uses:`, for example `owner/antibody@<sha>`      |
+| variable                                   | meaning                                                                   |
+| ------------------------------------------ | ------------------------------------------------------------------------- |
+| `DATABASE_URL`                             | Postgres URL, role must not be superuser or `BYPASSRLS`                   |
+| `KEY_WRAPPER`                              | `local` or `aws`                                                          |
+| `LOCAL_ROOT_KEY`                           | `local`: 32 bytes as base64                                               |
+| `AWS_REGION`, `AWS_KMS_KEY_ID`             | `aws`                                                                     |
+| `BETTER_AUTH_SECRET`                       | at least 32 characters                                                    |
+| `BETTER_AUTH_URL`                          | public origin of the app                                                  |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | OAuth credentials of the GitHub App itself (user to server tokens)        |
+| `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`  | the GitHub App, newlines may be written as `\n`                           |
+| `GITHUB_APP_SLUG`                          | used for the install link                                                 |
+| `ANTIBODY_PUBLIC_URL`                      | https origin written into the workflow as the API URL                     |
+| `ANTIBODY_DIAGNOSIS_URL`                   | the Python diagnosis service, https (http://localhost outside production) |
+| `ANTIBODY_DIAGNOSIS_SECRET`                | at least 32 characters, sent as `Authorization: Bearer`                   |
+| `ANTIBODY_ACTION_REFERENCE`                | `owner/repository@<40 hex sha>`, what the workflow `uses:`                |
 
 ## GitHub App
 

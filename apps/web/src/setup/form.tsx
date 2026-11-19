@@ -1,7 +1,13 @@
+"use client";
+
+import { useActionState } from "react";
+
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { FormMessage } from "@/forms/message";
+import { INITIAL_FORM_STATE } from "@/forms/state";
 import { submitSetup } from "@/setup/actions";
 
 const AGENT_OPTIONS = [
@@ -29,8 +35,10 @@ type SetupFormProperties = {
 };
 
 export function SetupForm({ owner, name }: SetupFormProperties) {
+  const [state, action] = useActionState(submitSetup, INITIAL_FORM_STATE);
+
   return (
-    <form action={submitSetup} className="mt-8 grid max-w-xl gap-6">
+    <form action={action} className="mt-8 grid max-w-xl gap-6">
       <input type="hidden" name="owner" value={owner} />
       <input type="hidden" name="name" value={name} />
       <fieldset className="grid gap-3">
@@ -91,6 +99,7 @@ export function SetupForm({ owner, name }: SetupFormProperties) {
         label="Share anonymous aggregate statistics"
         description="Counts only, published only when at least 20 repositories contribute. Never repository names or comment text."
       />
+      <FormMessage state={state} />
       <div>
         <Button variant="primary" type="submit">
           Open the setup pull request

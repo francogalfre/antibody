@@ -20,6 +20,8 @@ const CHOICES: SetupChoices = {
   isStatisticsOptedIn: false,
 };
 
+const DEPLOYMENT = { actionReference: "acme/antibody@v1", apiUrl: "https://antibody.example" };
+
 function readTemplate(fileName: string): string {
   return readFileSync(path.join(TEMPLATE_DIRECTORY, fileName), "utf8");
 }
@@ -28,7 +30,7 @@ describe("template rendering", () => {
   test("the workflow template renders with no placeholder left", () => {
     const rendered = renderTemplate(
       readTemplate("workflow.yml"),
-      buildReplacements(CHOICES, "acme/antibody@v1"),
+      buildReplacements(CHOICES, DEPLOYMENT),
     );
 
     expect(rendered).not.toContain("__ANTIBODY_");
@@ -39,13 +41,22 @@ describe("template rendering", () => {
   test("the configuration template carries the form choices", () => {
     const rendered = renderTemplate(
       readTemplate("config.yml"),
-      buildReplacements(CHOICES, "acme/antibody@v1"),
+      buildReplacements(CHOICES, DEPLOYMENT),
     );
 
     expect(rendered).toContain("supported_agents: [claude_code, codex]");
     expect(rendered).toContain("frequency_in_days: 3");
     expect(rendered).toContain("budget_in_dollars_per_run: 1.5");
     expect(rendered).toContain("is_trial_enabled: true");
+  });
+
+  test("the api url placeholder is replaced with the deployed origin", () => {
+    const rendered = renderTemplate(
+      "url: __ANTIBODY_API_URL__",
+      buildReplacements(CHOICES, DEPLOYMENT),
+    );
+
+    expect(rendered).toBe("url: https://antibody.example");
   });
 
   test("a placeholder without a replacement is rejected", () => {

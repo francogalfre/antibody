@@ -7,6 +7,7 @@ import { RejectedTokenError, verifyActionsToken } from "@/oidc/verify";
 import type { CryptoKey, JWTVerifyGetKey } from "jose";
 
 const KEY_ID = "test-key";
+const OTHER_KEY_ID = "other-key";
 const REPOSITORY = "acme/shop";
 
 type TokenOptions = {
@@ -14,34 +15,53 @@ type TokenOptions = {
   issuer?: string;
   workflowReference?: string;
   eventName?: string;
+  runnerEnvironment?: string;
+  repositoryId?: string;
+  algorithm?: "RS256" | "RS384";
 };
 
 let privateKey: CryptoKey;
+let otherAlgorithmKey: CryptoKey;
 let keySet: JWTVerifyGetKey;
 
 beforeAll(async () => {
   const pair = await generateKeyPair("RS256");
   const publicJwk = await exportJWK(pair.publicKey);
 
+  const otherPair = await generateKeyPair("RS384");
+  const otherPublicJwk = await exportJWK(otherPair.publicKey);
+
   privateKey = pair.privateKey;
-  keySet = createLocalJWKSet({ keys: [{ ...publicJwk, kid: KEY_ID, alg: "RS256" }] });
+  otherAlgorithmKey = otherPair.privateKey;
+  keySet = createLocalJWKSet({
+    keys: [
+      { ...publicJwk, kid: KEY_ID, alg: "RS256" },
+      { ...otherPublicJwk, kid: OTHER_KEY_ID, alg: "RS384" },
+    ],
+  });
 });
 
 async function signToken(options: TokenOptions): Promise<string> {
   return new SignJWT({
     repository: REPOSITORY,
+    repository_id: options.repositoryId ?? "7",
     repository_owner: "acme",
     repository_owner_id: "42",
     job_workflow_ref:
       options.workflowReference ?? `${REPOSITORY}/.github/workflows/antibody.yml@refs/heads/main`,
     event_name: options.eventName ?? "schedule",
+    runner_environment: options.runnerEnvironment ?? "github-hosted",
   })
-    .setProtectedHeader({ alg: "RS256", kid: KEY_ID })
+    .setProtectedHeader(
+      options.algorithm === "RS384"
+        ? { alg: "RS384", kid: OTHER_KEY_ID }
+        : { alg: "RS256", kid: KEY_ID },
+    )
     .setIssuer(options.issuer ?? ACTIONS_ISSUER)
     .setAudience(options.audience ?? ANTIBODY_AUDIENCE)
     .setIssuedAt()
     .setExpirationTime("5m")
-    .sign(privateKey);
+    .sign(options.algorithm === "RS384" ? otherAlgorithmKey : privateKey);
 }
 
 describe("actions token verification", () => {
@@ -50,6 +70,7 @@ describe("actions token verification", () => {
 
     expect(claims.repository).toBe(REPOSITORY);
     expect(claims.repository_owner_id).toBe(42);
+    expect(claims.repository_id).toBe(7);
   });
 
   test("a different audience is rejected", async () => {
@@ -82,6 +103,24 @@ describe("actions token verification", () => {
 
   test("a pull request event is rejected", async () => {
     const token = await signToken({ eventName: "pull_request" });
+
+    expect(verifyActionsToken(token, keySet)).rejects.toBeInstanceOf(RejectedTokenError);
+  });
+
+  test("a token signed with another algorithm is rejected", async () => {
+    const token = await signToken({ algorithm: "RS384" });
+
+    expect(verifyActionsToken(token, keySet)).rejects.toBeInstanceOf(RejectedTokenError);
+  });
+
+  test("a self-hosted runner is rejected", async () => {
+    const token = await signToken({ runnerEnvironment: "self-hosted" });
+
+    expect(verifyActionsToken(token, keySet)).rejects.toBeInstanceOf(RejectedTokenError);
+  });
+
+  test("a token without a numeric repository id is rejected", async () => {
+    const token = await signToken({ repositoryId: "not-a-number" });
 
     expect(verifyActionsToken(token, keySet)).rejects.toBeInstanceOf(RejectedTokenError);
   });

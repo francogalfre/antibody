@@ -1,50 +1,20 @@
 "use server";
 
-import { redirect } from "next/navigation";
-
-import { readEnvironment } from "@/environment/read";
-import { findAccessibleRepository } from "@/github/access";
-import { mintInstallationToken } from "@/github/token";
-import { requireAdministeredOrganization } from "@/organization/authorize";
-import { saveSettings } from "@/settings/save";
-import { buildPullRequestBody, SETUP_TITLE } from "@/setup/body";
-import { buildSetupFiles } from "@/setup/files";
+import { runAuthorizedAction } from "@/forms/guard";
+import { INVALID_FORM_MESSAGE } from "@/forms/state";
 import { parseSetupForm } from "@/setup/parse";
-import { openSetupPullRequest } from "@/setup/pullrequest";
-import { buildSetupRedirect } from "@/setup/redirect";
-import { readTemplateSources } from "@/setup/source";
+import { performSetup } from "@/setup/perform";
 
-export async function submitSetup(form: FormData): Promise<void> {
-  const choices = parseSetupForm(form);
+import type { FormState } from "@/forms/state";
 
-  const organization = await requireAdministeredOrganization(choices.owner);
+export async function submitSetup(_previous: FormState, form: FormData): Promise<FormState> {
+  const parsed = parseSetupForm(form);
 
-  const repository = findAccessibleRepository(
-    organization.repositories,
-    choices.owner,
-    choices.name,
-  );
-
-  if (!repository) {
-    throw new Error("This repository is not covered by the installation you can read.");
+  if (!parsed.success) {
+    return { error: INVALID_FORM_MESSAGE };
   }
 
-  await saveSettings(organization.organizationId, choices);
-
-  const files = buildSetupFiles(
-    choices,
-    await readTemplateSources(),
-    readEnvironment().ANTIBODY_ACTION_REFERENCE,
-  );
-
-  const pullRequestUrl = await openSetupPullRequest({
-    installationToken: await mintInstallationToken(repository.installationId),
-    owner: repository.owner,
-    name: repository.name,
-    files,
-    title: SETUP_TITLE,
-    body: buildPullRequestBody(choices, files),
+  return runAuthorizedAction(async () => {
+    await performSetup(parsed.data);
   });
-
-  redirect(buildSetupRedirect(repository.owner, repository.name, pullRequestUrl));
 }

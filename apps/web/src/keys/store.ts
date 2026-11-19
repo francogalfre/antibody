@@ -10,17 +10,13 @@ import { getKeyWrapper } from "@/persistence/wrapper";
 
 import type { ModelProvider, StoredKeySummary } from "@/keys/schema";
 
-function buildAssociatedData(organizationId: string, provider: ModelProvider): string {
-  return `${organizationId}:${provider}`;
-}
-
 export async function saveApiKey(
   organizationId: string,
   provider: ModelProvider,
   plainApiKey: string,
 ): Promise<void> {
   const encrypted = await encryptApiKey(
-    { plainApiKey, associatedData: buildAssociatedData(organizationId, provider) },
+    { plainApiKey, context: { organizationId, provider } },
     getKeyWrapper(),
   );
 
@@ -63,8 +59,5 @@ export async function readPlainApiKey(
     return null;
   }
 
-  return decryptApiKey(
-    { encrypted, associatedData: buildAssociatedData(organizationId, provider) },
-    getKeyWrapper(),
-  );
+  return decryptApiKey({ encrypted, context: { organizationId, provider } }, getKeyWrapper());
 }

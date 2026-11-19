@@ -3,6 +3,9 @@ import type { SetupChoices, SetupFile } from "@/setup/schema";
 export const SETUP_TITLE = "Antibody: add the setup workflow";
 
 const SECRET_NAME = "ANTIBODY_MODEL_KEY";
+const ENVIRONMENT_NAME = "antibody-agent";
+const ENVIRONMENT_SETTINGS_PATH =
+  "repository Settings > Environments > New environment > name it antibody-agent > Deployment branches and tags > Selected branches and tags > add the default branch";
 const PATH_COLUMN_WIDTH = 34;
 
 function countLines(content: string): number {
@@ -34,8 +37,8 @@ export function buildPullRequestBody(choices: SetupChoices, files: SetupFile[]):
     `  budget: USD ${choices.budgetInDollars} per run`,
     `  trial: ${choices.isTrialEnabled ? "on" : "off"}`,
     "",
-    `Before the first run: set the repository secret ${SECRET_NAME} to a model key with a spending limit. Or leave it unset and the agent job fetches the key saved in Antibody with the GitHub OIDC token. The key is never written to a file.`,
+    `Before the first run, create the ${ENVIRONMENT_NAME} environment and restrict it to the default branch: ${ENVIRONMENT_SETTINGS_PATH}. Without that restriction the agent job cannot fetch the model key.`,
     "",
-    "Reply /antibody ignore to dismiss.",
+    `Then set the repository secret ${SECRET_NAME} to a model key with a spending limit. Or leave it unset and the agent job fetches the key saved in Antibody with the GitHub OIDC token. The key is never written to a file.`,
   ].join("\n");
 }

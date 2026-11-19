@@ -10,33 +10,48 @@ import { verifications } from "@antibody/database/schema/verifications";
 import { readEnvironment } from "@/environment/read";
 import { getDatabase } from "@/persistence/database";
 
+import type { GithubProfile } from "better-auth/social-providers";
+
+import type { Environment } from "@/environment/schema";
+
+function buildDatabaseAdapter() {
+  return drizzleAdapter(getDatabase(), {
+    provider: "pg",
+    schema: {
+      user: users,
+      session: sessions,
+      account: accounts,
+      verification: verifications,
+    },
+  });
+}
+
+function mapGitHubProfile(profile: GithubProfile) {
+  return { githubLogin: profile.login };
+}
+
+function buildGitHubProvider(environment: Environment) {
+  return {
+    clientId: environment.GITHUB_CLIENT_ID,
+    clientSecret: environment.GITHUB_CLIENT_SECRET,
+    mapProfileToUser: mapGitHubProfile,
+  };
+}
+
 function createAuthentication() {
   const environment = readEnvironment();
 
   return betterAuth({
     secret: environment.BETTER_AUTH_SECRET,
     baseURL: environment.BETTER_AUTH_URL,
-    database: drizzleAdapter(getDatabase(), {
-      provider: "pg",
-      schema: {
-        user: users,
-        session: sessions,
-        account: accounts,
-        verification: verifications,
-      },
-    }),
+    database: buildDatabaseAdapter(),
     user: {
       additionalFields: {
         githubLogin: { type: "string", required: true, input: false },
       },
     },
-    socialProviders: {
-      github: {
-        clientId: environment.GITHUB_CLIENT_ID,
-        clientSecret: environment.GITHUB_CLIENT_SECRET,
-        mapProfileToUser: (profile) => ({ githubLogin: profile.login }),
-      },
-    },
+    account: { encryptOAuthTokens: true },
+    socialProviders: { github: buildGitHubProvider(environment) },
     plugins: [nextCookies()],
   });
 }

@@ -23,13 +23,43 @@ export const setupFormSchema = z.object({
 
 export type SetupChoices = z.infer<typeof setupFormSchema>;
 
+export type SetupDeployment = {
+  actionReference: string;
+  apiUrl: string;
+};
+
 export type SetupFile = {
   path: string;
   content: string;
 };
 
+export type RepositoryTarget = {
+  owner: string;
+  repo: string;
+};
+
+export type BranchPlan = {
+  parentSha: string;
+  existingSha: string | null;
+};
+
+export type BranchRange = {
+  baseSha: string;
+  headSha: string;
+};
+
+export type CommitOwners = {
+  authorLogin: string | null;
+  committerLogin: string | null;
+};
+
+export type BranchComparison = {
+  aheadBy: number;
+  commits: CommitOwners[];
+};
+
 export type SetupPullRequestRequest = {
-  installationToken: string;
+  botLogin: string;
   owner: string;
   name: string;
   files: SetupFile[];

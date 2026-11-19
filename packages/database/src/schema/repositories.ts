@@ -20,6 +20,7 @@ export const repositories = pgTable(
     githubId: bigint("github_id", { mode: "number" }).notNull(),
     owner: text("owner").notNull(),
     name: text("name").notNull(),
+    defaultBranch: text("default_branch").notNull().default("main"),
     detectedTools: jsonb("detected_tools").$type<StoredDetectedTools>().notNull().default([]),
     auditScore: integer("audit_score"),
     createdAt: createdAt(),

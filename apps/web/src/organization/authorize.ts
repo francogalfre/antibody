@@ -1,9 +1,10 @@
+import { FormFailureError } from "@/forms/failure";
 import { isAccountAdministrator } from "@/github/installations";
 import { loadWorkspace } from "@/organization/workspace";
 
 import type { OrganizationAccess, Workspace } from "@/organization/schema";
 
-export class OrganizationAccessError extends Error {}
+export class OrganizationAccessError extends FormFailureError {}
 
 function findOrganization(workspace: Workspace, owner: string): OrganizationAccess {
   const lowerOwner = owner.toLowerCase();

@@ -8,6 +8,12 @@ export function isAntibodyWorkflow(claims: ActionsClaims): boolean {
   return claims.job_workflow_ref.startsWith(expectedPrefix);
 }
 
+export function isPinnedToDefaultBranch(claims: ActionsClaims, defaultBranch: string): boolean {
+  const expected = `${claims.repository}/${ANTIBODY_WORKFLOW_PATH}@refs/heads/${defaultBranch}`;
+
+  return claims.job_workflow_ref === expected;
+}
+
 export function isScheduledOrManualRun(claims: ActionsClaims): boolean {
   return ALLOWED_EVENT_NAMES.some((eventName) => eventName === claims.event_name);
 }

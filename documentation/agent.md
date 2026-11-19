@@ -57,7 +57,7 @@ Paths are grouped in risk tiers. The allowlist lives in `packages/harness` and i
 | tier | paths | rule |
 | --- | --- | --- |
 | standard | `AGENTS.md`, `CLAUDE.md` at any depth, `.claude/rules/`, `.claude/skills/`, `.claude/commands/`, `.claude/agents/`, `.agents/`, `.cursor/rules/`, `.github/copilot-instructions.md`, `.pi/`, `rules/`, lint and format configs and custom rule folders, compiler strictness options, boundary configs (dependency-cruiser, import-linter), reviewer configs (`.coderabbit.yaml`, Greptile, `.cursor/BUGBOT.md`), `.github/pull_request_template.md`, `.antibody/memory.md` | normal pull request |
-| sensitive | git hook configs (`lefthook.yml`, `.husky/`), agent hook settings, CI workflow files it created, check scripts, cloud agent setup scripts | own pull request, labeled `antibody: sensitive`, explained step by step |
+| sensitive | git hook configs (`lefthook.yml`, `.husky/`), agent hook files (`.claude/hooks/`, `.cursor/hooks.json`), CI workflow files it created (never `.github/workflows/antibody.yml`), check scripts at the repository root (`scripts/check.*`, `scripts/verify.*`), custom lint rule code (`lint/rules/`, `eslint-rules/`), cloud agent setup scripts | own pull request, labeled `antibody: sensitive`, explained step by step |
 | report only | agent permission settings, MCP server config, `.env.example` | explained in the pull request, never written |
 | never | product source code, functional tests, dependencies, lockfiles, secrets, `.env`, `.antibody/config.yml`, any workflow it did not create | rejected |
 
@@ -75,7 +75,7 @@ Typed Pydantic AI tools, written by us. No Bash, no free filesystem access, no n
 | `search_code` | bounded text search in the checkout |
 | `read_history` | files that change together in git history, for skill mining |
 | `write_harness_file` | stage a file change, only inside the allowlist |
-| `run_check` | ask the pipeline to run the repo's linter, type checker or tests on the staged change in the sandbox and return the result |
+| `run_check` | ask the pipeline for check results. The agent job never executes repository code, so the checks run later in the `trial` job, where no model key exists |
 | `submit_changes` | return the final `Patch` with evidence and reasoning |
 
 The engineer never runs commands itself. `run_check` is executed by the pipeline outside the agent package.
@@ -150,7 +150,7 @@ Readable in 20 seconds. Plain language on top, technical detail in collapsible s
 3. **What we saw:** the original comments, each linked, with who said it.
 4. **What changes:** each file with one line of why.
 5. **Why this fix:** the alternatives considered and why this rung.
-6. **How we tested it:** `run_check` output and, when run, the trial counts.
+6. **How we tested it:** the check results from the `trial` job and, when run, the trial counts.
 7. **Risk:** sensitive label when it applies.
 8. **Footer:** how to revert, the run cost, and the commands `/antibody why`, `/antibody ignore`, `/antibody smaller`.
 

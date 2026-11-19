@@ -6,7 +6,7 @@ Threat model and the controls that back it. Product context in [context.md](./co
 
 - **LLM key.** Pays for model calls. Leaking it costs money and lets others use the account.
 - **Write token.** The `GITHUB_TOKEN` with `contents: write` and `pull-requests: write`. Leaking it lets an attacker push branches and open pull requests.
-- **Repository contents.** Source, secrets in history, private code. The engine runs in the user's CI, so source code never reaches Antibody servers.
+- **Repository contents.** Source, secrets in history, private code. The engine runs in the user's CI, so source code never reaches Antibody servers. The free diagnosis is the one exception: the diagnosis service reads harness files, manifests and review comments through the GitHub API with a read-only installation token scoped to one repository, and stores none of them.
 - **Stored API keys.** OpenRouter or Vercel AI Gateway keys saved in the web app. A breach would expose every customer at once.
 - **The database.** Problem names, counts, links, run costs and embeddings for every connected repository.
 
@@ -24,15 +24,15 @@ PR comments are untrusted text. No single job combines all three of: reading unt
 
 | job       | reads                    | has LLM key | can write | permissions                                    |
 | --------- | ------------------------ | ----------- | --------- | ---------------------------------------------- |
-| `collect` | comments, CI logs        | no          | no        | `contents: read`, `pull-requests: read`        |
-| `agent`   | collected findings       | yes         | no        | `contents: read`                               |
-| `trial`   | the patch, old PR titles | coding agent token | no | `contents: read`                               |
-| `publish` | the patch artifact only  | no          | yes       | `contents: write`, `pull-requests: write`      |
+| `collect` | comments, CI logs        | no          | no        | `contents: read`, `pull-requests: read`, `checks: read`, `actions: read` |
+| `agent`   | collected findings       | yes         | no        | `contents: read`, `id-token: write`, environment `antibody-agent` |
+| `trial`   | the patch, old PR titles | no (coding agent token only) | no | `contents: read`                     |
+| `publish` | the patch artifact only  | no          | yes       | `contents: write`, `pull-requests: write`, `id-token: write` |
 
 - **`collect`** fetches comments and CI failures, drops authors with no relationship to the repo, groups findings with local embeddings, and uploads the result as an artifact. No key, no write.
-- **`agent`** downloads the findings, runs the Pydantic AI agent with the LLM key, and uploads a patch as an artifact. It cannot write to GitHub. It needs only `contents: read`.
-- **`trial`** is optional. It runs the team's coding agent headless on old tasks, with tools limited to reading and editing, never on review comment text. It cannot write to GitHub.
-- **`publish`** has no key and never sees raw comments. It downloads the patch, validates it against the write allowlist, and opens the pull request. Evidence links are built from comment ids, not comment text.
+- **`agent`** downloads the findings, runs the Pydantic AI agent with the LLM key, and uploads a patch as an artifact. It cannot write to GitHub and never executes repository code. Its `id-token` permission exists only to fetch the model key from the Antibody API, which serves it only to the `antibody-agent` environment of the default branch. Users restrict that environment to the default branch.
+- **`trial`** is optional. It runs the team's coding agent headless on old tasks, with tools limited to reading and editing, never on review comment text. It runs the repository checks and judges with their results only. It holds the coding agent token and nothing else, and cannot write to GitHub.
+- **`publish`** has no key and never sees raw comments. It downloads the patch, validates it against the write allowlist, recomputes the risk tier, and opens the pull request. Evidence links are built from comment ids, not comment text. Every model-written string in the pull request is neutralized: HTML escaped, links outside this repository removed, mentions broken. Its `id-token` permission only posts the run report.
 
 Top-level `permissions: {}` in the workflow, then each job grants itself only what the table lists. Artifacts are the only channel between jobs.
 

@@ -4,13 +4,12 @@ Repo-wide architecture and stack. Code-level rules (naming, docstrings, imports,
 
 ## Current state of the repo
 
-Scaffold only, created on 2026-11-16. What exists:
+Updated on 2026-11-19. Every package and app in the layout below exists and passes the full gate:
 
-- Root tooling: Bun workspaces, Turborepo, Oxlint with the vendored anti-slop plugin, Oxfmt, Lefthook, commitlint, the uv workspace root with Ruff, pyright, pytest and import-linter configured.
-- `packages/configuration`: shared tsconfig, Oxlint, Oxfmt and commitlint config.
-- `tools/oxlint/anti-slop`: the vendored Oxlint plugin.
-- `documentation/`, the agent harness (`.agents/`, `.claude/`), GitHub templates and the CI workflow.
-- One `README.md` per planned app and package that states what it will own. No product code yet.
+- Python: `contracts`, `github`, `sources`, `harness`, `memory`, `agent`, `trial` and `apps/action` (pipeline steps, CLI, diagnosis service, Docker image).
+- TypeScript: `packages/database` (Drizzle, row level security, encrypted keys) and `apps/web` (sign in, diagnosis, setup pull request, run API, dashboard).
+- `packages/skills` (the setup skill) and `packages/evals` (fixtures and measurements).
+- Not done yet: the final logo files, the deploy (GitHub App, database, KMS, Vercel, the published Action image) and the uninstall webhook.
 
 [plan.md](./plan.md) lists what gets built next and in which order.
 
@@ -111,7 +110,7 @@ Enforced by import-linter contracts in the root `pyproject.toml`. Higher layers 
 
 Extra rules:
 
-- `antibody.agent` never imports `antibody.github`, `antibody.trial`, `githubkit` or `subprocess`. The agent cannot write to GitHub or run commands. Its `run_check` tool asks the pipeline, which calls `antibody.trial`. See [security.md](./security.md).
+- `antibody.agent` never imports `antibody.github`, `antibody.trial`, `githubkit` or `subprocess`. The agent cannot write to GitHub or run commands. Its `run_check` tool asks the pipeline, and the pipeline never executes repository code in the agent job. See [security.md](./security.md).
 - Only `antibody.trial` imports `subprocess`, and only to run git, the repo's own check commands and the coding agent CLI inside the runner.
 - Only `antibody.github` imports `githubkit`. Only `antibody.sources` parses comment bodies. Only `antibody.harness` decides which paths are writable. One place owns each concept.
 - A module wraps at most one external library. If a feature needs two (an HTTP call and YAML parsing), it is two modules.
@@ -144,7 +143,7 @@ Do not reopen these. Extend what exists.
 - **2026-11-16. The anti-slop plugin is vendored from yunta, not tulocal.** tulocal's copy imports `.js` files that do not exist and never loaded. yunta's copy imports `.ts` and was verified to report errors on this repo.
 - **2026-11-16. Python tool config lives in the root `pyproject.toml`.** It is required at the root for the uv workspace anyway, and every Python tool discovers it there.
 - **2026-11-16. Python test files are one word and mirror the source.** pytest collects every `*.py` under `tests/` with `--import-mode=importlib`, so two packages can both have `tests/check.py`.
-- **2026-11-16. `apps/web` has no workspace entry yet.** Only its README exists. A workspace is created when the web phase starts (phase 5 in [plan.md](./plan.md)).
+- **2026-11-16. `apps/web` has no workspace entry yet.** Superseded on 2026-11-19: the workspace exists.
 - **2026-11-16. Everything code-related lives in `packages/`.** The setup skill is `packages/skills` and the agent fixtures are `packages/evals`, so the root has no extra top-level folders.
 - **2026-11-16. Docstrings only on functions.** No module, class or package docstrings, so files stay short and the names carry the meaning. Ruff ignores `D100`, `D101`, `D104`, `D105`, `D106` and `D107`. This replaces the three-part module docstring from the first plan.
 - **2026-11-16. Enums live in `enums.py`.** Each feature keeps its enums next to `schema.py`, never inside it.
@@ -154,7 +153,7 @@ Do not reopen these. Extend what exists.
 - **2026-11-18. The team's coding agent is used only as the agent under test.** Claude Code or Codex run headless in `antibody.trial`, with the user's subscription, tools limited to read and edit. The thinking roles stay on Pydantic AI.
 - **2026-11-18. No third-party skill registries.** Antibody writes its own repository skills from the repo's history. skills.sh lookup is removed.
 - **2026-11-18. Agent skills are Pydantic AI capabilities.** Markdown playbooks in `packages/agent/src/antibody/agent/skills/`, loaded on demand with `defer_loading=True`.
-- **2026-11-18. The engine runs in the user's CI.** Source code never reaches Antibody servers. A managed plan that runs on Antibody infrastructure is a later option.
+- **2026-11-18. The engine runs in the user's CI.** Source code never reaches Antibody servers. The one exception is the free diagnosis, which reads harness files, manifests and review comments through the GitHub API on Antibody's diagnosis service and stores none of them. A managed plan that runs on Antibody infrastructure is a later option.
 - **2026-11-18. The repository is the source of truth.** Harness and memory live in the repo. The database is a mirror for the dashboard and can be rebuilt. When they disagree, the repo wins.
 - **2026-11-18. The web app is part of the MVP.** GitHub sign in, repository list with detection, free diagnosis, the "Add Antibody" button that opens the setup pull request, a simple dashboard and API keys. Its workspace is created in the web phase of [plan.md](./plan.md).
 - **2026-11-18. The logo is the antibody Y.** It replaces the chevron of 2026-11-16. The mood is dark and cinematic, with a hooded figure as the recurring character. See [design.md](./design.md).
@@ -163,3 +162,8 @@ Do not reopen these. Extend what exists.
 - **2026-11-16. import-linter runs without cache.** The root `lint` script runs `lint-imports --no-cache`, so no `.import_linter_cache` folder is created.
 - **2026-11-16. Worktrees are temporary.** Remove them when the work is done (`git worktree remove`, then `git worktree prune`). Always run the final checks from the main checkout.
 - **2026-11-17. Ruff excludes are anchored to the root.** `extend-exclude` uses `./.agents`, `./.claude` and `./tools`. A bare `tools` would also skip every package folder named `tools`.
+- **2026-11-19. Repository code never runs where a secret lives.** The `agent` job holds the model key and an OIDC token, so it never executes repository code: `run_check` returns a refusal there. Checks run only in the `trial` job, which holds the coding agent token alone. A malicious lint config proposed by a hijacked agent therefore cannot read the key.
+- **2026-11-19. The trial judge is deterministic.** It uses lint or test results only. A run without a deterministic signal is reported as undetermined and never counted as fixed or repeated. The model key never reaches the trial job.
+- **2026-11-19. Antibody never edits its own workflow.** `.github/workflows/antibody.yml` is in the never tier, whatever Antibody created before.
+- **2026-11-19. The Action ships as an image pinned by digest.** The release workflow builds the image from the repository root, pushes it to GHCR and writes the digest into `action.yml` on a tagged release commit. Users pin that commit by full SHA.
+- **2026-11-19. Shared fakes live in `testing` modules inside `src`.** pytest runs with `--import-mode=importlib`, so one package's tests cannot import another package's `tests/`. Fakes other packages reuse live in a `testing/` folder (or a `fake.py` module) of the package that owns the Protocol, and never ship behavior.

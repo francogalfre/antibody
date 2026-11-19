@@ -25,6 +25,7 @@ members = [
   "packages/harness",
   "packages/memory",
   "packages/agent",
+  "packages/trial",
 ]
 
 [tool.uv.sources]
@@ -34,6 +35,7 @@ antibody-sources = { workspace = true }
 antibody-harness = { workspace = true }
 antibody-memory = { workspace = true }
 antibody-agent = { workspace = true }
+antibody-trial = { workspace = true }
 
 [tool.ruff]
 target-version = "py313"
@@ -64,6 +66,7 @@ known-first-party = ["antibody"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101", "PLR2004", "D103"]
+"packages/trial/src/antibody/trial/command/real.py" = ["S603"]
 
 [tool.pyright]
 pythonVersion = "3.13"
@@ -91,7 +94,7 @@ layers = [
   "(action)",
   "(agent)",
   "(sources) | (harness) | (memory)",
-  "(github)",
+  "(github) | (trial)",
   "contracts",
 ]
 

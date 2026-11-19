@@ -1,0 +1,6 @@
+COMMIT_SHA_PATTERN = r"^[0-9a-f]{7,40}$"
+GIT_DIRECTORY_NAME = ".git"
+WORKTREE_COMMAND_FAILED_MESSAGE = "A git worktree command failed."
+WORKTREE_OUTSIDE_WORKSPACE_MESSAGE = "The worktree directory is outside the workspace."
+UNSAFE_PATCH_PATH_MESSAGE = "A patch path escapes the worktree or goes through a symlink."
+PATCH_CONTENT_MISSING_MESSAGE = "A patch file that writes has no content."

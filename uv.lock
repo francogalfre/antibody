@@ -13,6 +13,7 @@ members = [
     "antibody-harness",
     "antibody-memory",
     "antibody-sources",
+    "antibody-trial",
     "antibody-workspace",
 ]
 
@@ -118,6 +119,17 @@ requires-dist = [
     { name = "scikit-learn", specifier = "==1.9.1" },
     { name = "structlog", specifier = "==26.1.0" },
 ]
+
+[[package]]
+name = "antibody-trial"
+version = "0.0.0"
+source = { editable = "packages/trial" }
+dependencies = [
+    { name = "antibody-contracts" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "antibody-contracts", editable = "packages/contracts" }]
 
 [[package]]
 name = "antibody-workspace"

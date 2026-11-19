@@ -13,6 +13,7 @@ All project documentation lives in `documentation/`. There is no other source of
 | `documentation/security.md` | Threat model, the job split, allowlist enforcement, the web app and database | touching workflows, the agent, publish or secrets |
 | `documentation/design.md` | Visual system: palette (red means problem, stone means immunity), typography, components, logo, voice, PR style | any UI, copy, image, README or pull request text |
 | `documentation/workflow.md` | Commands, hooks, branches, commits, pull requests, closing out a change | committing or opening a pull request |
+| `documentation/deploy.md` | GitHub App, database, key store, Action release, diagnosis service, web app, first run | deploying or releasing |
 | `documentation/plan.md` | Waves, owners, done criteria | starting a new piece of work |
 
 ## Rules that apply to every change

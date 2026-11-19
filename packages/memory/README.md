@@ -7,7 +7,8 @@ The repository memory and the machine state kept between runs.
 - Read `.antibody/memory.md`, the human-readable profile of the repository. The repository is the source of truth: the web database only mirrors it for the dashboard.
 - Edit it by section within a line budget.
 - Never copy comment text verbatim into memory.
-- Read and write `.antibody/state.json`: cursor, groups seen, tracked rules and their measured effect.
+- Read and write `.antibody/state.json`: cursor, groups seen, `is_vaccinated`, remembered findings (bounded), tracked rules with rung, pull request url and measured effect (bounded).
+- Record a rejected proposal under Rejected proposals in Antibody's own words from a closed pull request title and a reason, dropping the oldest line when the section is full, and tell whether a topic was rejected before.
 
 ## Never
 
@@ -44,6 +45,16 @@ packages/memory/
       read.py             load state.json
       write.py            save state.json atomically
       update.py           has seen group, record group, advance cursor
+      limits.py           bounds for remembered findings and tracked rules
+      vaccinate.py        mark_vaccinated
+      remember.py         remember_findings_in_state
+      track.py            track_rule and apply_measurements
+    rejected/
+      schema.py           RejectedProposal input
+      defaults.py         title prefix, separator, length limits
+      topic.py            extract and normalize a topic
+      record.py           record_rejected_proposal within the budget
+      check.py            was_topic_rejected
     storage/
       __init__.py
       schema.py           TextFileSystem protocol

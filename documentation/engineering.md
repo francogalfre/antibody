@@ -167,3 +167,4 @@ Do not reopen these. Extend what exists.
 - **2026-11-19. Antibody never edits its own workflow.** `.github/workflows/antibody.yml` is in the never tier, whatever Antibody created before.
 - **2026-11-19. The Action ships as an image pinned by digest.** The release workflow builds the image from the repository root, pushes it to GHCR and writes the digest into `action.yml` on a tagged release commit. Users pin that commit by full SHA.
 - **2026-11-19. Shared fakes live in `testing` modules inside `src`.** pytest runs with `--import-mode=importlib`, so one package's tests cannot import another package's `tests/`. Fakes other packages reuse live in a `testing/` folder (or a `fake.py` module) of the package that owns the Protocol, and never ship behavior.
+- **2026-11-19. Grouping threshold 0.30.** Chosen from the threshold sweep in `packages/evals/README.md`: 0.25 found almost nothing on real review bodies, 0.35 and above chain everything into one group.

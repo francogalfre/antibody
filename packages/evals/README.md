@@ -53,15 +53,16 @@ ANTIBODY_MODEL_KEY=... antibody-evals agent --budget-in-dollars 2 [--model-provi
 
 ## Measured grouping
 
-Real fastembed (`BAAI/bge-small-en-v1.5`), cosine distance threshold 0.25, groups kept when they span at least 3 pull requests. Measured on 2026-11-19.
+Real fastembed (`BAAI/bge-small-en-v1.5`), groups kept when they span at least 3 pull requests, raw review bodies (no reader interpretation). Measured on 2026-11-19 across the cosine distance thresholds below. 0.30 is the threshold in use.
 
-| fixture | findings | groups | expected | precision | recall |
-| ------- | -------- | ------ | -------- | --------- | ------ |
-| beacon  | 147      | 0      | 6        | 0.00      | 0.00   |
-| compass | 96       | 4      | 6        | 0.56      | 0.09   |
-| lattice | 130      | 1      | 10       | 0.20      | 0.03   |
+| threshold | beacon precision / recall | compass precision / recall | lattice precision / recall |
+| --------- | ------------------------- | -------------------------- | -------------------------- |
+| 0.25      | 0.00 / 0.00               | 0.56 / 0.09                | 0.20 / 0.03                |
+| 0.30      | 0.59 / 0.28               | 0.22 / 0.42                | 0.09 / 0.12                |
+| 0.35      | 0.04 / 0.44               | 0.05 / 0.49                | 0.04 / 0.82                |
+| 0.40      | 0.02 / 0.74               | 0.04 / 1.00                | 0.01 / 0.93                |
 
-Pairs are every two findings of one group. Precision is the share of predicted pairs a human expects. Recall is the share of expected pairs the grouping found. The expected problems are wider themes than the threshold groups, so low recall mostly says the threshold is strict for these bodies. The numbers are the baseline to beat.
+Pairs are every two findings of one group. Precision is the share of predicted pairs a human expects. Recall is the share of expected pairs the grouping found. From 0.35 up, average linkage chains most findings into one large group, so precision collapses. The fixtures carry raw bodies: in a real run the reader rewrites each comment as a short problem statement first, which should lift both numbers. Measuring that needs a model key (`antibody-evals agent`).
 
 ## Depends on
 

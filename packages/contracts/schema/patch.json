@@ -1,20 +1,39 @@
 {
   "additionalProperties": false,
   "properties": {
-    "group_fingerprint": {
-      "title": "Group Fingerprint",
+    "mode": {
+      "enum": ["initial_vaccine", "improvement"],
+      "title": "RunMode",
       "type": "string"
     },
-    "fix_kind": {
-      "enum": [
-        "edit_rule",
-        "add_scoped_rule",
-        "install_skill",
-        "write_skill",
-        "tune_reviewer",
-        "delete_rule"
+    "group_fingerprint": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
       ],
-      "title": "FixKind",
+      "title": "Group Fingerprint"
+    },
+    "rung": {
+      "enum": [
+        "type_or_structure",
+        "lint_rule",
+        "verification",
+        "hook_or_ci",
+        "repository_skill",
+        "scoped_instruction",
+        "reviewer_configuration",
+        "delete"
+      ],
+      "title": "GuardrailRung",
+      "type": "string"
+    },
+    "risk_tier": {
+      "enum": ["standard", "sensitive", "report_only", "never"],
+      "title": "RiskTier",
       "type": "string"
     },
     "title": {
@@ -25,6 +44,11 @@
     "summary": {
       "maxLength": 4000,
       "title": "Summary",
+      "type": "string"
+    },
+    "reasoning": {
+      "maxLength": 4000,
+      "title": "Reasoning",
       "type": "string"
     },
     "files": {
@@ -53,9 +77,15 @@
               }
             ],
             "title": "Content"
+          },
+          "reason": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
           }
         },
-        "required": ["path", "action", "content"],
+        "required": ["path", "action", "content", "reason"],
         "title": "PatchFile",
         "type": "object"
       },
@@ -69,12 +99,64 @@
         "type": "string"
       },
       "maxItems": 50,
-      "minItems": 1,
       "title": "Evidence Urls",
+      "type": "array"
+    },
+    "audit_check_ids": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Audit Check Ids",
+      "type": "array"
+    },
+    "check_results": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "command": {
+            "title": "Command",
+            "type": "string"
+          },
+          "is_passing": {
+            "title": "Is Passing",
+            "type": "boolean"
+          },
+          "output_excerpt": {
+            "maxLength": 4000,
+            "title": "Output Excerpt",
+            "type": "string"
+          }
+        },
+        "required": ["command", "is_passing", "output_excerpt"],
+        "title": "CheckResult",
+        "type": "object"
+      },
+      "title": "Check Results",
+      "type": "array"
+    },
+    "report_only_notes": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 10,
+      "title": "Report Only Notes",
       "type": "array"
     }
   },
-  "required": ["group_fingerprint", "fix_kind", "title", "summary", "files", "evidence_urls"],
+  "required": [
+    "mode",
+    "group_fingerprint",
+    "rung",
+    "risk_tier",
+    "title",
+    "summary",
+    "reasoning",
+    "files",
+    "evidence_urls"
+  ],
   "title": "Patch",
   "type": "object"
 }

@@ -1,0 +1,71 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "group_fingerprint": {
+      "title": "Group Fingerprint",
+      "type": "string"
+    },
+    "agent": {
+      "enum": ["claude_code", "codex"],
+      "title": "TrialAgent",
+      "type": "string"
+    },
+    "task_pull_request_number": {
+      "minimum": 1,
+      "title": "Task Pull Request Number",
+      "type": "integer"
+    },
+    "runs_per_side": {
+      "default": 3,
+      "minimum": 1,
+      "title": "Runs Per Side",
+      "type": "integer"
+    },
+    "repeated_without_patch_count": {
+      "minimum": 0,
+      "title": "Repeated Without Patch Count",
+      "type": "integer"
+    },
+    "repeated_with_patch_count": {
+      "minimum": 0,
+      "title": "Repeated With Patch Count",
+      "type": "integer"
+    },
+    "verdicts": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "is_problem_repeated": {
+            "title": "Is Problem Repeated",
+            "type": "boolean"
+          },
+          "method": {
+            "enum": ["lint_rule", "test", "model"],
+            "title": "JudgeMethod",
+            "type": "string"
+          },
+          "explanation": {
+            "maxLength": 1000,
+            "title": "Explanation",
+            "type": "string"
+          }
+        },
+        "required": ["is_problem_repeated", "method", "explanation"],
+        "title": "JudgeVerdict",
+        "type": "object"
+      },
+      "title": "Verdicts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "group_fingerprint",
+    "agent",
+    "task_pull_request_number",
+    "repeated_without_patch_count",
+    "repeated_with_patch_count",
+    "verdicts"
+  ],
+  "title": "TrialResult",
+  "type": "object"
+}

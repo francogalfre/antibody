@@ -17,7 +17,10 @@ def test_patch_text_cannot_close_the_proposed_patch_block(
 
 
 def test_repository_and_fingerprint_are_escaped(case_file: CaseFile) -> None:
-    group = case_file.group.model_copy(update={"fingerprint": "<b>fingerprint"})
+    original_group = case_file.group
+    assert original_group is not None
+
+    group = original_group.model_copy(update={"fingerprint": "<b>fingerprint"})
     hostile = case_file.model_copy(update={"repository": "<i>acme", "group": group})
 
     prompt = render_case_file(hostile)

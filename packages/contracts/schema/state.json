@@ -19,6 +19,11 @@
       "default": null,
       "title": "Cursor"
     },
+    "is_vaccinated": {
+      "default": false,
+      "title": "Is Vaccinated",
+      "type": "boolean"
+    },
     "seen_groups": {
       "default": [],
       "items": {
@@ -57,6 +62,59 @@
       "title": "Seen Groups",
       "type": "array"
     },
+    "remembered_findings": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "enum": ["coderabbit", "greptile", "copilot", "bot", "human", "ci"],
+            "title": "FindingSource",
+            "type": "string"
+          },
+          "pull_request_number": {
+            "minimum": 1,
+            "title": "Pull Request Number",
+            "type": "integer"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "problem": {
+            "title": "Problem",
+            "type": "string"
+          },
+          "severity": {
+            "enum": ["low", "medium", "high"],
+            "title": "Severity",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "pull_request_number",
+          "url",
+          "problem",
+          "severity",
+          "created_at"
+        ],
+        "title": "RememberedFinding",
+        "type": "object"
+      },
+      "title": "Remembered Findings",
+      "type": "array"
+    },
     "tracked_rules": {
       "default": [],
       "items": {
@@ -91,6 +149,46 @@
               }
             ],
             "title": "Findings After Count"
+          },
+          "rung": {
+            "anyOf": [
+              {
+                "enum": [
+                  "type_or_structure",
+                  "lint_rule",
+                  "verification",
+                  "hook_or_ci",
+                  "repository_skill",
+                  "scoped_instruction",
+                  "reviewer_configuration",
+                  "delete"
+                ],
+                "title": "GuardrailRung",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "pull_request_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pull Request Url"
+          },
+          "effect": {
+            "enum": ["pending", "effective", "ineffective"],
+            "title": "AntibodyEffect",
+            "type": "string",
+            "default": "pending"
           }
         },
         "required": [

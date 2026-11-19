@@ -15,3 +15,9 @@ class FindingOrigin(StrEnum):
     REVIEW = "review"
     ISSUE_COMMENT = "issue_comment"
     CHECK_ANNOTATION = "check_annotation"
+
+
+class Severity(StrEnum):
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"

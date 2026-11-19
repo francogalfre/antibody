@@ -1,14 +1,44 @@
-from pydantic import Field
+from typing import Self
 
+from pydantic import Field, model_validator
+
+from antibody.contracts.audit.schema import HarnessAudit
 from antibody.contracts.base.model import ContractModel
 from antibody.contracts.base.patterns import REPOSITORY_PATTERN
+from antibody.contracts.case.messages import (
+    IMPROVEMENT_WITHOUT_GROUP_MESSAGE,
+    VACCINE_WITHOUT_AUDIT_MESSAGE,
+)
+from antibody.contracts.configuration.enums import SupportedAgent
 from antibody.contracts.group.schema import Group
 from antibody.contracts.harness.schema import HarnessFile
 from antibody.contracts.memory.schema import MemoryFile
+from antibody.contracts.patch.enums import RunMode
 
 
 class CaseFile(ContractModel):
     repository: str = Field(pattern=REPOSITORY_PATTERN)
-    group: Group
+    mode: RunMode
+    supported_agents: tuple[SupportedAgent, ...]
+    group: Group | None
+    audit: HarnessAudit | None
     harness_files: tuple[HarnessFile, ...]
     memory: MemoryFile
+
+    @model_validator(mode="after")
+    def require_input_for_mode(self) -> Self:
+        """Require a group for an improvement and an audit for the initial vaccine.
+
+        Returns:
+            The validated case file.
+
+        Raises:
+            ValueError: When the input the mode needs is missing.
+        """
+        if self.mode is RunMode.IMPROVEMENT and self.group is None:
+            raise ValueError(IMPROVEMENT_WITHOUT_GROUP_MESSAGE)
+
+        if self.mode is RunMode.INITIAL_VACCINE and self.audit is None:
+            raise ValueError(VACCINE_WITHOUT_AUDIT_MESSAGE)
+
+        return self

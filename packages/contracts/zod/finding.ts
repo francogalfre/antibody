@@ -13,6 +13,32 @@ export const findingSchema = z
     line: z.union([z.number().int().gte(1), z.null()]),
     url: z.string(),
     created_at: z.string().datetime({ offset: true }),
+    interpretation: z
+      .union([
+        z
+          .object({
+            problem: z.string().min(1).max(200),
+            severity: z.enum(["low", "medium", "high"]),
+            suggested_layer: z.union([
+              z.enum([
+                "types_and_structure",
+                "lint_and_format",
+                "verification",
+                "hooks_and_ci",
+                "skills_and_commands",
+                "instructions",
+                "permissions_and_context",
+                "environment",
+                "reviewers",
+                "memory",
+              ]),
+              z.null(),
+            ]),
+          })
+          .strict(),
+        z.null(),
+      ])
+      .default(null),
   })
   .strict();
 

@@ -7,6 +7,23 @@
       "title": "Version",
       "type": "integer"
     },
+    "supported_agents": {
+      "default": ["claude_code"],
+      "items": {
+        "enum": ["claude_code", "codex", "cursor", "pi", "copilot"],
+        "title": "SupportedAgent",
+        "type": "string"
+      },
+      "title": "Supported Agents",
+      "type": "array"
+    },
+    "frequency_in_days": {
+      "default": 3,
+      "maximum": 30,
+      "minimum": 1,
+      "title": "Frequency In Days",
+      "type": "integer"
+    },
     "lookback_in_days": {
       "default": 90,
       "maximum": 365,
@@ -18,6 +35,18 @@
       "default": 3,
       "minimum": 2,
       "title": "Minimum Pull Requests Per Group",
+      "type": "integer"
+    },
+    "groups_per_run": {
+      "default": 3,
+      "minimum": 1,
+      "title": "Groups Per Run",
+      "type": "integer"
+    },
+    "maximum_open_pull_requests": {
+      "default": 3,
+      "minimum": 1,
+      "title": "Maximum Open Pull Requests",
       "type": "integer"
     },
     "sources": {
@@ -45,9 +74,10 @@
       "default": "balanced"
     },
     "model_provider": {
-      "default": "anthropic",
-      "title": "Model Provider",
-      "type": "string"
+      "enum": ["openrouter", "vercel_ai_gateway"],
+      "title": "ModelProvider",
+      "type": "string",
+      "default": "openrouter"
     },
     "budget_in_dollars_per_run": {
       "default": 1.0,
@@ -55,6 +85,17 @@
       "maximum": 100,
       "title": "Budget In Dollars Per Run",
       "type": "number"
+    },
+    "is_trial_enabled": {
+      "default": false,
+      "title": "Is Trial Enabled",
+      "type": "boolean"
+    },
+    "trial_agent": {
+      "enum": ["claude_code", "codex"],
+      "title": "TrialAgent",
+      "type": "string",
+      "default": "claude_code"
     },
     "is_dry_run": {
       "default": true,

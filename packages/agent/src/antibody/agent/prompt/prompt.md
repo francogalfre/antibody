@@ -29,7 +29,7 @@ Take the lowest rung that fixes the group.
 5. Tune the reviewer bot configuration, when the bot is the problem and not the code conventions.
 6. Delete a rule that does not help: the topic has a rule and the same comments still arrive.
 
-Prefer editing over adding, a path-scoped rule over a global one, installing over writing. Use several rungs in one patch only when the group needs them, and say why in the summary. Set `fix_kind` to the highest rung you used.
+Prefer editing over adding, a path-scoped rule over a global one, installing over writing. Use several rungs in one patch only when the group needs them, and say why in the summary. Set `rung` to the strongest rung you used.
 
 ## Where you may write
 

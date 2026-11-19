@@ -1,5 +1,6 @@
 from pydantic_ai import RunContext
 
+from antibody.agent.prompt.group import require_group
 from antibody.agent.prompt.render import render_untrusted_block
 from antibody.agent.tools.messages import UNKNOWN_HARNESS_FILE_REASON
 from antibody.agent.tools.schema import AgentDependencies, HarnessFileContent
@@ -39,7 +40,7 @@ def list_relevant_harness_paths(run_context: RunContext[AgentDependencies]) -> t
     """
     finding_paths = tuple(
         finding.path
-        for finding in run_context.deps.case_file.group.findings
+        for finding in require_group(run_context.deps.case_file).findings
         if finding.path is not None
     )
 

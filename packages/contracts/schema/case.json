@@ -6,119 +6,335 @@
       "title": "Repository",
       "type": "string"
     },
+    "mode": {
+      "enum": ["initial_vaccine", "improvement"],
+      "title": "RunMode",
+      "type": "string"
+    },
+    "supported_agents": {
+      "items": {
+        "enum": ["claude_code", "codex", "cursor", "pi", "copilot"],
+        "title": "SupportedAgent",
+        "type": "string"
+      },
+      "title": "Supported Agents",
+      "type": "array"
+    },
     "group": {
-      "additionalProperties": false,
-      "properties": {
-        "id": {
-          "title": "Id",
-          "type": "string"
-        },
-        "fingerprint": {
-          "title": "Fingerprint",
-          "type": "string"
-        },
-        "label": {
-          "title": "Label",
-          "type": "string"
-        },
-        "findings": {
-          "items": {
-            "additionalProperties": false,
-            "properties": {
-              "id": {
-                "title": "Id",
-                "type": "string"
-              },
-              "source": {
-                "enum": ["coderabbit", "greptile", "copilot", "bot", "human", "ci"],
-                "title": "FindingSource",
-                "type": "string"
-              },
-              "origin": {
-                "enum": ["review_thread", "review", "issue_comment", "check_annotation"],
-                "title": "FindingOrigin",
-                "type": "string"
-              },
-              "repository": {
-                "pattern": "^[\\w.-]+/[\\w.-]+$",
-                "title": "Repository",
-                "type": "string"
-              },
-              "pull_request_number": {
-                "minimum": 1,
-                "title": "Pull Request Number",
-                "type": "integer"
-              },
-              "author_login": {
-                "title": "Author Login",
-                "type": "string"
-              },
-              "body": {
-                "title": "Body",
-                "type": "string"
-              },
-              "path": {
-                "anyOf": [
-                  {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "fingerprint": {
+              "title": "Fingerprint",
+              "type": "string"
+            },
+            "label": {
+              "title": "Label",
+              "type": "string"
+            },
+            "findings": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "title": "Id",
                     "type": "string"
                   },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "title": "Path"
-              },
-              "line": {
-                "anyOf": [
-                  {
+                  "source": {
+                    "enum": ["coderabbit", "greptile", "copilot", "bot", "human", "ci"],
+                    "title": "FindingSource",
+                    "type": "string"
+                  },
+                  "origin": {
+                    "enum": ["review_thread", "review", "issue_comment", "check_annotation"],
+                    "title": "FindingOrigin",
+                    "type": "string"
+                  },
+                  "repository": {
+                    "pattern": "^[\\w.-]+/[\\w.-]+$",
+                    "title": "Repository",
+                    "type": "string"
+                  },
+                  "pull_request_number": {
                     "minimum": 1,
+                    "title": "Pull Request Number",
                     "type": "integer"
                   },
-                  {
-                    "type": "null"
+                  "author_login": {
+                    "title": "Author Login",
+                    "type": "string"
+                  },
+                  "body": {
+                    "title": "Body",
+                    "type": "string"
+                  },
+                  "path": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Path"
+                  },
+                  "line": {
+                    "anyOf": [
+                      {
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Line"
+                  },
+                  "url": {
+                    "title": "Url",
+                    "type": "string"
+                  },
+                  "created_at": {
+                    "format": "date-time",
+                    "title": "Created At",
+                    "type": "string"
+                  },
+                  "interpretation": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "problem": {
+                            "maxLength": 200,
+                            "minLength": 1,
+                            "title": "Problem",
+                            "type": "string"
+                          },
+                          "severity": {
+                            "enum": ["low", "medium", "high"],
+                            "title": "Severity",
+                            "type": "string"
+                          },
+                          "suggested_layer": {
+                            "anyOf": [
+                              {
+                                "enum": [
+                                  "types_and_structure",
+                                  "lint_and_format",
+                                  "verification",
+                                  "hooks_and_ci",
+                                  "skills_and_commands",
+                                  "instructions",
+                                  "permissions_and_context",
+                                  "environment",
+                                  "reviewers",
+                                  "memory"
+                                ],
+                                "title": "HarnessLayer",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": ["problem", "severity", "suggested_layer"],
+                        "title": "Interpretation",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
                   }
+                },
+                "required": [
+                  "id",
+                  "source",
+                  "origin",
+                  "repository",
+                  "pull_request_number",
+                  "author_login",
+                  "body",
+                  "path",
+                  "line",
+                  "url",
+                  "created_at"
                 ],
-                "title": "Line"
+                "title": "Finding",
+                "type": "object"
               },
-              "url": {
-                "title": "Url",
-                "type": "string"
-              },
-              "created_at": {
-                "format": "date-time",
-                "title": "Created At",
-                "type": "string"
-              }
+              "minItems": 1,
+              "title": "Findings",
+              "type": "array"
             },
-            "required": [
-              "id",
-              "source",
-              "origin",
-              "repository",
-              "pull_request_number",
-              "author_login",
-              "body",
-              "path",
-              "line",
-              "url",
-              "created_at"
-            ],
-            "title": "Finding",
-            "type": "object"
+            "pull_request_count": {
+              "minimum": 1,
+              "title": "Pull Request Count",
+              "type": "integer"
+            }
           },
-          "minItems": 1,
-          "title": "Findings",
-          "type": "array"
+          "required": ["id", "fingerprint", "label", "findings", "pull_request_count"],
+          "title": "Group",
+          "type": "object"
         },
-        "pull_request_count": {
-          "minimum": 1,
-          "title": "Pull Request Count",
-          "type": "integer"
+        {
+          "type": "null"
         }
-      },
-      "required": ["id", "fingerprint", "label", "findings", "pull_request_count"],
-      "title": "Group",
-      "type": "object"
+      ]
+    },
+    "audit": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "repository": {
+              "pattern": "^[\\w.-]+/[\\w.-]+$",
+              "title": "Repository",
+              "type": "string"
+            },
+            "detected_tools": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "enum": [
+                      "coderabbit",
+                      "greptile",
+                      "copilot",
+                      "cursor_bugbot",
+                      "eslint",
+                      "biome",
+                      "oxlint",
+                      "prettier",
+                      "ruff",
+                      "typescript",
+                      "pyright",
+                      "mypy",
+                      "pytest",
+                      "vitest",
+                      "jest",
+                      "lefthook",
+                      "husky",
+                      "github_actions",
+                      "claude_code",
+                      "codex",
+                      "cursor",
+                      "pi"
+                    ],
+                    "title": "ToolName",
+                    "type": "string"
+                  },
+                  "category": {
+                    "enum": [
+                      "reviewer",
+                      "linter",
+                      "formatter",
+                      "type_checker",
+                      "test_runner",
+                      "git_hooks",
+                      "continuous_integration",
+                      "coding_agent"
+                    ],
+                    "title": "ToolCategory",
+                    "type": "string"
+                  },
+                  "evidence_path": {
+                    "title": "Evidence Path",
+                    "type": "string"
+                  }
+                },
+                "required": ["name", "category", "evidence_path"],
+                "title": "DetectedTool",
+                "type": "object"
+              },
+              "title": "Detected Tools",
+              "type": "array"
+            },
+            "harness_paths": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Harness Paths",
+              "type": "array"
+            },
+            "checks": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "layer": {
+                    "enum": [
+                      "types_and_structure",
+                      "lint_and_format",
+                      "verification",
+                      "hooks_and_ci",
+                      "skills_and_commands",
+                      "instructions",
+                      "permissions_and_context",
+                      "environment",
+                      "reviewers",
+                      "memory"
+                    ],
+                    "title": "HarnessLayer",
+                    "type": "string"
+                  },
+                  "title": {
+                    "maxLength": 120,
+                    "title": "Title",
+                    "type": "string"
+                  },
+                  "is_passing": {
+                    "title": "Is Passing",
+                    "type": "boolean"
+                  },
+                  "detail": {
+                    "maxLength": 1000,
+                    "title": "Detail",
+                    "type": "string"
+                  },
+                  "evidence_paths": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "Evidence Paths",
+                    "type": "array"
+                  }
+                },
+                "required": ["id", "layer", "title", "is_passing", "detail"],
+                "title": "AuditCheck",
+                "type": "object"
+              },
+              "title": "Checks",
+              "type": "array"
+            },
+            "score": {
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Score",
+              "type": "integer"
+            }
+          },
+          "required": ["repository", "detected_tools", "harness_paths", "checks", "score"],
+          "title": "HarnessAudit",
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "harness_files": {
       "items": {
@@ -135,11 +351,26 @@
               "claude_rule",
               "gemini_instructions",
               "conventions_instructions",
+              "pi_instructions",
               "skill",
+              "command",
+              "subagent",
               "cursor_rule",
               "windsurf_rule",
               "copilot_instructions",
+              "lint_configuration",
+              "format_configuration",
+              "type_configuration",
+              "boundary_configuration",
+              "check_script",
+              "git_hook",
+              "agent_hook",
+              "ci_workflow",
+              "agent_permissions",
+              "mcp_configuration",
+              "environment_setup",
               "reviewer_configuration",
+              "pull_request_template",
               "memory"
             ],
             "title": "HarnessFileKind",
@@ -198,7 +429,15 @@
       "type": "object"
     }
   },
-  "required": ["repository", "group", "harness_files", "memory"],
+  "required": [
+    "repository",
+    "mode",
+    "supported_agents",
+    "group",
+    "audit",
+    "harness_files",
+    "memory"
+  ],
   "title": "CaseFile",
   "type": "object"
 }

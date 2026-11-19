@@ -46,8 +46,16 @@
   },
   "overrides": [
     {
-      "files": ["*.ts"],
+      "files": ["*.ts", "**/postcss.config.mjs"],
       "rules": { "import/no-default-export": "off" }
+    },
+    {
+      "files": ["**/src/app/**/page.tsx", "**/src/app/**/layout.tsx"],
+      "rules": { "import/no-default-export": "off" }
+    },
+    {
+      "files": ["**/src/app/layout.tsx"],
+      "rules": { "import/no-unassigned-import": "off" }
     }
   ]
 }

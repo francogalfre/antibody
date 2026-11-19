@@ -1,0 +1,28 @@
+import { requireRepositoryAccess } from "@/organization/lookup";
+import { SetupForm } from "@/setup/form";
+
+export const metadata = { title: "Add Antibody" };
+
+export default async function SetupPage(
+  properties: PageProps<"/repositories/[owner]/[name]/setup">,
+) {
+  const { owner, name } = await properties.params;
+
+  const { repository } = await requireRepositoryAccess(owner, name);
+
+  return (
+    <main className="mx-auto max-w-5xl px-4 py-12 md:px-8">
+      <h1 className="text-3xl font-semibold tracking-tight text-bone-bright">Add Antibody</h1>
+      <p className="mt-2 max-w-xl text-bone">
+        Opens one pull request on{" "}
+        <span className="font-mono">
+          {repository.owner}/{repository.name}
+        </span>{" "}
+        with .github/workflows/antibody.yml and .antibody/config.yml. Antibody never merges it. The
+        model key is never written to a file: set the ANTIBODY_MODEL_KEY secret, or save a key in
+        settings and the agent job fetches it with the GitHub OIDC token.
+      </p>
+      <SetupForm owner={repository.owner} name={repository.name} />
+    </main>
+  );
+}

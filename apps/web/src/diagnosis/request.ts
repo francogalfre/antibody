@@ -1,0 +1,27 @@
+import { readEnvironment } from "@/environment/read";
+import { parseDiagnosisResponse, UNAVAILABLE_MESSAGE } from "@/diagnosis/parse";
+
+import type { DiagnosisOutcome, DiagnosisRequest } from "@/diagnosis/schema";
+
+const TIMEOUT_IN_SECONDS = 90;
+const MILLISECONDS_PER_SECOND = 1000;
+
+export async function requestDiagnosis(request: DiagnosisRequest): Promise<DiagnosisOutcome> {
+  try {
+    const response = await fetch(readEnvironment().ANTIBODY_DIAGNOSIS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+      signal: AbortSignal.timeout(TIMEOUT_IN_SECONDS * MILLISECONDS_PER_SECOND),
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      return { kind: "unavailable", message: UNAVAILABLE_MESSAGE };
+    }
+
+    return parseDiagnosisResponse(await response.text());
+  } catch {
+    return { kind: "unavailable", message: UNAVAILABLE_MESSAGE };
+  }
+}

@@ -184,6 +184,27 @@
             "default": null,
             "title": "Pull Request Url"
           },
+          "merged_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Merged At"
+          },
+          "finding_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Finding Ids",
+            "type": "array"
+          },
           "effect": {
             "enum": ["pending", "effective", "ineffective"],
             "title": "AntibodyEffect",

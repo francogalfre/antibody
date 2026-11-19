@@ -33,6 +33,8 @@ class TrackedRule(ContractModel):
     findings_after_count: int | None = Field(ge=0)
     rung: GuardrailRung | None = None
     pull_request_url: str | None = None
+    merged_at: AwareDatetime | None = None
+    finding_ids: tuple[str, ...] = ()
     effect: AntibodyEffect = AntibodyEffect.PENDING
 
 

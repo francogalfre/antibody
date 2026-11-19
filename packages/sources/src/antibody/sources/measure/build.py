@@ -5,6 +5,7 @@ from antibody.contracts.report.schema import AntibodyMeasurement
 from antibody.contracts.state.schema import TrackedRule
 from antibody.sources.measure.count import count_findings_after_merge
 from antibody.sources.measure.decide import decide_effect
+from antibody.sources.measure.moment import find_effective_moment
 
 
 def measure_rule(
@@ -21,11 +22,12 @@ def measure_rule(
         The measurement with the effect and the before and after counts.
     """
     findings_after_count = count_findings_after_merge(rule, groups)
+    days_since_merge = (now - find_effective_moment(rule)).days
 
     return AntibodyMeasurement(
         path=rule.path,
         group_fingerprint=rule.group_fingerprint,
-        effect=decide_effect(findings_after_count, (now - rule.created_at).days),
+        effect=decide_effect(findings_after_count, days_since_merge),
         findings_before_count=rule.findings_before_count,
         findings_after_count=findings_after_count,
     )

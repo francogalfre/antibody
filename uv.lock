@@ -78,13 +78,13 @@ version = "0.0.0"
 source = { editable = "packages/harness" }
 dependencies = [
     { name = "antibody-contracts" },
-    { name = "httpx" },
+    { name = "pydantic" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "antibody-contracts", editable = "packages/contracts" },
-    { name = "httpx", specifier = "==0.28.1" },
+    { name = "pydantic", specifier = "==2.14.3" },
 ]
 
 [[package]]

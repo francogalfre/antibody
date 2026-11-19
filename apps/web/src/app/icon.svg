@@ -1,0 +1,5 @@
+<svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="antibody">
+  <rect width="32" height="32" rx="7" fill="#08080a" />
+  <polyline points="6,9 16,21 26,9" fill="none" stroke="#f3efe8" stroke-width="4.5" stroke-linejoin="miter" stroke-linecap="butt" />
+  <circle cx="16" cy="11.5" r="3" fill="#d7261e" />
+</svg>

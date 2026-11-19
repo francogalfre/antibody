@@ -1,0 +1,43 @@
+import Link from "next/link";
+
+import { Button } from "@/components/ui/button";
+import { loadDiagnosis } from "@/diagnosis/load";
+import { Report } from "@/diagnosis/report";
+import { requireRepositoryAccess } from "@/organization/lookup";
+
+export const metadata = { title: "Diagnosis" };
+
+export default async function DiagnosisPage(
+  properties: PageProps<"/repositories/[owner]/[name]/diagnosis">,
+) {
+  const { owner, name } = await properties.params;
+
+  const access = await requireRepositoryAccess(owner, name);
+  const outcome = await loadDiagnosis(access);
+
+  const { repository } = access;
+  const repositoryUrl = `https://github.com/${repository.owner}/${repository.name}`;
+
+  return (
+    <main className="mx-auto max-w-5xl px-4 py-12 md:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="text-3xl font-semibold tracking-tight text-bone-bright">Diagnosis</h1>
+        <Button variant="primary" asChild>
+          <Link href={`/repositories/${repository.owner}/${repository.name}/setup`}>
+            Add Antibody
+          </Link>
+        </Button>
+      </div>
+      <p className="mt-2 font-mono text-[14px] text-muted">
+        {repository.owner}/{repository.name}
+      </p>
+      {outcome.kind === "ready" ? (
+        <Report diagnosis={outcome.diagnosis} repositoryUrl={repositoryUrl} />
+      ) : (
+        <p className="mt-8 text-bone" role="alert">
+          {outcome.message}
+        </p>
+      )}
+    </main>
+  );
+}

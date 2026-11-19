@@ -14,3 +14,7 @@ export function createdAt() {
 export function timestampColumn(name: string) {
   return timestamp(name, { withTimezone: true });
 }
+
+export function updatedAt() {
+  return timestamp("updated_at", { withTimezone: true }).defaultNow().notNull();
+}

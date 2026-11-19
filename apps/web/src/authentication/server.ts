@@ -2,7 +2,11 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 
-import { accounts, authenticationUsers, sessions, verifications } from "@/authentication/tables";
+import { accounts } from "@antibody/database/schema/accounts";
+import { sessions } from "@antibody/database/schema/sessions";
+import { users } from "@antibody/database/schema/users";
+import { verifications } from "@antibody/database/schema/verifications";
+
 import { readEnvironment } from "@/environment/read";
 import { getDatabase } from "@/persistence/database";
 
@@ -15,7 +19,7 @@ function createAuthentication() {
     database: drizzleAdapter(getDatabase(), {
       provider: "pg",
       schema: {
-        user: authenticationUsers,
+        user: users,
         session: sessions,
         account: accounts,
         verification: verifications,

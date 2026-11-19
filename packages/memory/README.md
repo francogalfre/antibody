@@ -4,7 +4,7 @@ The repository memory and the machine state kept between runs.
 
 ## Responsibilities
 
-- Read `.antibody/memory.md`, the human-readable profile of the repository.
+- Read `.antibody/memory.md`, the human-readable profile of the repository. The repository is the source of truth: the web database only mirrors it for the dashboard.
 - Edit it by section within a line budget.
 - Never copy comment text verbatim into memory.
 - Read and write `.antibody/state.json`: cursor, groups seen, tracked rules and their measured effect.
@@ -52,4 +52,4 @@ packages/memory/
 
 ## Done when
 
-Memory read, section edit and line budget are tested, as listed for `feature/harness-memory` in [plan.md](../../documentation/plan.md).
+Memory read, section edit and line budget are tested, as listed for `feature/memory` in [plan.md](../../documentation/plan.md).

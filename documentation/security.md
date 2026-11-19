@@ -6,7 +6,9 @@ Threat model and the controls that back it. Product context in [context.md](./co
 
 - **LLM key.** Pays for model calls. Leaking it costs money and lets others use the account.
 - **Write token.** The `GITHUB_TOKEN` with `contents: write` and `pull-requests: write`. Leaking it lets an attacker push branches and open pull requests.
-- **Repository contents.** Source, secrets in history, private code. The agent reads only a small case file per group, never the whole repo.
+- **Repository contents.** Source, secrets in history, private code. The engine runs in the user's CI, so source code never reaches Antibody servers.
+- **Stored API keys.** OpenRouter or Vercel AI Gateway keys saved in the web app. A breach would expose every customer at once.
+- **The database.** Problem names, counts, links, run costs and embeddings for every connected repository.
 
 ## Adversaries
 
@@ -18,16 +20,18 @@ Threat model and the controls that back it. Product context in [context.md](./co
 
 PR comments are untrusted text. No single job combines all three of: reading untrusted text, holding the LLM key, and being able to write. An attacker who controls a comment must never be able to turn it into a write.
 
-## The three jobs
+## The jobs
 
 | job       | reads                    | has LLM key | can write | permissions                                    |
 | --------- | ------------------------ | ----------- | --------- | ---------------------------------------------- |
 | `collect` | comments, CI logs        | no          | no        | `contents: read`, `pull-requests: read`        |
 | `agent`   | collected findings       | yes         | no        | `contents: read`                               |
+| `trial`   | the patch, old PR titles | coding agent token | no | `contents: read`                               |
 | `publish` | the patch artifact only  | no          | yes       | `contents: write`, `pull-requests: write`      |
 
 - **`collect`** fetches comments and CI failures, drops authors with no relationship to the repo, groups findings with local embeddings, and uploads the result as an artifact. No key, no write.
 - **`agent`** downloads the findings, runs the Pydantic AI agent with the LLM key, and uploads a patch as an artifact. It cannot write to GitHub. It needs only `contents: read`.
+- **`trial`** is optional. It runs the team's coding agent headless on old tasks, with tools limited to reading and editing, never on review comment text. It cannot write to GitHub.
 - **`publish`** has no key and never sees raw comments. It downloads the patch, validates it against the write allowlist, and opens the pull request. Evidence links are built from comment ids, not comment text.
 
 Top-level `permissions: {}` in the workflow, then each job grants itself only what the table lists. Artifacts are the only channel between jobs.
@@ -58,7 +62,7 @@ The set of paths Antibody may write is defined once in `packages/harness` and de
 1. In `packages/harness`, when the agent proposes a patch.
 2. Again in `publish`, on the artifact, before any file is touched. `publish` trusts nothing from the previous job.
 
-Never writable: source code, tests, CI workflows, lockfiles, dependencies, secrets, `.env` files, hooks, MCP server config, and `.antibody/config.yml`.
+Risk tiers (standard, sensitive, report only, never) are defined in [agent.md](./agent.md) section 4. Never writable: product source code, functional tests, dependencies, lockfiles, secrets, `.env` files, `.antibody/config.yml`, and any workflow Antibody did not create. Sensitive paths (hooks, CI checks, setup scripts) are allowed only in their own labeled pull request. Agent permission settings and MCP config are report only.
 
 ### Path attacks the validator rejects
 
@@ -89,6 +93,23 @@ A hard budget in dollars per run, plus per-group token caps, bounds what a hijac
 - The write token never reaches `agent`. The LLM key never reaches `publish`.
 - Secrets are never logged, never written to artifacts, never stored in `.antibody/` files.
 - `.env` files are never committed and never writable by Antibody.
+
+## The web app and the database
+
+- Sign in with GitHub through Better Auth. Repository access mirrors GitHub: a user sees a repository only while GitHub says they can read it.
+- Tenant isolation by organization with Postgres row level security, tested in CI.
+- API keys use envelope encryption: each key has its own data key, wrapped by a KMS key. Plain keys never reach logs, the frontend (last 4 characters only) or the database.
+- The Action fetches the key at run time from the Antibody API, authenticated with the GitHub OIDC token of that repository and workflow, uses it and discards it. Users can instead keep the key as a GitHub secret.
+- The Action never holds database credentials. It posts a `RunReport` to the API, authenticated with OIDC, and the API validates it against the contract.
+- Users are told to create keys with a spending limit.
+- Uninstalling the GitHub App deletes the organization's rows, including embeddings.
+
+## Data collection and consent
+
+- Source code and full comment text are not stored by default.
+- Aggregated, anonymous statistics across repositories require an explicit opt-in checkbox at install time, separate from the terms of service.
+- A statistic is published only when it aggregates at least 20 repositories. Private repository names never appear.
+- Public repositories can be analyzed from their public comments.
 
 ## Reporting vulnerabilities
 

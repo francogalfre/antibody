@@ -74,22 +74,31 @@ The surface and the two light-variant text tones were derived from the base pale
 
 ## Typography
 
-Not locked yet. The proposal is **Geist** for everything and **Geist Mono** for anything a developer would copy or compare: file paths, rule names, commands, counts, costs, PR numbers.
+Shortlisted on 2026-11-18, final pick after a specimen page next to the logo. Three roles:
+
+- **Display (hero and brand phrases only):** Geist Serif, or Mona Sans as the swap. Geist Serif is a high-contrast display face with one weight, so it is used large and never below 32px. Mona Sans is the neutral fallback when the serif feels too loud.
+- **Text and interface:** Hanken Grotesk, or Geist Sans as the swap. Section titles, body, labels.
+- **Evidence:** Geist Mono for anything a developer would copy or compare: file paths, rule names, commands, counts, costs, PR numbers.
+
+Avoid the pairing Instrument Serif plus Geist: it is the most common startup combination of 2026. Paid fonts (GT Canon, Edgar, Die Grotesk, Berkeley Mono) wait until there is traction.
 
 ```css
---font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+--font-display: "Geist Serif", "Mona Sans", ui-serif, serif;
+--font-sans: "Hanken Grotesk", "Geist", ui-sans-serif, system-ui, sans-serif;
 --font-mono: "Geist Mono", ui-monospace, monospace;
 ```
 
-| role                          | font | size       | weight | tracking |
-| ----------------------------- | ---- | ---------- | ------ | -------- |
-| hero title                    | sans | 48 to 64px | 600    | -0.03em  |
-| page title                    | sans | 28 to 32px | 600    | -0.02em  |
-| section title                 | sans | 18 to 20px | 600    | -0.01em  |
-| key number (recurrence, cost) | mono | 32 to 48px | 500    | 0        |
-| body                          | sans | 15 to 16px | 400    | 0        |
-| label, metadata               | sans | 13px       | 500    | 0        |
-| path, command, code           | mono | 13 to 14px | 400    | 0        |
+| role                          | font    | size       | weight | tracking |
+| ----------------------------- | ------- | ---------- | ------ | -------- |
+| hero title                    | display | 48 to 72px | 400    | -0.02em  |
+| page title                    | sans    | 28 to 32px | 600    | -0.02em  |
+| section title                 | sans    | 18 to 20px | 600    | -0.01em  |
+| key number (recurrence, cost) | mono    | 32 to 48px | 500    | 0        |
+| body                          | sans    | 15 to 16px | 400    | 0        |
+| label, metadata               | sans    | 13px       | 500    | 0        |
+| path, command, code           | mono    | 13 to 14px | 400    | 0        |
+
+The product UI (dashboard) uses sans and mono only. The display face belongs to the landing page, the README banner and talks.
 
 Sentence case everywhere. No all-caps labels or eyebrows above titles. Equivalent peers share size and weight.
 
@@ -134,13 +143,12 @@ Motion explains state changes and never decorates.
 
 ## Logo
 
-- **Chosen on 2026-11-16: the chevron.** Two bone strokes converge downward, like the paths in `branding/fork.png`, and a single red dot sits in the opening: the infection, isolated. It is geometric, flat, two colors, and holds at 16px. It deliberately has no stem, so it is not a letter Y.
-- Files in `branding/`: `mark.svg` (on dark), `light.svg` (on light), `mono.svg` (`currentColor`), `favicon.svg` (16 to 32px, with a void background), `logo.svg` (mark plus wordmark), `banner.svg` (README). The wordmark is live text in Geist with a sans fallback, outline it before print use.
-- Mood images: `branding/monolith.png` (a hooded figure facing a monolith on a red plain) and `branding/fork.png` (a stone path forking across a red field, with one red dot). They set the cinematic, apocalyptic tone: black sky, red ground, cold stone. Use them for social images, the landing hero and talks, never inside the product UI.
-- Whatever replaces this mark must stay geometric, flat, two colors at most (bone plus one infection red fragment), and readable at 16px.
-- The red fragment in the logo is the infection being cut off or isolated. It is the only decorative use of red allowed.
-- Wordmark: `antibody`, lowercase, sans at weight 600 with tight tracking.
-- Never use a letter "Y" shape, a literal antibody molecule, a virus illustration, a shield or a robot.
+- **Chosen on 2026-11-18: the antibody Y.** A red antibody Y with two short lines at its sides. It replaces the chevron chosen on 2026-11-16. It stays geometric, flat and readable at 16px. The red is the infection being captured, so it is the one decorative use of red allowed.
+- The files in `branding/` (`mark.svg`, `light.svg`, `mono.svg`, `favicon.svg`, `logo.svg`, `banner.svg`) still draw the previous chevron until the new mark is vectorized. Do not use them as the final mark, and replace them together in one change.
+- Mood images: `branding/monolith.png` (a hooded figure facing a monolith on a red plain) and `branding/fork.png` (a stone path forking across a red field). They set the cinematic, dark tone: black sky, red ground, cold stone. The recurring character is a dark, hooded figure, Antibody as a person. Use these for social images, the landing hero and talks, never inside the product UI.
+- Whatever draws the mark must stay geometric, flat, two colors at most (bone plus red) and readable at 16px.
+- Wordmark: `antibody`, lowercase, in the text font at weight 600 with tight tracking. Outline it before print use.
+- Never use a literal antibody molecule illustration, a virus, a shield or a robot.
 
 ## Voice and tone
 

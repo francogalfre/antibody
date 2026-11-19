@@ -83,7 +83,7 @@ Vendored code (`tools/`, `.agents/skills/`) is third party and exempt.
 - **TypeScript: strict.** No `any`, no type assertions (`as`, `!`, angle brackets), only `as const`.
 - Parse external data at the boundary into a contract model or a Zod schema, then let types carry it. No `isinstance` or `typeof` checks to guess what a value is in the middle of the code.
 - Contracts in `packages/contracts` are the source of truth for shared types. Do not redefine them.
-- Protocols describe collaborators (`SkillRegistry`, `GitHubClient`). Concrete classes satisfy them; tests pass fakes that satisfy them too.
+- Protocols describe collaborators (`GitHubClient`, `CodingAgent`). Concrete classes satisfy them; tests pass fakes that satisfy them too.
 
 ## Anti-slop
 

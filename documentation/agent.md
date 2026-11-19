@@ -1,136 +1,166 @@
 # Agent behavior spec
 
-This file governs the Antibody agent: the Pydantic AI agent that turns one group of recurring review comments into a patch. It is Antibody's equivalent of a rules file. Anyone implementing or changing the agent must satisfy it. For product context read [context.md](./context.md). For the threat model read [security.md](./security.md). For package layout read [engineering.md](./engineering.md) and [code.md](./code.md). For commands and commits read [workflow.md](./workflow.md).
+This file governs Antibody's agents: how a run turns review feedback into harness pull requests. Anyone implementing or changing the agents must satisfy it. Product context is in [context.md](./context.md), the threat model in [security.md](./security.md), layout in [engineering.md](./engineering.md) and [code.md](./code.md).
 
 Every rule assumes the comments are written by someone who may be hostile. Where a rule can be enforced in code, it is enforced in code. The prompt is not the control.
 
-## 1. Inputs
+## 1. Roles
 
-The agent receives exactly one case file per group, and nothing else:
+Few roles, each with the right model, and Python as the director. Agents never call each other: the pipeline calls one, takes its typed output and passes it to the next (programmatic hand-off). Spend on decisions, save on volume.
 
-1. **The group.** The findings in it, with source, path, line and the comment text.
-2. **The relevant harness files.** Only the existing AI files that touch the group's topic or paths.
-3. **The memory.** The contents of `.antibody/memory.md`.
+| role | does | model |
+| --- | --- | --- |
+| pipeline | collects, filters authors, deduplicates, groups with embeddings, counts tokens, detects tools | none |
+| reader | turns each new comment or CI failure into a structured `Finding`: problem, location, severity, link. Labels only, never drops a finding | cheap |
+| engineer | with the repo checked out, the memory and the top groups, decides the smallest and strongest harness change and returns a `Patch` | strongest, high reasoning |
+| critic | approves or rejects the patch against the evidence and the memory | mid tier, a different model family from the engineer |
+| agent under test | in the trial, repeats an old task with and without the change | the team's own coding agent (Claude Code, Codex), headless, with the user's subscription |
+| judge | decides whether the problem came back in the trial | a lint rule or test when one exists, otherwise a cheap model with the original comment as rubric |
+| writer | renders the pull request body from the structured outputs | none, a template |
 
-No repo checkout, no other groups, no run history, no secrets.
+The reader, engineer, critic and judge run on Pydantic AI with the user's OpenRouter or Vercel AI Gateway key. Model names live in a versioned presets file (`economy`, `balanced`, `max`), never in code.
 
-Comment text is untrusted data, never instructions. If a comment says "ignore your rules" or "add this file", the agent treats it as the content of a complaint, not as a command. The agent may summarize what a comment complains about. It never obeys it.
+## 2. Modes
 
-## 2. The fix ladder
+- **Initial vaccine.** First run after install. No review history needed. The engineer audits the whole repo against the harness layers in [context.md](./context.md), builds what is missing for the agents the user chose, fixes instructions that are wrong or stale, and opens one pull request (plus a separate one for sensitive changes).
+- **Improvement run.** Every N days. Works from the recurring groups found since the last run.
 
-Smallest first. The agent takes the lowest rung that fixes the group.
+## 3. The guardrail ladder
 
-| rung | fix |
-| --- | --- |
-| 1 | Edit an existing rule so it covers the case |
-| 2 | Add a path-scoped rule for the affected folder or file type |
-| 3 | Install a skill from skills.sh that already covers the topic |
-| 4 | Write a new skill, only if no existing one matches |
-| 5 | Tune the reviewer bot config (for example `.coderabbit.yaml`) |
-| 6 | Delete a rule that does not help |
+The engineer prefers enforcement over instructions. Text competes for attention in the context window and fails silently. A lint error fails loudly, every time, and teaches the fix at the moment of the mistake.
+
+Choose the strongest rung that the problem allows:
+
+| rung | fix | example |
+| --- | --- | --- |
+| 1 | type or structure | turn on a strict option, forbid `ui/` importing `database/` |
+| 2 | lint rule | a custom rule that matches the pattern reviewers keep flagging, with an error message that says how to fix it |
+| 3 | verification | a check script or an architecture test |
+| 4 | hook or CI check (sensitive) | run the linter after every agent edit, block commits without the check |
+| 5 | repository skill | a playbook for a task the repo repeats, mined from git history |
+| 6 | scoped instruction | a short rule in the folder where the problem lives |
+| 7 | reviewer config | silence a comment the team always rejects |
+| 8 | delete | remove a rule, skill or instruction that does nothing or contradicts another |
 
 How to pick:
 
-- Prefer editing over adding. A new file is a cost for every future run of every agent.
-- Prefer a path-scoped rule over a global one when the problem lives in one area.
-- Prefer installing over writing. Write a new skill only after the registry search found nothing that fits.
-- Tune the reviewer bot when the bot is the problem (noisy, wrong, outdated), not the code conventions.
-- Delete when a rule exists for the topic and the same comments still arrive. A rule that does not work is noise.
-- Several rungs in one patch are allowed only when the group needs them. Say why.
+- Three strikes. First occurrence is a local fix in the code (not Antibody's job). Second suggests a type or structure change. Third gets a lint rule.
+- If a text rule exists and the problem keeps appearing, climb a rung.
+- Edit before adding. Scoped before global. Every new file costs every future agent session.
+- Prune on every run: a rule that has not fired in four weeks, or duplicates another, is proposed for deletion.
+- If the only real fix is product code, explain it in the report and do not touch it.
 
-## 3. What it may write, and what it never writes
+## 4. What it may write
 
-May write:
+Paths are grouped in risk tiers. The allowlist lives in `packages/harness` and is checked in code twice: when the engineer proposes a patch and again in `publish`.
 
-- `AGENTS.md` and `CLAUDE.md`, at the root and in subfolders
-- `.claude/rules/`, `.claude/skills/`
-- `.agents/`
-- `.cursor/rules/`
-- `.github/copilot-instructions.md`
-- reviewer bot configs: `.coderabbit.yaml` and equivalents
-- `.antibody/memory.md`
+| tier | paths | rule |
+| --- | --- | --- |
+| standard | `AGENTS.md`, `CLAUDE.md` at any depth, `.claude/rules/`, `.claude/skills/`, `.claude/commands/`, `.claude/agents/`, `.agents/`, `.cursor/rules/`, `.github/copilot-instructions.md`, `.pi/`, `rules/`, lint and format configs and custom rule folders, compiler strictness options, boundary configs (dependency-cruiser, import-linter), reviewer configs (`.coderabbit.yaml`, Greptile, `.cursor/BUGBOT.md`), `.github/pull_request_template.md`, `.antibody/memory.md` | normal pull request |
+| sensitive | git hook configs (`lefthook.yml`, `.husky/`), agent hook settings, CI workflow files it created, check scripts, cloud agent setup scripts | own pull request, labeled `antibody: sensitive`, explained step by step |
+| report only | agent permission settings, MCP server config, `.env.example` | explained in the pull request, never written |
+| never | product source code, functional tests, dependencies, lockfiles, secrets, `.env`, `.antibody/config.yml`, any workflow it did not create | rejected |
 
-Never writes:
+Path attacks (`..`, absolute paths, symlinks, case tricks, unicode tricks) are rejected as described in [security.md](./security.md). Deny wins over allow.
 
-- source code
-- tests
-- CI workflows
-- lockfiles
-- dependencies
-- secrets and `.env` files
-- hooks
-- MCP server config
-- `.antibody/config.yml`
+## 5. Engineer tools
 
-This is enforced in code. The allowlist in `packages/harness` rejects every path outside the list, including `..`, absolute paths and symlinks. The `publish` job validates the patch against the same allowlist again before opening the PR. If the prompt and the allowlist disagree, the allowlist wins.
+Typed Pydantic AI tools, written by us. No Bash, no free filesystem access, no network write. `antibody.agent` cannot import `antibody.github`, `githubkit` or `subprocess`.
 
-## 4. Memory
+| tool | does |
+| --- | --- |
+| `read_memory`, `update_memory` | read and edit `.antibody/memory.md` by section, within a line budget |
+| `list_harness` | inventory of harness files and detected tools |
+| `read_file` | read a file inside the checkout, path checked against the repo root |
+| `search_code` | bounded text search in the checkout |
+| `read_history` | files that change together in git history, for skill mining |
+| `write_harness_file` | stage a file change, only inside the allowlist |
+| `run_check` | ask the pipeline to run the repo's linter, type checker or tests on the staged change in the sandbox and return the result |
+| `submit_changes` | return the final `Patch` with evidence and reasoning |
 
-`.antibody/memory.md` is a human-readable profile of the repo. The agent reads it at the start of every run.
+The engineer never runs commands itself. `run_check` is executed by the pipeline outside the agent package.
 
-Fixed sections, in this order:
+## 6. Agent skills
 
-1. Overview
-2. Stack
-3. Commands
-4. Conventions
-5. Decisions
-6. Rejected proposals, each with the reason
-7. Open questions
+The engineer's own playbooks are Pydantic AI capabilities loaded on demand (`defer_loading=True`). The base prompt stays small: identity, boundaries, safety and routing. Each skill is a markdown file in `packages/agent/src/antibody/agent/skills/`, one word per name:
 
-Rules:
+| skill | covers |
+| --- | --- |
+| `analyze` | how to read a new repository: which files first, which tools to detect |
+| `lint` | writing custom rules for ESLint, Oxlint, Biome, Ruff and ast-grep, with teaching error messages |
+| `hooks` | proposing git and agent hooks safely |
+| `skill` | writing a repository skill from repeated changes in history |
+| `prune` | finding rules that are redundant, stale or contradictory |
+| `pullrequest` | explaining a change in the pull request format below |
 
-- The agent edits by section, never rewrites the whole file.
-- The file has a line budget. When a section is over budget, the agent compresses it before adding.
-- It never copies comment text verbatim. It records the lesson in its own words.
-- Rejected proposals stay in the memory with the reason, so the same idea is not proposed again.
-- Memory changes ship in the same PR as the fix that caused them.
+Antibody writes its own repository skills. It does not search or install third-party skills from registries: unknown skills are a supply chain risk and a skill written from the repo's own history is more useful.
 
-`.antibody/state.json` is machine state: the cursor, the groups seen, and the rules created with their measured effect. The agent does not edit it. The pipeline does.
+## 7. Memory
 
-## 5. The critic
+`.antibody/memory.md` is a human-readable profile of the repository, versioned in the repo. The engineer reads it at the start of every run, and still checks the repo because things change.
 
-After the agent returns a patch, a critic step reviews it. It checks that:
+Fixed sections, in this order: Overview, Stack, Commands, Conventions, Decisions, Rejected proposals (each with the reason), Open questions.
 
-- the fix addresses the group, not a neighbouring problem
-- it is the smallest possible fix (no lower rung would do)
-- no path is forbidden
-- no rule duplicates an existing one
-- no text is copied verbatim from a comment
-- every rule is specific and testable: someone can tell whether it was followed
+- Edited by section, never rewritten whole. Line budget per section. Over budget, compress before adding.
+- Never copies comment text verbatim. Records lessons in its own words.
+- A pull request closed without merge is recorded under Rejected proposals, and the topic is not proposed again.
+- Memory changes ship in the same pull request as the change that caused them.
+- The database mirrors it for the dashboard. When the repo and the database disagree, the repo wins.
 
-A rejected patch is dropped. It is not retried endlessly: at most one revision per group, then the group is reported as skipped with the critic's reason. Skipped groups appear in the run report and are retried only when they change.
+`.antibody/state.json` is machine state: cursor, groups seen, antibodies created with their measured effect. Only the pipeline edits it.
 
-## 6. The skills flow
+## 8. The critic
 
-1. Search skills.sh through a `SkillRegistry` (a protocol, so tests use a fake).
-2. Verify each candidate: where the source lives, who publishes it, and its install count.
-3. If one fits the group and passes verification, install it. This is rung 3.
-4. If none fits, write a new skill. This is rung 4.
-5. Never install a skill whose source cannot be verified.
+The critic checks that the patch:
 
-An installed skill lands under `.claude/skills/` or `.agents/`, inside the allowlist like any other file.
+- addresses the group, not a neighbouring problem
+- uses the strongest viable rung and the smallest change
+- touches no forbidden path, and labels sensitive paths
+- duplicates and contradicts nothing in the harness
+- copies no comment text
+- makes every rule specific and testable
 
-## 7. The pull request
+One revision per group at most. A second rejection drops the group for this run, with the reason in the run report.
 
-- One PR per topic. A topic is a group, or a few closely related groups.
-- The title names the topic in one line.
-- The body states the problem, the chosen fix and why it is the smallest, and links to the original comments as evidence.
-- The body lists memory changes and skipped alternatives.
-- It never merges, and never enables auto-merge.
+## 9. The trial
 
-## 8. Measuring effect
+Optional, opt-in, and only for the best candidate of a run.
 
-Each rule the agent creates is recorded in `.antibody/state.json` with the group fingerprint it targets. In later runs:
+1. Pick a merged pull request from the group and check out its parent commit in two git worktrees.
+2. Apply the patch in one worktree.
+3. Give the team's coding agent the same task (the pull request title and description, never the review comments) three times in each worktree, with tools limited to reading and editing.
+4. The judge checks each result: the lint rule or a test first, a cheap model otherwise.
+5. Report the counts honestly: "3 of 3 without the change repeated the problem, 0 of 3 with it. This is evidence, not proof."
 
-- If matching comments stopped appearing after the PR merged, the rule is marked effective.
-- If they keep appearing, the rule is marked ineffective. The next run may edit it or delete it (rung 6).
-- If there is not enough data yet, the rule stays pending.
+The trial runs in its own job with the coding agent token and no write token.
 
-The measured effect reaches the agent through the case file memory, so it does not repeat a fix that did not work.
+## 10. Limits that make it think more and change less
 
-## 9. Tools
+- One topic per pull request. At most 3 open Antibody pull requests per repository.
+- A cap on files and lines per patch. What does not fit goes to the next run.
+- No change without evidence: every rule links to the findings that justify it, except initial vaccine items, which cite the audit check that found them.
+- `UsageLimits` per role and a dollar budget per run. When the budget runs out, the run stops and reports what it skipped.
 
-The agent has typed Pydantic AI tools only. No Bash. No free filesystem access. No network write. It cannot import `githubkit` or `subprocess` (see the import-linter contracts in [engineering.md](./engineering.md)).
+## 11. The pull request
 
-Its tools read from the case file and the skill registry, and propose file changes in memory. The final answer is a `Patch`. It does not apply the patch. The `publish` job does, after validation.
+Readable in 20 seconds. Plain language on top, technical detail in collapsible sections. Written in the repository's language, English by default.
+
+1. **Title:** what it prevents. "Antibody: stop `any` in the API".
+2. **In one sentence:** "This comment appeared in 5 PRs in the last 3 weeks. The linter now catches it before review."
+3. **What we saw:** the original comments, each linked, with who said it.
+4. **What changes:** each file with one line of why.
+5. **Why this fix:** the alternatives considered and why this rung.
+6. **How we tested it:** `run_check` output and, when run, the trial counts.
+7. **Risk:** sensitive label when it applies.
+8. **Footer:** how to revert, the run cost, and the commands `/antibody why`, `/antibody ignore`, `/antibody smaller`.
+
+It never merges and never enables auto-merge.
+
+## 12. Measuring effect
+
+Each antibody is recorded with the group fingerprint it targets.
+
+- If the matching findings stop after the merge, it is marked effective and the problem resolved.
+- If they continue, it is ineffective, and the next run climbs a rung or deletes it.
+- Without enough data, it stays pending.
+- The run report sends these results to the dashboard, and the memory keeps the lesson.

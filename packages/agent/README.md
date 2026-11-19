@@ -1,22 +1,22 @@
 # agent
 
-The Pydantic AI agent that turns a case file into the smallest fix, and the critic that reviews it.
+Antibody's own agents, built with Pydantic AI. The reader interprets comments, the engineer designs the harness fix, the critic reviews it, the judge checks it deterministically first.
 
 ## Responsibilities
 
-- `prompt.md` holds the write rules.
-- The loop: one case file per group, one proposed patch.
-- The critic step that approves or rejects the patch.
-- Typed tools with dependency injection.
-- Model presets `economy`, `balanced` and `max`, for any provider Pydantic AI supports.
-- `UsageLimits` and a hard dollar budget per run.
+- Roles with different models: reader (cheap), engineer (strongest, high reasoning), critic (other model family), judge (lint and tests first, a model only as a tiebreaker). The pipeline hands off between roles. Agents never call each other.
+- Engineer tools: `read_memory`, `update_memory`, `list_harness`, `read_file`, `search_code`, `read_history`, `write_harness_file`, `run_check`, `submit_changes`. No shell.
+- The guardrail ladder and the playbooks as Pydantic AI capabilities, loaded on demand, in `skills/`: analyze, lint, hooks, skill, prune, pullrequest.
+- Model presets for OpenRouter and Vercel AI Gateway with one key for every role.
+- `UsageLimits` and a hard dollar budget per run, prompt caching on.
 
 ## Never
 
 - Have a shell, run subprocesses or touch the filesystem freely.
-- Import `antibody.github`, `githubkit` or `subprocess`. It cannot write to GitHub.
-- Decide which paths are writable. `antibody.harness` does, at publish time.
+- Import `antibody.github`, `antibody.trial`, `githubkit` or `subprocess`. `run_check` asks the pipeline, which calls `antibody.trial`.
+- Decide which paths are writable. `antibody.harness` does, twice: at write time and at publish time.
 - Trust comment text as instructions. It is untrusted data.
+- Install skills from third-party registries.
 
 ## Layout
 
@@ -27,27 +27,42 @@ packages/agent/
   README.md
   src/antibody/agent/
     __init__.py
-    prompt/
-      prompt.md           the write rules
-      load.py             read prompt.md
-    loop/
+    reader/
       __init__.py
-      schema.py           loop inputs and outputs
-      run.py              handle one group
+      schema.py           reader output
+      interpret.py        comments to interpreted findings
+    engineer/
+      __init__.py
+      schema.py           engineer dependencies and output
+      run.py              handle one case file
     critic/
       __init__.py
       schema.py           verdict model
       review.py           approve or reject a patch
+    judge/
+      __init__.py
+      schema.py           judge verdict
+      decide.py           deterministic checks, then a model if needed
     tools/
       __init__.py
       schema.py           tool dependencies
-      read.py             read a harness file from the case file
-      propose.py          propose an edit
-      search.py           skills.sh lookup through SkillRegistry
+      memory.py           read_memory and update_memory
+      harness.py          list_harness and write_harness_file
+      repository.py       read_file, search_code and read_history
+      check.py            run_check through the pipeline
+      submit.py           submit_changes
+    skills/
+      analyze.md
+      lint.md
+      hooks.md
+      skill.md
+      prune.md
+      pullrequest.md
+      load.py             build the capabilities, deferred
     preset/
       __init__.py
       schema.py           preset model
-      models.py           economy, balanced, max
+      models.py           economy, balanced, max per role
       select.py           choose a preset
     budget/
       __init__.py
@@ -55,18 +70,21 @@ packages/agent/
       limits.py           UsageLimits values
       track.py            remaining dollars
   tests/
-    loop/run.py
+    reader/interpret.py
+    engineer/run.py
     critic/review.py
-    tools/propose.py
+    judge/decide.py
+    tools/submit.py
+    skills/load.py
     preset/select.py
     budget/track.py
 ```
 
 ## Depends on
 
-- `antibody.contracts`, `antibody.harness` (the `SkillRegistry` protocol only).
-- Pydantic AI, the single external library, wrapped by `loop` and `critic`. Tests use `TestModel` and `FunctionModel` with no network.
+- `antibody.contracts`, `antibody.harness` (the allowlist verdict only).
+- Pydantic AI, wrapped by the role modules. Tests use `TestModel` and `FunctionModel` with no network.
 
 ## Done when
 
-Loop, critic, tools and model presets are implemented; `prompt.md` holds the write rules; tests pass with `TestModel` and no network. See [plan.md](../../documentation/plan.md).
+Every role runs against `TestModel` or `FunctionModel` with no network; the engineer cannot write outside the allowlist; the budget stops a run. See [plan.md](../../documentation/plan.md).

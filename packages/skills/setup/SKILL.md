@@ -38,7 +38,7 @@ Ask only these questions, in one message, with the default shown. Skip any the u
 | Budget per run in dollars              | `budget_in_dollars_per_run` | above 0, at most 100                              | `1.0`         |
 | Check each patch in a sandbox trial?   | `is_trial_enabled`          | true, false                                       | `false`       |
 
-Also get the pinned Action reference, for example `owner/antibody@<full 40 character commit sha>`. Take it from the user or from the Antibody README. If you have neither, ask. Never guess it, and never use a branch or a tag: it must end in a full commit SHA.
+Also get the pinned Action reference, for example `francogalfre/antibody/apps/action@<full 40 character commit sha>` (the Action lives in the `apps/action` folder of a tagged release commit). Take it from the user or from the Antibody README. If you have neither, ask. Never guess it, and never use a branch or a tag: it must end in a full commit SHA.
 
 Reject values outside the ranges above and ask again.
 
@@ -55,6 +55,7 @@ Copy `references/workflow.yml` and replace:
 
 - `__ANTIBODY_SCHEDULE__` with a cron built from `frequency_in_days`. Use `0 6 * * *` for 1 day, otherwise `0 6 */N * *` with `N` the number of days. Keep the quotes around it.
 - `__ANTIBODY_ACTION_REFERENCE__` with the pinned reference, in all four places. Add a trailing comment with the version when known, like the other pinned actions.
+- `__ANTIBODY_API_URL__` with the Antibody web app origin, for example `https://antibody.example`, in both places. It must be `https`. When the user keeps the model key only as a repository secret and does not use the web app, use the same origin anyway: the run report is then simply not accepted.
 
 Change nothing else. Do not add triggers, widen `permissions`, or unpin actions.
 

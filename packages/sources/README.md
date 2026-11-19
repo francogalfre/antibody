@@ -9,6 +9,7 @@ Collectors and per-source parsers that turn raw GitHub data into `Finding` objec
 - Drop authors with no relationship to the repository.
 - Group repeated findings across pull requests with fastembed embeddings and scikit-learn. No LLM.
 - Rank groups by how often they recur.
+- Read the repository history signal (reverts, repeated fixes of the same files) as one more source, with no LLM.
 
 ## Never
 

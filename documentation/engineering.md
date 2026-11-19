@@ -27,10 +27,12 @@ Scaffold only, created on 2026-11-16. What exists:
 | HTTP | httpx with tenacity retries |
 | logs | structlog |
 | grouping | fastembed (local ONNX embeddings) and scikit-learn |
+| models | OpenRouter or Vercel AI Gateway through Pydantic AI, one key for every role |
+| trial | the team's coding agent (Claude Code or Codex) headless, in git worktrees inside the runner |
 | TypeScript runtime | Bun, Turborepo, TypeScript strict |
 | TypeScript quality | Oxlint with `--deny-warnings`, Oxfmt, the anti-slop plugin |
 | git hooks | Lefthook, commitlint |
-| web (later phase) | Next.js App Router, Tailwind v4, shadcn/ui, Better Auth, Drizzle with Postgres |
+| web | Next.js App Router, Tailwind v4, shadcn/ui, Better Auth with GitHub, Drizzle with Postgres and pgvector, deployed on Vercel |
 
 Versions are pinned exactly. Bun refuses packages younger than 7 days (`minimumReleaseAge = 604800` in `bunfig.toml`) and uv refuses anything published after `exclude-newer` in the root `pyproject.toml`. Move `exclude-newer` forward on purpose, never to a date less than 7 days ago.
 
@@ -39,14 +41,16 @@ Versions are pinned exactly. Bun refuses packages younger than 7 days (`minimumR
 ```text
 apps/
   action/          GitHub Action (Docker image) and the optional CLI, Python
-  web/             landing, guided setup and dashboard, Next.js, later phase
+  web/             landing, sign in, diagnosis, guided setup and dashboard, Next.js, deployed on Vercel
 packages/
   contracts/       Pydantic models, exported JSON Schema, generated Zod types
   github/          GitHub client: GraphQL collection, branches, pull requests
   sources/         collectors and parsers: coderabbit, greptile, copilot, humans, ci
-  harness/         harness inventory, write allowlist, skills.sh lookup
+  harness/         harness inventory, tool detection, audit and score, write allowlist with risk tiers
   memory/          .antibody/memory.md and .antibody/state.json
-  agent/           Pydantic AI agent: prompt, loop, critic, tools, model presets
+  agent/           Pydantic AI roles: reader, engineer, critic, judge, tools, skills, model presets
+  trial/           sandbox trial: git worktrees, headless coding agent, run checks
+  database/        Drizzle schema, migrations and row level security (web phase)
   configuration/   shared tsconfig, Oxlint, Oxfmt, commitlint config
   skills/          the setup-antibody skill for coding agents
   evals/           fixtures from real public repos to measure the agent
@@ -102,18 +106,19 @@ Enforced by import-linter contracts in the root `pyproject.toml`. Higher layers 
 1. `antibody.action` wires everything.
 2. `antibody.agent`.
 3. `antibody.sources`, `antibody.harness`, `antibody.memory`, independent of each other.
-4. `antibody.github`.
+4. `antibody.github`, `antibody.trial`.
 5. `antibody.contracts`, which imports nothing from the repo.
 
 Extra rules:
 
-- `antibody.agent` never imports `antibody.github`, `githubkit` or `subprocess`. The agent cannot write to GitHub or run commands. See [security.md](./security.md).
+- `antibody.agent` never imports `antibody.github`, `antibody.trial`, `githubkit` or `subprocess`. The agent cannot write to GitHub or run commands. Its `run_check` tool asks the pipeline, which calls `antibody.trial`. See [security.md](./security.md).
+- Only `antibody.trial` imports `subprocess`, and only to run git, the repo's own check commands and the coding agent CLI inside the runner.
 - Only `antibody.github` imports `githubkit`. Only `antibody.sources` parses comment bodies. Only `antibody.harness` decides which paths are writable. One place owns each concept.
 - A module wraps at most one external library. If a feature needs two (an HTTP call and YAML parsing), it is two modules.
 
 ## Contracts
 
-Pydantic models in `packages/contracts` are the single source of truth for every type that crosses a package or job boundary: `Finding`, `FindingSource`, `Group`, `CaseFile`, `HarnessFile`, `Patch`, `PatchFile`, `MemoryFile`, `StateFile`, `AntibodyConfiguration`, `RunReport`.
+Pydantic models in `packages/contracts` are the single source of truth for every type that crosses a package or job boundary: `Finding`, `FindingSource`, `Group`, `CaseFile`, `HarnessFile`, `Patch`, `PatchFile`, `MemoryFile`, `StateFile`, `AntibodyConfiguration`, `RunReport`, plus `HarnessAudit`, `Diagnosis` and `TrialResult`.
 
 - Models are frozen and reject unknown fields.
 - They are exported to JSON Schema, then to Zod for TypeScript. CI regenerates both and fails on `git diff --exit-code`.
@@ -123,24 +128,34 @@ Pydantic models in `packages/contracts` are the single source of truth for every
 
 ## The pipeline
 
-`apps/action/src/antibody/action/pipeline.py` is a short file that calls the packages in order and reads top to bottom: load configuration and memory, collect, group, skip unchanged groups, build case files, run the agent and the critic, validate the patch, publish. Each step is one function call into a package. No logic lives in the pipeline file itself.
+`apps/action/src/antibody/action/pipeline.py` is a short file that calls the packages in order and reads top to bottom: load configuration and memory, collect, group, skip unchanged groups, build case files, run the reader, the engineer and the critic, optionally run the trial, validate the patch, publish, report. Each step is one function call into a package. No logic lives in the pipeline file itself.
 
-The run is split into three GitHub Actions jobs (`collect`, `agent`, `publish`) with different permissions. The split is described in [security.md](./security.md).
+The run is split into GitHub Actions jobs (`collect`, `agent`, optional `trial`, `publish`) with different permissions. The split is described in [security.md](./security.md).
 
 ## Locked decisions
 
 Do not reopen these. Extend what exists.
 
 - **2026-11-16. Polyglot monorepo with one Turborepo graph.** Python for the agent and the Action, TypeScript for the web app, as described above.
-- **2026-11-16. Pydantic AI, not the Claude Agent SDK.** The agent uses Pydantic AI with our own tools, so it has no shell and no free filesystem access by construction, and runs on any provider Pydantic AI supports.
+- **2026-11-16. Pydantic AI, not the Claude Agent SDK.** (Extended on 2026-11-18, see below.) The agent uses Pydantic AI with our own tools, so it has no shell and no free filesystem access by construction, and runs on any provider Pydantic AI supports.
 - **2026-11-16. Agent files live in dot folders.** `.agents/AGENTS.md` is the shared entry point and `.claude/CLAUDE.md` imports it. Shared rules live in `.agents/rules/` and `.claude/rules/` holds symlinks to them. Installed skills live in `.agents/skills/` and `.claude/skills/` holds symlinks to them.
 - **2026-11-16. Root stays minimal.** Only files a tool requires at the root: `package.json`, `bun.lock`, `bunfig.toml`, `turbo.json`, `pyproject.toml`, `uv.lock`, `lefthook.yml`, `skills-lock.json`, `.gitignore`, and the open source files `README.md`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`. Oxlint, Oxfmt and commitlint configs live in `packages/configuration` and are passed with `--config`. Lefthook stays at the root because version 2.2.2 only reads another path through the `LEFTHOOK_CONFIG` environment variable, which does not survive into git hooks.
 - **2026-11-16. Lint and format run on `apps` and `packages` only.** Oxlint resolves `ignorePatterns` inside the config folder and rejects `..`, so the root scripts pass the source folders explicitly instead of ignoring the rest.
 - **2026-11-16. The anti-slop plugin is vendored from yunta, not tulocal.** tulocal's copy imports `.js` files that do not exist and never loaded. yunta's copy imports `.ts` and was verified to report errors on this repo.
 - **2026-11-16. Python tool config lives in the root `pyproject.toml`.** It is required at the root for the uv workspace anyway, and every Python tool discovers it there.
 - **2026-11-16. Python test files are one word and mirror the source.** pytest collects every `*.py` under `tests/` with `--import-mode=importlib`, so two packages can both have `tests/check.py`.
-- **2026-11-16. `apps/web` has no workspace entry yet.** Only its README exists. A workspace is created when the web phase starts.
+- **2026-11-16. `apps/web` has no workspace entry yet.** Only its README exists. A workspace is created when the web phase starts (phase 5 in [plan.md](./plan.md)).
 - **2026-11-16. Everything code-related lives in `packages/`.** The setup skill is `packages/skills` and the agent fixtures are `packages/evals`, so the root has no extra top-level folders.
 - **2026-11-16. Docstrings only on functions.** No module, class or package docstrings, so files stay short and the names carry the meaning. Ruff ignores `D100`, `D101`, `D104`, `D105`, `D106` and `D107`. This replaces the three-part module docstring from the first plan.
 - **2026-11-16. Enums live in `enums.py`.** Each feature keeps its enums next to `schema.py`, never inside it.
 - **2026-11-16. No pull requests before the user reviews the code.** An agent finishes the work, runs the checks, and stops. It opens a pull request only after the user has read the code and said yes.
+- **2026-11-18. The product scope is the whole harness, not only instruction files.** Lint, types, boundaries, verification, hooks and CI checks are in scope, ordered by the guardrail ladder in [agent.md](./agent.md). Hooks and CI ship in separate sensitive pull requests. Product code never.
+- **2026-11-18. Roles with different models.** Reader (cheap), engineer (strongest), critic (different family), judge (deterministic first). Programmatic hand-off from the pipeline, agents never call each other. Models come from OpenRouter or Vercel AI Gateway with the user's key.
+- **2026-11-18. The team's coding agent is used only as the agent under test.** Claude Code or Codex run headless in `antibody.trial`, with the user's subscription, tools limited to read and edit. The thinking roles stay on Pydantic AI.
+- **2026-11-18. No third-party skill registries.** Antibody writes its own repository skills from the repo's history. skills.sh lookup is removed.
+- **2026-11-18. Agent skills are Pydantic AI capabilities.** Markdown playbooks in `packages/agent/src/antibody/agent/skills/`, loaded on demand with `defer_loading=True`.
+- **2026-11-18. The engine runs in the user's CI.** Source code never reaches Antibody servers. A managed plan that runs on Antibody infrastructure is a later option.
+- **2026-11-18. The repository is the source of truth.** Harness and memory live in the repo. The database is a mirror for the dashboard and can be rebuilt. When they disagree, the repo wins.
+- **2026-11-18. The web app is part of the MVP.** GitHub sign in, repository list with detection, free diagnosis, the "Add Antibody" button that opens the setup pull request, a simple dashboard and API keys. Its workspace is created in the web phase of [plan.md](./plan.md).
+- **2026-11-18. The logo is the antibody Y.** It replaces the chevron of 2026-11-16. The mood is dark and cinematic, with a hooded figure as the recurring character. See [design.md](./design.md).
+- **2026-11-18. Typography shortlist.** Display Geist Serif or Mona Sans, text Hanken Grotesk or Geist Sans, evidence Geist Mono. The final pick is made on a specimen page next to the logo.

@@ -24,3 +24,6 @@ __pycache__
 .antibody/cache
 .import_linter_cache
 .claude/worktrees
+
+# Local planning
+MVP.md

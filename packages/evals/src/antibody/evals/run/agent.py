@@ -1,8 +1,9 @@
 import tempfile
 from pathlib import Path
 
-from antibody.action.steps.agent.cases import CaseBase, build_improvement_case
-from antibody.action.steps.agent.decide import CaseTools, decide_case_files
+from antibody.action.steps.agent.cases import build_improvement_case
+from antibody.action.steps.agent.decide import decide_case_files
+from antibody.action.steps.agent.schema import CaseBase, CaseTools
 from antibody.agent.budget.schema import SequentialBudget
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.configuration.enums import SupportedAgent
@@ -57,7 +58,6 @@ async def run_agent(fixture: Fixture, request: AgentRunRequest) -> AgentResult:
         tools = CaseTools(
             checkout_directory=checkout_directory,
             runner=SilentCommandRunner(),
-            commands={},
             created_workflow_paths=frozenset(),
             roles=request.roles,
             budget=budget,

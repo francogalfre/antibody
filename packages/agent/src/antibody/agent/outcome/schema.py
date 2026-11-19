@@ -19,4 +19,4 @@ class BudgetExceeded(ContractModel):
     limit_in_dollars: float
 
 
-GroupOutcome = PatchReady | NoChangeNeeded | PatchDropped | BudgetExceeded
+CaseOutcome = PatchReady | NoChangeNeeded | PatchDropped | BudgetExceeded

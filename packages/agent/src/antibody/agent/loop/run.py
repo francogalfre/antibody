@@ -1,20 +1,26 @@
 from antibody.agent.budget.schema import SequentialBudget
 from antibody.agent.critic.review import review_patch
 from antibody.agent.critic.schema import ReviewRequest
+from antibody.agent.engineer.run import run_engineer
+from antibody.agent.engineer.schema import EngineerRequest, Proposal
 from antibody.agent.errors.exceptions import BudgetExhaustedError, ModelBehaviorError
-from antibody.agent.loop.limits import MAXIMUM_REVISIONS_PER_GROUP
-from antibody.agent.loop.propose import request_proposal
-from antibody.agent.loop.reasons import FORBIDDEN_PATH_DROP_REASON, MODEL_BEHAVIOR_REASON
-from antibody.agent.loop.schema import GroupRunInput, Proposal, ProposalRequest
+from antibody.agent.loop.limits import MAXIMUM_REVISIONS_PER_CASE
+from antibody.agent.loop.reasons import (
+    FORBIDDEN_PATH_DROP_REASON,
+    MODEL_BEHAVIOR_REASON,
+    TIER_MISMATCH_DROP_REASON,
+)
+from antibody.agent.loop.recheck import are_all_paths_publishable, is_patch_tier_correct
+from antibody.agent.loop.schema import CaseRunInput
 from antibody.agent.outcome.schema import (
     BudgetExceeded,
-    GroupOutcome,
+    CaseOutcome,
     NoChangeNeeded,
     PatchDropped,
     PatchReady,
 )
-from antibody.agent.prompt.render import render_case_file, render_revision_feedback
-from antibody.agent.tools.schema import PathPolicy
+from antibody.agent.prompt.case import render_case_file
+from antibody.agent.prompt.review import render_revision_feedback
 from antibody.contracts.patch.schema import Patch
 
 
@@ -32,25 +38,33 @@ def describe_exhausted_budget(budget: SequentialBudget) -> BudgetExceeded:
     )
 
 
-def are_all_paths_writable(path_policy: PathPolicy, patch: Patch) -> bool:
-    """Check every patch file path against the write allowlist.
+def recheck_patch(run_input: CaseRunInput, patch: Patch) -> CaseOutcome:
+    """Check an approved patch against the allowlist once more.
 
     Args:
-        path_policy: The injected write allowlist.
-        patch: The approved patch.
+        run_input: The case run wiring.
+        patch: The patch the critic approved.
 
     Returns:
-        True when every file path is writable.
+        The ready patch, or a drop when a path or the tier is not valid.
     """
-    return all(path_policy.is_path_writable(file.path) for file in patch.files)
+    path_policy = run_input.dependencies.path_policy
+
+    if not are_all_paths_publishable(path_policy, patch):
+        return PatchDropped(reasons=(FORBIDDEN_PATH_DROP_REASON,))
+
+    if not is_patch_tier_correct(path_policy, patch):
+        return PatchDropped(reasons=(TIER_MISMATCH_DROP_REASON,))
+
+    return PatchReady(patch=patch)
 
 
-async def judge_proposal(run_input: GroupRunInput, proposal: Proposal) -> GroupOutcome:
+async def judge_proposal(run_input: CaseRunInput, proposal: Proposal) -> CaseOutcome:
     """Have the critic review a proposal.
 
     Args:
-        run_input: The group run wiring.
-        proposal: What the proposing agent returned.
+        run_input: The case run wiring.
+        proposal: What the engineer returned.
 
     Returns:
         The proposal when it needs no review or is approved, or a drop with the reasons.
@@ -62,7 +76,7 @@ async def judge_proposal(run_input: GroupRunInput, proposal: Proposal) -> GroupO
         ReviewRequest(
             case_file=run_input.dependencies.case_file,
             patch=proposal.output,
-            critic=run_input.critic,
+            critic=run_input.roles.critic,
             budget=run_input.budget,
         )
     )
@@ -70,48 +84,69 @@ async def judge_proposal(run_input: GroupRunInput, proposal: Proposal) -> GroupO
     if not verdict.is_approved:
         return PatchDropped(reasons=verdict.reasons)
 
-    if not are_all_paths_writable(run_input.dependencies.path_policy, proposal.output):
-        return PatchDropped(reasons=(FORBIDDEN_PATH_DROP_REASON,))
-
-    return PatchReady(patch=proposal.output)
+    return recheck_patch(run_input, proposal.output)
 
 
-async def decide_group(run_input: GroupRunInput) -> GroupOutcome:
+async def request_proposal(
+    run_input: CaseRunInput, prompt: str, proposal: Proposal | None
+) -> Proposal:
+    """Run the engineer, continuing its conversation when it already ran.
+
+    Args:
+        run_input: The case run wiring.
+        prompt: The case file or the critic feedback.
+        proposal: The previous proposal, or None for the first run.
+
+    Returns:
+        The new proposal.
+    """
+    return await run_engineer(
+        EngineerRequest(
+            prompt=prompt,
+            history=proposal.messages if proposal else (),
+            dependencies=run_input.dependencies,
+            engineer=run_input.roles.engineer,
+            budget=run_input.budget,
+        )
+    )
+
+
+async def decide_case(run_input: CaseRunInput) -> CaseOutcome:
     """Propose, review and revise at most once.
 
     Args:
-        run_input: The group run wiring.
+        run_input: The case run wiring.
 
     Returns:
-        The final outcome for the group.
+        The final outcome for the case.
     """
     case_prompt = render_case_file(run_input.dependencies.case_file)
 
-    proposal = await request_proposal(ProposalRequest(run_input, case_prompt, ()))
+    proposal = await request_proposal(run_input, case_prompt, None)
     outcome = await judge_proposal(run_input, proposal)
 
-    for _ in range(MAXIMUM_REVISIONS_PER_GROUP):
+    for _ in range(MAXIMUM_REVISIONS_PER_CASE):
         if not isinstance(outcome, PatchDropped):
             break
 
         feedback = render_revision_feedback(outcome.reasons)
-        proposal = await request_proposal(ProposalRequest(run_input, feedback, proposal.messages))
+        proposal = await request_proposal(run_input, feedback, proposal)
         outcome = await judge_proposal(run_input, proposal)
 
     return outcome
 
 
-async def handle_group(run_input: GroupRunInput) -> GroupOutcome:
+async def handle_case_file(run_input: CaseRunInput) -> CaseOutcome:
     """Turn one case file into a typed outcome, within the run budget.
 
     Args:
-        run_input: The case file dependencies, the models and the budget.
+        run_input: The case file dependencies, the role models and the budget.
 
     Returns:
         A ready patch, a no-change outcome, a dropped patch or a budget stop.
     """
     try:
-        return await decide_group(run_input)
+        return await decide_case(run_input)
 
     except BudgetExhaustedError:
         return describe_exhausted_budget(run_input.budget)

@@ -1,0 +1,60 @@
+{
+  "problems": [
+    {
+      "label": "Repro scripts hardcode a developer specific executable path",
+      "finding_ids": [
+        "finding-052",
+        "finding-053",
+        "finding-056",
+        "finding-061",
+        "finding-062",
+        "finding-067"
+      ]
+    },
+    {
+      "label": "Startup wait loops have no deadline or child process check",
+      "finding_ids": ["finding-054", "finding-057", "finding-063"]
+    },
+    {
+      "label": "Changesets that describe the wrong change or miss the bump",
+      "finding_ids": ["finding-001", "finding-006", "finding-007", "finding-018", "finding-047"]
+    },
+    {
+      "label": "Tests that do not skip unsupported platforms",
+      "finding_ids": ["finding-016", "finding-017", "finding-021", "finding-091"]
+    },
+    {
+      "label": "Missing validation of paths and untrusted strings",
+      "finding_ids": [
+        "finding-049",
+        "finding-064",
+        "finding-073",
+        "finding-075",
+        "finding-081",
+        "finding-087",
+        "finding-088"
+      ]
+    },
+    {
+      "label": "Release age and trust policy edge cases",
+      "finding_ids": [
+        "finding-002",
+        "finding-004",
+        "finding-026",
+        "finding-027",
+        "finding-028",
+        "finding-029",
+        "finding-030",
+        "finding-031",
+        "finding-033",
+        "finding-034",
+        "finding-035",
+        "finding-036",
+        "finding-037",
+        "finding-045",
+        "finding-046",
+        "finding-070"
+      ]
+    }
+  ]
+}

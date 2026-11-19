@@ -26,6 +26,7 @@ members = [
   "packages/memory",
   "packages/agent",
   "packages/trial",
+  "packages/evals",
   "apps/action",
 ]
 
@@ -37,6 +38,7 @@ antibody-harness = { workspace = true }
 antibody-memory = { workspace = true }
 antibody-agent = { workspace = true }
 antibody-trial = { workspace = true }
+antibody-evals = { workspace = true }
 antibody-action = { workspace = true }
 
 [tool.ruff]

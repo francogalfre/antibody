@@ -10,6 +10,7 @@ members = [
     "antibody-action",
     "antibody-agent",
     "antibody-contracts",
+    "antibody-evals",
     "antibody-github",
     "antibody-harness",
     "antibody-memory",
@@ -100,6 +101,29 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "pydantic", specifier = "==2.14.3" }]
+
+[[package]]
+name = "antibody-evals"
+version = "0.0.0"
+source = { editable = "packages/evals" }
+dependencies = [
+    { name = "antibody-action" },
+    { name = "antibody-agent" },
+    { name = "antibody-contracts" },
+    { name = "antibody-harness" },
+    { name = "antibody-sources" },
+    { name = "typer" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "antibody-action", editable = "apps/action" },
+    { name = "antibody-agent", editable = "packages/agent" },
+    { name = "antibody-contracts", editable = "packages/contracts" },
+    { name = "antibody-harness", editable = "packages/harness" },
+    { name = "antibody-sources", editable = "packages/sources" },
+    { name = "typer", specifier = "==0.28.0" },
+]
 
 [[package]]
 name = "antibody-github"

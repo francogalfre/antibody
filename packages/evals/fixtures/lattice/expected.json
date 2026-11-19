@@ -1,0 +1,70 @@
+{
+  "problems": [
+    {
+      "label": "Errors defined outside the central errors file or built dynamically",
+      "finding_ids": [
+        "finding-032",
+        "finding-037",
+        "finding-040",
+        "finding-053",
+        "finding-055",
+        "finding-070",
+        "finding-072",
+        "finding-091",
+        "finding-101",
+        "finding-110",
+        "finding-112"
+      ]
+    },
+    {
+      "label": "Public functions missing perf tracking",
+      "finding_ids": ["finding-014", "finding-079", "finding-080"]
+    },
+    {
+      "label": "Comments missing a final period",
+      "finding_ids": [
+        "finding-046",
+        "finding-047",
+        "finding-048",
+        "finding-078",
+        "finding-083",
+        "finding-114"
+      ]
+    },
+    {
+      "label": "Unchecked type assertions and nil values that can panic",
+      "finding_ids": [
+        "finding-028",
+        "finding-049",
+        "finding-087",
+        "finding-089",
+        "finding-090",
+        "finding-102"
+      ]
+    },
+    {
+      "label": "Markdown fenced blocks and headings that fail markdownlint",
+      "finding_ids": ["finding-006", "finding-007", "finding-008", "finding-118"]
+    },
+    {
+      "label": "Documentation convention violations in blog posts and command docs",
+      "finding_ids": ["finding-021", "finding-050", "finding-069", "finding-071"]
+    },
+    {
+      "label": "Paths and commands that break on Windows",
+      "finding_ids": ["finding-019", "finding-045", "finding-119"]
+    },
+    {
+      "label": "Errors swallowed or turned into silent fallbacks",
+      "finding_ids": ["finding-034", "finding-126", "finding-130", "finding-115"]
+    },
+    {
+      "label": "Commands that do not use the standard flag parser",
+      "finding_ids": ["finding-052", "finding-129"]
+    },
+    {
+      "label": "Generated or hand written mocks out of sync",
+      "finding_ids": ["finding-016", "finding-017", "finding-081"]
+    }
+  ]
+}

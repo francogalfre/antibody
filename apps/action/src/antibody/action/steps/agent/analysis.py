@@ -1,0 +1,82 @@
+from antibody.action.steps.agent.limits import REJECTED_TOPIC_REASON
+from antibody.action.steps.agent.schema import Analysis, AnalysisRequest
+from antibody.agent.reader.interpret import interpret_findings
+from antibody.agent.reader.schema import ReaderRequest
+from antibody.contracts.finding.schema import Finding
+from antibody.contracts.group.schema import Group
+from antibody.contracts.report.enums import GroupOutcomeKind
+from antibody.contracts.report.schema import GroupOutcome
+from antibody.memory.rejected.check import was_topic_rejected
+from antibody.sources.grouping.group import group_findings
+from antibody.sources.grouping.select import select_groups_for_engineer
+from antibody.sources.remember.merge import merge_remembered_findings
+from antibody.sources.remember.schema import MergeRequest
+
+
+async def interpret_and_merge(request: AnalysisRequest) -> tuple[Finding, ...]:
+    """Label the new findings with the reader, then add the ones remembered from earlier runs."""
+    inputs = request.inputs
+    interpreted = await interpret_findings(
+        ReaderRequest(
+            findings=inputs.collected.findings, reader=request.roles.reader, budget=request.budget
+        )
+    )
+
+    return merge_remembered_findings(
+        MergeRequest(
+            findings=interpreted,
+            remembered_findings=inputs.state.remembered_findings,
+            repository=request.repository,
+            lookback_in_days=inputs.configuration.lookback_in_days,
+            now=request.now,
+        )
+    )
+
+
+def describe_skipped_group(
+    request: AnalysisRequest, group: Group, *, is_rejected: bool
+) -> GroupOutcome:
+    """Say why a recurring group was not worked on in this run."""
+    if is_rejected:
+        return GroupOutcome(
+            group_fingerprint=group.fingerprint,
+            kind=GroupOutcomeKind.DROPPED,
+            reasons=(REJECTED_TOPIC_REASON,),
+        )
+
+    seen = {item.fingerprint for item in request.inputs.state.seen_groups}
+    is_unchanged = group.fingerprint in seen
+    kind = (
+        GroupOutcomeKind.SKIPPED_UNCHANGED if is_unchanged else GroupOutcomeKind.SKIPPED_OPEN_LIMIT
+    )
+
+    return GroupOutcome(group_fingerprint=group.fingerprint, kind=kind)
+
+
+def count_open_slots(request: AnalysisRequest) -> int:
+    """Count how many more pull requests this run may open."""
+    limit = request.inputs.configuration.maximum_open_pull_requests
+
+    return max(0, limit - request.inputs.collected.open_pull_request_count)
+
+
+async def analyze_findings(request: AnalysisRequest) -> Analysis:
+    """Interpret, merge, group and pick the groups the engineer works on."""
+    inputs = request.inputs
+    findings = await interpret_and_merge(request)
+    groups = group_findings(
+        findings, request.embedder, inputs.configuration.minimum_pull_requests_per_group
+    )
+
+    rejected = {g.fingerprint for g in groups if was_topic_rejected(inputs.memory, g.label)}
+    seen = frozenset(item.fingerprint for item in inputs.state.seen_groups) | rejected
+    groups_per_run = min(inputs.configuration.groups_per_run, count_open_slots(request))
+    selected = select_groups_for_engineer(groups, seen, groups_per_run)
+
+    skipped = tuple(
+        describe_skipped_group(request, group, is_rejected=group.fingerprint in rejected)
+        for group in groups
+        if group not in selected
+    )
+
+    return Analysis(findings=findings, groups=groups, selected_groups=selected, skipped=skipped)

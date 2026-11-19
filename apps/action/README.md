@@ -12,6 +12,21 @@ The GitHub Action (Docker image) and the optional Typer CLI. It wires the packag
 - Reports a `RunReport` to the web app API with the GitHub OIDC token, and fetches the model key the same way when the user stored it there.
 - The publish step validates the patch against the write allowlist from `antibody.harness` before opening the pull request.
 
+## Commands
+
+- `antibody scan --repository owner/name`: ranked recurring problems, no model.
+- `antibody diagnose --repository owner/name`: harness audit and top problems as `Diagnosis` JSON, no model.
+- `antibody run --dry-run` (default): runs the four jobs locally and prints patches and pull request bodies, never writes to GitHub.
+- `antibody step <collect|agent|trial|publish>`: one workflow job, the entry point of the Docker image.
+
+## Diagnosis service
+
+`antibody.action.service.main:app` is an ASGI app (Starlette) with `POST /diagnosis` taking `{"repository": "owner/name", "installationToken": "..."}` and returning `Diagnosis` JSON. It reads the repository tree through the GitHub API, so it needs no checkout. Deploy it as a container (`uvicorn antibody.action.service.main:app` from the image venv) or as a Vercel Python function exposing `app`. The first request downloads the local embedding model unless `FASTEMBED_CACHE_PATH` points to a warmed cache.
+
+## Build
+
+The Docker image builds from the repository root: `docker build -f apps/action/Dockerfile .`. A Docker action built from a subfolder only sees that folder, so publish the image and reference it with `docker://` in a released `action.yml`.
+
 ## Never
 
 - Contain pipeline logic beyond calling one package function per step.

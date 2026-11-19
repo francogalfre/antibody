@@ -1,0 +1,11 @@
+from antibody.contracts.configuration.enums import ModelProvider
+from antibody.contracts.harness.enums import HarnessLayer
+
+MODEL_KEY_VARIABLES: dict[ModelProvider, str] = {
+    ModelProvider.OPENROUTER: "OPENROUTER_API_KEY",
+    ModelProvider.VERCEL_AI_GATEWAY: "VERCEL_AI_GATEWAY_API_KEY",
+}
+
+SENSITIVE_LAYERS = frozenset({HarnessLayer.HOOKS_AND_CI, HarnessLayer.VERIFICATION})
+
+REJECTED_TOPIC_REASON = "A pull request on this topic was closed without a merge before."

@@ -17,6 +17,10 @@
         "typescript": "7.0.2",
       },
     },
+    "apps/action": {
+      "name": "@antibody/action",
+      "version": "0.0.0",
+    },
     "apps/web": {
       "name": "@antibody/web",
       "version": "0.0.0",
@@ -109,6 +113,8 @@
   },
   "packages": {
     "@alloc/quick-lru": ["@alloc/quick-lru@5.3.0", "", {}, "sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA=="],
+
+    "@antibody/action": ["@antibody/action@workspace:apps/action"],
 
     "@antibody/agent": ["@antibody/agent@workspace:packages/agent"],
 

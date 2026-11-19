@@ -1,5 +1,6 @@
-import { readEnvironment } from "@/environment/read";
+import { buildDiagnosisHeaders } from "@/diagnosis/headers";
 import { parseDiagnosisResponse, UNAVAILABLE_MESSAGE } from "@/diagnosis/parse";
+import { readEnvironment } from "@/environment/read";
 
 import type { DiagnosisOutcome, DiagnosisRequest } from "@/diagnosis/schema";
 
@@ -7,10 +8,12 @@ const TIMEOUT_IN_SECONDS = 90;
 const MILLISECONDS_PER_SECOND = 1000;
 
 export async function requestDiagnosis(request: DiagnosisRequest): Promise<DiagnosisOutcome> {
+  const environment = readEnvironment();
+
   try {
-    const response = await fetch(readEnvironment().ANTIBODY_DIAGNOSIS_URL, {
+    const response = await fetch(environment.ANTIBODY_DIAGNOSIS_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: buildDiagnosisHeaders(environment.ANTIBODY_DIAGNOSIS_SECRET),
       body: JSON.stringify(request),
       signal: AbortSignal.timeout(TIMEOUT_IN_SECONDS * MILLISECONDS_PER_SECOND),
       cache: "no-store",

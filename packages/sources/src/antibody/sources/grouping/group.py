@@ -5,13 +5,14 @@ from antibody.contracts.group.schema import Group
 from antibody.sources.fingerprint.compute import compute_group_fingerprint
 from antibody.sources.grouping.central import find_most_central_index
 from antibody.sources.grouping.cluster import cluster_vectors
-from antibody.sources.grouping.label import extract_first_sentence
+from antibody.sources.grouping.label import build_group_label
 from antibody.sources.grouping.limits import (
     COSINE_DISTANCE_THRESHOLD,
     GROUP_IDENTIFIER_LENGTH_IN_CHARACTERS,
 )
 from antibody.sources.grouping.partition import partition_indexes_by_label
 from antibody.sources.grouping.schema import Embedder
+from antibody.sources.grouping.words import select_embedding_text
 
 
 def build_group(
@@ -25,7 +26,7 @@ def build_group(
         member_indexes: The positions of the group members.
 
     Returns:
-        The group, labeled with the first sentence of its most central finding.
+        The group, labeled after its most central finding.
     """
     members = tuple(findings[index] for index in member_indexes)
     central = findings[find_most_central_index(vectors, member_indexes)]
@@ -34,7 +35,7 @@ def build_group(
     return Group(
         id=f"group-{fingerprint[:GROUP_IDENTIFIER_LENGTH_IN_CHARACTERS]}",
         fingerprint=fingerprint,
-        label=extract_first_sentence(central.body),
+        label=build_group_label(central),
         findings=members,
         pull_request_count=len({member.pull_request_number for member in members}),
     )
@@ -56,7 +57,7 @@ def group_findings(
     if not findings:
         return ()
 
-    vectors = embedder.embed([finding.body for finding in findings])
+    vectors = embedder.embed([select_embedding_text(finding) for finding in findings])
     labels = cluster_vectors(vectors, COSINE_DISTANCE_THRESHOLD)
 
     groups = (

@@ -2,6 +2,7 @@ import { authenticateRequest } from "@/api/authenticate";
 import { respondForbidden } from "@/api/respond";
 import { readModelProvider } from "@/keys/model";
 import { readPlainApiKey } from "@/keys/store";
+import { isAgentJob } from "@/oidc/workflow";
 import { findInstalledRepository } from "@/reports/repository";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,10 @@ export async function POST(request: Request): Promise<Response> {
 
   if (!outcome.isAuthenticated) {
     return outcome.response;
+  }
+
+  if (!isAgentJob(outcome.claims)) {
+    return respondForbidden("Only the agent job can read the model key.");
   }
 
   const target = await findInstalledRepository(outcome.claims);

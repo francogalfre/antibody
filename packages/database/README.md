@@ -40,12 +40,12 @@ The application must connect as a role that is neither superuser nor `BYPASSRLS`
 
 ## Environment
 
-| variable | when |
-| --- | --- |
-| `DATABASE_URL` | always |
-| `KEY_WRAPPER` | `local` or `aws` |
-| `LOCAL_ROOT_KEY` | `local`: 32 bytes as base64 |
-| `AWS_REGION`, `AWS_KMS_KEY_ID` | `aws` |
+| variable                       | when                        |
+| ------------------------------ | --------------------------- |
+| `DATABASE_URL`                 | always                      |
+| `KEY_WRAPPER`                  | `local` or `aws`            |
+| `LOCAL_ROOT_KEY`               | `local`: 32 bytes as base64 |
+| `AWS_REGION`, `AWS_KMS_KEY_ID` | `aws`                       |
 
 ## Commands
 

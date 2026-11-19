@@ -57,6 +57,7 @@ export const stateSchema = z
               ])
               .default(null),
             pull_request_url: z.union([z.string(), z.null()]).default(null),
+            branch_name: z.union([z.string(), z.null()]).default(null),
             merged_at: z.union([z.string().datetime({ offset: true }), z.null()]).default(null),
             finding_ids: z.array(z.string()).default([]),
             effect: z.enum(["pending", "effective", "ineffective"]).default("pending"),

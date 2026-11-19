@@ -10,3 +10,4 @@ class JudgeMethod(StrEnum):
     LINT_RULE = "lint_rule"
     TEST = "test"
     MODEL = "model"
+    UNDETERMINED = "undetermined"

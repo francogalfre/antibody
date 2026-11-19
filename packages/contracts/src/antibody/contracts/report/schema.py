@@ -37,6 +37,7 @@ class RunReport(ContractModel):
     patches: tuple[Patch, ...]
     outcomes: tuple[GroupOutcome, ...] = ()
     trials: tuple[TrialResult, ...] = ()
+    trial_notes: tuple[str, ...] = ()
     measurements: tuple[AntibodyMeasurement, ...] = ()
     skipped_group_fingerprints: tuple[str, ...]
     cost_in_dollars: float = Field(ge=0)

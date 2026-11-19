@@ -73,6 +73,27 @@ def test_oversized_patch_fields_are_rejected(overrides: dict[str, JsonValue]) ->
         Patch.model_validate(build_patch_payload(**overrides))
 
 
+UNSAFE_CODES = (0x00, 0x09, 0x0A, 0x0D, 0x1B, 0x7F, 0x85, 0x202E, 0x2066, 0x200B, 0x200D, 0xFEFF)
+
+
+@pytest.mark.parametrize("code", UNSAFE_CODES)
+def test_title_with_an_unsafe_character_is_rejected(code: int) -> None:
+    with pytest.raises(ValidationError):
+        Patch.model_validate(build_patch_payload(title=f"Title{chr(code)}more"))
+
+
+@pytest.mark.parametrize("code", UNSAFE_CODES)
+def test_path_with_an_unsafe_character_is_rejected(code: int) -> None:
+    payload = build_patch_file_payload("create", "text") | {"path": f"AGENTS{chr(code)}.md"}
+
+    with pytest.raises(ValidationError):
+        PatchFile.model_validate(payload)
+
+
+def test_a_plain_title_and_path_are_accepted() -> None:
+    assert Patch.model_validate(build_patch_payload(title="Require type hints in api code"))
+
+
 def test_patch_at_its_limits_is_accepted() -> None:
     files: list[JsonValue] = [build_patch_file_payload("create", "t")] * FILES_MAX_COUNT
 

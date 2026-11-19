@@ -31,16 +31,35 @@
       "title": "Repeated With Patch Count",
       "type": "integer"
     },
+    "undetermined_without_patch_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Undetermined Without Patch Count",
+      "type": "integer"
+    },
+    "undetermined_with_patch_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Undetermined With Patch Count",
+      "type": "integer"
+    },
     "verdicts": {
       "items": {
         "additionalProperties": false,
         "properties": {
           "is_problem_repeated": {
-            "title": "Is Problem Repeated",
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Problem Repeated"
           },
           "method": {
-            "enum": ["lint_rule", "test", "model"],
+            "enum": ["lint_rule", "test", "model", "undetermined"],
             "title": "JudgeMethod",
             "type": "string"
           },

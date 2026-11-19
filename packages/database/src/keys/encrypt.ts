@@ -1,5 +1,6 @@
 import { createCipheriv, randomBytes } from "node:crypto";
 
+import { buildAssociatedData } from "@antibody/database/keys/context";
 import {
   CIPHER_ALGORITHM,
   DATA_KEY_LENGTH_IN_BYTES,
@@ -8,11 +9,15 @@ import {
   LAST_CHARACTERS_SHOWN,
 } from "@antibody/database/keys/limits";
 
-import type { EncryptedApiKey, KeyWrapper } from "@antibody/database/keys/schema";
+import type {
+  EncryptedApiKey,
+  EncryptionContext,
+  KeyWrapper,
+} from "@antibody/database/keys/schema";
 
 export type EncryptRequest = {
   plainApiKey: string;
-  associatedData: string;
+  context: EncryptionContext;
 };
 
 export async function encryptApiKey(
@@ -23,12 +28,12 @@ export async function encryptApiKey(
   const initializationVector = randomBytes(INITIALIZATION_VECTOR_LENGTH_IN_BYTES);
 
   const cipher = createCipheriv(CIPHER_ALGORITHM, dataKey, initializationVector);
-  cipher.setAAD(Buffer.from(request.associatedData));
+  cipher.setAAD(Buffer.from(buildAssociatedData(request.context)));
 
   const ciphertext = Buffer.concat([cipher.update(request.plainApiKey, "utf8"), cipher.final()]);
   const authenticationTag = cipher.getAuthTag();
 
-  const wrapped = await wrapper.wrap(dataKey);
+  const wrapped = await wrapper.wrap(dataKey, request.context);
   dataKey.fill(0);
 
   return {

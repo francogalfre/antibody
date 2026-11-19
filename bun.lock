@@ -90,6 +90,10 @@
         "drizzle-kit": "0.31.11",
       },
     },
+    "packages/evals": {
+      "name": "@antibody/evals",
+      "version": "0.0.0",
+    },
     "packages/github": {
       "name": "@antibody/github",
       "version": "0.0.0",
@@ -123,6 +127,8 @@
     "@antibody/contracts": ["@antibody/contracts@workspace:packages/contracts"],
 
     "@antibody/database": ["@antibody/database@workspace:packages/database"],
+
+    "@antibody/evals": ["@antibody/evals@workspace:packages/evals"],
 
     "@antibody/github": ["@antibody/github@workspace:packages/github"],
 

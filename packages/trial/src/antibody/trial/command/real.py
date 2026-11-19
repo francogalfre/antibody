@@ -2,7 +2,11 @@ import subprocess
 from collections.abc import Mapping
 from pathlib import Path
 
-from antibody.trial.command.defaults import DIRECTORY_OUTSIDE_WORKSPACE_MESSAGE
+from antibody.trial.command.defaults import (
+    DIRECTORY_OUTSIDE_WORKSPACE_MESSAGE,
+    STARTUP_FAILED_EXIT_CODE,
+    STARTUP_FAILED_MESSAGE,
+)
 from antibody.trial.command.environment import build_command_environment
 from antibody.trial.command.errors import CommandOutsideWorkspaceError
 from antibody.trial.command.guard import require_allowed_executable
@@ -11,6 +15,13 @@ from antibody.trial.command.schema import CommandOutcome, CommandRequest
 
 TIMED_OUT_OUTCOME = CommandOutcome(
     exit_code=-1, standard_output="", standard_error="", is_timed_out=True
+)
+STARTUP_FAILED_OUTCOME = CommandOutcome(
+    exit_code=STARTUP_FAILED_EXIT_CODE,
+    standard_output="",
+    standard_error=STARTUP_FAILED_MESSAGE,
+    is_timed_out=False,
+    has_failed_to_start=True,
 )
 
 
@@ -39,7 +50,8 @@ def execute_command(request: CommandRequest, environment: Mapping[str, str]) -> 
         environment: The complete environment for the child process.
 
     Returns:
-        The exit code and captured output, flagged when the timeout was hit.
+        The exit code and captured output, flagged when the timeout was hit or the
+        executable could not be started.
     """
     try:
         completed = subprocess.run(
@@ -57,6 +69,9 @@ def execute_command(request: CommandRequest, environment: Mapping[str, str]) -> 
 
     except subprocess.TimeoutExpired:
         return TIMED_OUT_OUTCOME
+
+    except (FileNotFoundError, PermissionError):
+        return STARTUP_FAILED_OUTCOME
 
     return convert_completed_process(completed)
 

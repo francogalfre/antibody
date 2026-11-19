@@ -1,27 +1,63 @@
-from dataclasses import dataclass
+from collections.abc import Mapping
 
-from antibody.agent.budget.schema import SequentialBudget
-from antibody.agent.judge.decide import decide_if_problem_repeated
-from antibody.agent.judge.schema import JudgeRequest
-from antibody.agent.preset.schema import ModelAssignment
+from antibody.action.steps.trial.limits import (
+    CHECK_KIND_BY_RUNG,
+    INCONCLUSIVE_EXCERPTS,
+    JUDGE_METHOD_BY_CHECK_KIND,
+    NO_SIGNAL_EXPLANATION,
+)
+from antibody.agent.tools.enums import CheckKind
+from antibody.contracts.patch.schema import Patch
+from antibody.contracts.trial.enums import JudgeMethod
 from antibody.contracts.trial.schema import JudgeVerdict
+from antibody.trial.check.run import run_check
+from antibody.trial.check.schema import CheckRequest
+from antibody.trial.command.schema import CommandRunner
 from antibody.trial.compare.schema import RunToJudge
+from antibody.trial.worktree.apply import apply_patch_to_worktree
 
 
-@dataclass(frozen=True)
-class ModelTrialJudge:
-    judge: ModelAssignment
-    budget: SequentialBudget
-    rubric: str
+def build_undetermined_verdict() -> JudgeVerdict:
+    """Build the verdict for a run no deterministic check can decide."""
+    return JudgeVerdict(
+        is_problem_repeated=None,
+        method=JudgeMethod.UNDETERMINED,
+        explanation=NO_SIGNAL_EXPLANATION,
+    )
+
+
+class CheckTrialJudge:
+    def __init__(
+        self, runner: CommandRunner, commands: Mapping[CheckKind, str], patch: Patch
+    ) -> None:
+        self.runner = runner
+        self.commands = commands
+        self.patch = patch
 
     async def judge_run(self, run: RunToJudge) -> JudgeVerdict:
-        """Ask the judge model whether the problem of the group came back in one run."""
-        return await decide_if_problem_repeated(
-            JudgeRequest(
-                signal=None,
-                original_comment=self.rubric,
-                trial_output=run.agent_report.output_excerpt,
-                judge=self.judge,
-                budget=self.budget,
-            )
+        """Decide from the repository's own check exit status, never from a model.
+
+        The patch is applied to the unpatched side too, so both sides are judged by the
+        same guardrail. Without a matching check the run is undetermined.
+        """
+        check_kind = CHECK_KIND_BY_RUNG.get(self.patch.rung)
+        command = None if check_kind is None else self.commands.get(check_kind)
+
+        if check_kind is None or command is None:
+            return build_undetermined_verdict()
+
+        if not run.is_patch_applied:
+            apply_patch_to_worktree(run.worktree_directory, self.patch)
+
+        result = run_check(
+            self.runner, CheckRequest(command=command, worktree_directory=run.worktree_directory)
+        )
+
+        if result.output_excerpt in INCONCLUSIVE_EXCERPTS:
+            return build_undetermined_verdict()
+
+        return JudgeVerdict(
+            is_problem_repeated=not result.is_passing,
+            method=JUDGE_METHOD_BY_CHECK_KIND[check_kind],
+            explanation=f"{check_kind.value} {'passed' if result.is_passing else 'failed'}.",
         )

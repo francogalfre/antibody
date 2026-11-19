@@ -1,4 +1,6 @@
 DEFAULT_COMMAND_TIMEOUT_IN_SECONDS = 120
+STARTUP_FAILED_EXIT_CODE = -2
+STARTUP_FAILED_MESSAGE = "The executable could not be started."
 ALLOWED_EXECUTABLES = frozenset({"git", "claude", "codex"})
 FORBIDDEN_EXECUTABLES = frozenset(
     {"sh", "bash", "zsh", "dash", "fish", "env", "sudo", "su", "xargs", "eval", "exec"}

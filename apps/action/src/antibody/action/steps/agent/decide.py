@@ -1,26 +1,10 @@
-from collections.abc import Mapping
-from dataclasses import dataclass
-from pathlib import Path
-
-from antibody.action.adapters.dependencies import DependenciesRequest, build_engineer_dependencies
-from antibody.agent.budget.schema import SequentialBudget
+from antibody.action.adapters.dependencies import build_engineer_dependencies
+from antibody.action.adapters.schema import DependenciesRequest
+from antibody.action.steps.agent.schema import CaseTools
 from antibody.agent.loop.run import handle_case_file
 from antibody.agent.loop.schema import CaseRunInput
 from antibody.agent.outcome.schema import CaseOutcome
-from antibody.agent.preset.schema import RoleAssignments
-from antibody.agent.tools.enums import CheckKind
 from antibody.contracts.case.schema import CaseFile
-from antibody.trial.command.schema import CommandRunner
-
-
-@dataclass(frozen=True)
-class CaseTools:
-    checkout_directory: Path
-    runner: CommandRunner
-    commands: Mapping[CheckKind, str]
-    created_workflow_paths: frozenset[str]
-    roles: RoleAssignments
-    budget: SequentialBudget
 
 
 async def decide_case_file(case_file: CaseFile, tools: CaseTools) -> CaseOutcome:
@@ -30,7 +14,6 @@ async def decide_case_file(case_file: CaseFile, tools: CaseTools) -> CaseOutcome
             case_file=case_file,
             checkout_directory=tools.checkout_directory,
             runner=tools.runner,
-            commands=tools.commands,
             created_workflow_paths=tools.created_workflow_paths,
         )
     )

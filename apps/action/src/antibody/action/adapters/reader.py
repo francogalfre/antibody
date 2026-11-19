@@ -4,6 +4,7 @@ from antibody.action.adapters.limits import HISTORY_ENTRIES_MAX_COUNT
 from antibody.action.adapters.search import search_checkout
 from antibody.agent.tools.schema import CoChange, SearchHit
 from antibody.harness.allowlist.escape import find_escape_reason
+from antibody.harness.allowlist.secret import is_path_secret
 from antibody.harness.inventory.read import read_regular_text_file
 from antibody.trial.command.schema import CommandRunner
 from antibody.trial.history.read import read_history
@@ -29,7 +30,7 @@ class CheckoutRepositoryReader:
 
     def read_file(self, path: str) -> str | None:
         """Read a regular file inside the checkout, never following symlinks."""
-        if find_escape_reason(path) is not None:
+        if find_escape_reason(path) is not None or is_path_secret(path):
             return None
 
         return read_regular_text_file(self.checkout_directory, path)

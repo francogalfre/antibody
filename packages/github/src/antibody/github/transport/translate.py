@@ -4,10 +4,16 @@ from githubkit.exception import (
     RateLimitExceeded,
     RequestFailed,
     RequestTimeout,
+    SecondaryRateLimitExceeded,
 )
 
-from antibody.github.transport.errors import GitHubRequestError, TransientGitHubError
+from antibody.github.transport.errors import (
+    GitHubRequestError,
+    SecondaryRateLimitError,
+    TransientGitHubError,
+)
 from antibody.github.transport.limits import (
+    DEFAULT_SECONDARY_RATE_LIMIT_WAIT_IN_SECONDS,
     FIRST_SERVER_ERROR_STATUS_CODE,
     TOO_MANY_REQUESTS_STATUS_CODE,
 )
@@ -28,6 +34,23 @@ def is_status_code_transient(status_code: int) -> bool:
     )
 
 
+def read_retry_after_in_seconds(error: SecondaryRateLimitExceeded) -> float:
+    """Read how long GitHub asked to wait after a secondary rate limit.
+
+    Args:
+        error: The secondary rate limit exception.
+
+    Returns:
+        The retry-after seconds, or the default when GitHub sent none.
+    """
+    retry_after_in_seconds = error.retry_after.total_seconds()
+
+    if retry_after_in_seconds <= 0:
+        return DEFAULT_SECONDARY_RATE_LIMIT_WAIT_IN_SECONDS
+
+    return retry_after_in_seconds
+
+
 def translate_failure(error: GitHubException) -> TransientGitHubError | GitHubRequestError:
     """Map a githubkit exception to this package's transient or permanent error.
 
@@ -40,6 +63,9 @@ def translate_failure(error: GitHubException) -> TransientGitHubError | GitHubRe
     match error:
         case GraphQLFailed():
             return GitHubRequestError(str(error))
+
+        case SecondaryRateLimitExceeded():
+            return SecondaryRateLimitError(str(error), read_retry_after_in_seconds(error))
 
         case RequestTimeout() | RateLimitExceeded():
             return TransientGitHubError(str(error))

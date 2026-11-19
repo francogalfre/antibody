@@ -24,7 +24,7 @@ The alternatives you considered and why this rung won. Name the rungs you skippe
 
 ## Tests
 
-Call `run_check` before you submit anything that is code or configuration. The results go in the patch. Do not claim a check passed that you did not run.
+Call `run_check` before you submit anything that is code or configuration. This job refuses to run repository code, so the reply is a refusal: say in the summary that the change was not checked. Do not claim a check passed that you did not run.
 
 ## Report-only items
 

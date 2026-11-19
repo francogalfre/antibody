@@ -1,4 +1,4 @@
-from antibody.action.steps.publish.limits import COMMIT_MESSAGE_MAX_LENGTH, COMMIT_MESSAGE_PREFIX
+from antibody.action.steps.publish.message import build_commit_message
 from antibody.action.steps.publish.schema import PreparedPullRequest
 from antibody.github.client.schema import GitHubClient
 from antibody.github.labels.schema import LabelRequest
@@ -17,7 +17,8 @@ async def commit_to_new_branch(
             is_dry_run=False,
         )
     )
-    message = f"{COMMIT_MESSAGE_PREFIX}{prepared.patch.title}"[:COMMIT_MESSAGE_MAX_LENGTH]
+
+    message = build_commit_message(prepared.patch)
 
     await client.commit_files(
         CommitRequest(

@@ -1,26 +1,12 @@
-from dataclasses import dataclass
-from pathlib import Path
-
 from antibody.action.steps.agent.limits import SENSITIVE_LAYERS
+from antibody.action.steps.agent.schema import CaseBase
 from antibody.contracts.audit.schema import HarnessAudit
 from antibody.contracts.case.schema import CaseFile
-from antibody.contracts.configuration.enums import SupportedAgent
 from antibody.contracts.group.schema import Group
-from antibody.contracts.harness.schema import HarnessFile
-from antibody.contracts.memory.schema import MemoryFile
 from antibody.contracts.patch.enums import RunMode
 from antibody.harness.audit.build import build_harness_audit
 from antibody.harness.audit.schema import AuditInput
 from antibody.harness.detect.tools import detect_tools
-
-
-@dataclass(frozen=True)
-class CaseBase:
-    repository: str
-    supported_agents: tuple[SupportedAgent, ...]
-    harness_files: tuple[HarnessFile, ...]
-    memory: MemoryFile
-    checkout_directory: Path
 
 
 def build_improvement_case(base: CaseBase, group: Group) -> CaseFile:

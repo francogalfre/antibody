@@ -20,6 +20,6 @@ async def run_pipeline(
     """Run the four jobs one after the other, for a local run."""
     await run_collect_step(context, client)
     await run_agent_step(context, transport, embedder)
-    await run_trial_step(context, transport)
+    await run_trial_step(context)
 
     return await run_publish_step(context, client, transport, is_dry_run=is_dry_run)

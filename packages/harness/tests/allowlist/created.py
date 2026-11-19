@@ -7,8 +7,11 @@ from antibody.harness.allowlist.enums import PathDenialReason
 CREATED_WORKFLOW = ".github/workflows/antibody.yml"
 
 
+OTHER_CREATED_WORKFLOW = ".github/workflows/review.yml"
+
+
 def test_a_workflow_antibody_created_is_sensitive() -> None:
-    verdict = check_path(CREATED_WORKFLOW, frozenset({CREATED_WORKFLOW}))
+    verdict = check_path(OTHER_CREATED_WORKFLOW, frozenset({OTHER_CREATED_WORKFLOW}))
 
     assert verdict.tier == RiskTier.SENSITIVE
     assert verdict.is_writable
@@ -17,6 +20,17 @@ def test_a_workflow_antibody_created_is_sensitive() -> None:
 
 def test_a_workflow_antibody_did_not_create_is_never() -> None:
     verdict = check_path(".github/workflows/ci.yml", frozenset({CREATED_WORKFLOW}))
+
+    assert verdict.tier == RiskTier.NEVER
+    assert verdict.reason == PathDenialReason.FORBIDDEN_WORKFLOW
+
+
+@pytest.mark.parametrize(
+    "path",
+    [CREATED_WORKFLOW, ".github/workflows/antibody.yaml", ".GitHub/Workflows/Antibody.YML"],
+)
+def test_the_antibody_workflow_is_never_even_when_listed_as_created(path: str) -> None:
+    verdict = check_path(path, frozenset({path}))
 
     assert verdict.tier == RiskTier.NEVER
     assert verdict.reason == PathDenialReason.FORBIDDEN_WORKFLOW

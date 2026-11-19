@@ -33,4 +33,4 @@ Bad: `Invalid import.`
 
 ## Check it
 
-Stage the files, then call `run_check` with `lint`. If it fails because of your rule firing on existing code, narrow the rule or the scope. Never fix existing code to satisfy the rule: product code is outside your write set.
+Stage the files, then call `run_check` with `lint`. The agent job refuses to run repository code, so expect a refusal and say in the summary that the rule was not run. Keep the rule narrow so it cannot fire on existing code. Never fix existing code to satisfy the rule: product code is outside your write set.

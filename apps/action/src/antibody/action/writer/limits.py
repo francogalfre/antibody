@@ -16,13 +16,9 @@ SOURCE_NAMES: dict[FindingSource, str] = {
 }
 
 REVERT_TEXT = (
-    "To undo this, revert the merge commit. "
-    "Closing the pull request without merging records the topic as rejected, "
-    "so Antibody will not propose it again."
-)
-COMMANDS_TEXT = (
-    "Reply `/antibody why` to ask for the reasoning, `/antibody ignore` to dismiss this topic, "
-    "or `/antibody smaller` to ask for a smaller change."
+    "To reject this change, close the pull request without merging. "
+    "Antibody records the topic as rejected and will not propose it again. "
+    "To undo it after merging, revert the merge commit."
 )
 SENSITIVE_RISK_TEXT = (
     "This pull request changes git hooks, CI checks or setup scripts. "

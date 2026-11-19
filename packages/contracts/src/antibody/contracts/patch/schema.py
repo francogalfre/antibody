@@ -1,6 +1,6 @@
 from typing import Self
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from antibody.contracts.base.model import ContractModel
 from antibody.contracts.harness.enums import RiskTier
@@ -25,6 +25,7 @@ from antibody.contracts.patch.messages import (
     REPORT_ONLY_TIER_PATCH_MESSAGE,
     WRITE_WITHOUT_CONTENT_MESSAGE,
 )
+from antibody.contracts.patch.validate import reject_unsafe_characters
 
 
 class PatchFile(ContractModel):
@@ -32,6 +33,12 @@ class PatchFile(ContractModel):
     action: PatchAction
     content: str | None = Field(max_length=FILE_CONTENT_MAX_LENGTH)
     reason: str = Field(min_length=1, max_length=SUMMARY_MAX_LENGTH)
+
+    @field_validator("path")
+    @classmethod
+    def require_safe_path(cls, path: str) -> str:
+        """Reject paths with control, bidirectional or zero-width characters."""
+        return reject_unsafe_characters(path)
 
     @model_validator(mode="after")
     def require_content_to_match_action(self) -> Self:
@@ -73,6 +80,12 @@ class Patch(ContractModel):
     audit_check_ids: tuple[str, ...] = ()
     check_results: tuple[CheckResult, ...] = ()
     report_only_notes: tuple[str, ...] = Field(default=(), max_length=REPORT_ONLY_NOTES_MAX_COUNT)
+
+    @field_validator("title")
+    @classmethod
+    def require_safe_title(cls, title: str) -> str:
+        """Reject titles with control, newline, bidirectional or zero-width characters."""
+        return reject_unsafe_characters(title)
 
     @model_validator(mode="after")
     def require_evidence_and_publishable_tier(self) -> Self:

@@ -91,6 +91,10 @@ class GitHubClient(Protocol):
         """Add a label to a pull request, creating it when missing."""
         ...
 
+    async def read_default_branch(self, repository: str) -> str:
+        """Read the default branch name of the repository."""
+        ...
+
     async def list_default_branch_paths(self, repository: str) -> tuple[str, ...]:
         """List every file path on the default branch."""
         ...

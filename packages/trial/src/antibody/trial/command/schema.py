@@ -19,6 +19,7 @@ class CommandOutcome(ContractModel):
     standard_output: str
     standard_error: str
     is_timed_out: bool
+    has_failed_to_start: bool = False
 
 
 class CommandRunner(Protocol):

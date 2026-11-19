@@ -39,6 +39,15 @@ ESCAPE_CASES = [
     (".claude./rules/a.md", PathDenialReason.TRAILING_DOT_OR_SPACE),
     ("docs /AGENTS.md", PathDenialReason.TRAILING_DOT_OR_SPACE),
     ("...", PathDenialReason.TRAILING_DOT_OR_SPACE),
+    ("AGENTS\u202e.md", PathDenialReason.DISALLOWED_CHARACTER),
+    ("AGENTS\u200b.md", PathDenialReason.DISALLOWED_CHARACTER),
+    ("AGENTS\u2066.md", PathDenialReason.DISALLOWED_CHARACTER),
+    ("\u0410GENTS.md", PathDenialReason.DISALLOWED_CHARACTER),
+    ("docs/$(id).md", PathDenialReason.DISALLOWED_CHARACTER),
+    ("docs/a;b.md", PathDenialReason.DISALLOWED_CHARACTER),
+    ("docs/a b.md", PathDenialReason.DISALLOWED_CHARACTER),
+    ("docs/`a`.md", PathDenialReason.DISALLOWED_CHARACTER),
+    ("docs/a|b.md", PathDenialReason.DISALLOWED_CHARACTER),
 ]
 
 
@@ -110,7 +119,7 @@ def test_tier_is_kept_for_a_regular_file_in_the_checkout(tmp_path: Path) -> None
 
 
 def test_created_workflow_in_checkout_is_sensitive_unless_it_is_a_symlink(tmp_path: Path) -> None:
-    path = ".github/workflows/antibody.yml"
+    path = ".github/workflows/review.yml"
     (tmp_path / ".github" / "workflows").mkdir(parents=True)
 
     assert check_path_in_checkout(path, tmp_path, frozenset({path})).tier == RiskTier.SENSITIVE

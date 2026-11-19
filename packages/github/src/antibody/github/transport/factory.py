@@ -3,6 +3,7 @@ from githubkit import GitHub
 from antibody.github.transport.adapter import GitHubKitTransport
 from antibody.github.transport.files import GitHubKitFileTransport
 from antibody.github.transport.pulls import GitHubKitPullRequestTransport
+from antibody.github.transport.silence import silence_library_logging
 
 
 def build_githubkit_transports(
@@ -16,7 +17,9 @@ def build_githubkit_transports(
     Returns:
         The general transport, the pull request transport and the file transport.
     """
-    client = GitHub(token)
+    silence_library_logging()
+
+    client = GitHub(token, auto_retry=False)
 
     return (
         GitHubKitTransport(client),

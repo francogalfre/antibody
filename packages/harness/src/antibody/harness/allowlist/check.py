@@ -4,7 +4,7 @@ from pathlib import Path
 from antibody.contracts.harness.enums import RiskTier
 from antibody.harness.allowlist.enums import PathDenialReason
 from antibody.harness.allowlist.escape import find_escape_reason, find_symlink_reason
-from antibody.harness.allowlist.locations import WORKFLOW_FILE
+from antibody.harness.allowlist.locations import ANTIBODY_WORKFLOW_FILE, WORKFLOW_FILE
 from antibody.harness.allowlist.patterns import FORBIDDEN_PATTERNS, TIER_PATTERNS, TIER_PRECEDENCE
 from antibody.harness.allowlist.schema import PathVerdict
 
@@ -14,6 +14,9 @@ def _matches_any_pattern(patterns: tuple[str, ...], text: str) -> bool:
 
 
 def _is_created_workflow(path: str, created_workflow_paths: frozenset[str]) -> bool:
+    if re.fullmatch(ANTIBODY_WORKFLOW_FILE, path.casefold()) is not None:
+        return False
+
     return path in created_workflow_paths and re.fullmatch(WORKFLOW_FILE, path) is not None
 
 

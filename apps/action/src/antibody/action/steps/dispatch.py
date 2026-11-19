@@ -19,7 +19,7 @@ async def execute_step(name: StepName, context: StepContext) -> None:
         case StepName.AGENT:
             await run_agent_step(context, HttpxTransport(), FastEmbedEmbedder())
         case StepName.TRIAL:
-            await run_trial_step(context, HttpxTransport())
+            await run_trial_step(context)
         case StepName.PUBLISH:
             await run_publish_step(
                 context, connect_with_token(token), HttpxTransport(), is_dry_run=False

@@ -21,11 +21,22 @@ The GitHub Action (Docker image) and the optional Typer CLI. It wires the packag
 
 ## Diagnosis service
 
-`antibody.action.service.main:app` is an ASGI app (Starlette) with `POST /diagnosis` taking `{"repository": "owner/name", "installationToken": "..."}` and returning `Diagnosis` JSON. It reads the repository tree through the GitHub API, so it needs no checkout. Deploy it as a container (`uvicorn antibody.action.service.main:app` from the image venv) or as a Vercel Python function exposing `app`. The first request downloads the local embedding model unless `FASTEMBED_CACHE_PATH` points to a warmed cache.
+`antibody.action.service.main:app` is an ASGI app (Starlette) with `POST /diagnosis` taking `{"repository": "owner/name", "installationToken": "..."}` and returning `Diagnosis` JSON. Every request needs `Authorization: Bearer <ANTIBODY_DIAGNOSIS_SECRET>` (compared in constant time); without it, or when the variable is not set, the answer is 401. It reads the repository tree through the GitHub API, so it needs no checkout. Deploy it as a container (`uvicorn antibody.action.service.main:app` from the image venv) or as a Vercel Python function exposing `app`. The first request downloads the local embedding model unless `FASTEMBED_CACHE_PATH` points to a warmed cache.
 
-## Build
+## Build and release
 
-The Docker image builds from the repository root: `docker build -f apps/action/Dockerfile .`. A Docker action built from a subfolder only sees that folder, so publish the image and reference it with `docker://` in a released `action.yml`.
+The Docker image builds from the repository root: `docker build -f apps/action/Dockerfile .`. A Docker action built from a subfolder only sees that folder, so the action runs a published image.
+
+- `action.yml` on `main` points at `docker://ghcr.io/francogalfre/antibody-action:edge`, a mutable tag. Never reference `main` from a workflow.
+- `.github/workflows/release.yml` (manual, with a version input) builds the image, pushes `:<version>` and `:edge` to GHCR, rewrites the `image:` line of `apps/action/action.yml` to the pushed digest (`docker://ghcr.io/francogalfre/antibody-action@sha256:...`), commits that and pushes only the tag `v<version>`. The tagged commit is the release commit.
+- The setup always pins `francogalfre/antibody/apps/action@<release commit sha>`, whose `action.yml` carries the digest. That is the only supported way to run the action.
+
+## Jobs and what they hold
+
+- `collect`: GitHub token, read only. Parses comments, never runs repository code.
+- `agent`: the model key and an OIDC token. It never executes repository code: `run_check` is refused here and the engineer says the change was not checked. Its read tools refuse credential files.
+- `trial`: only the coding agent token, no model key. It runs the repository's own lint or test command inside throwaway worktrees and judges by exit status. A run with no matching check is undetermined and is not counted. The trial needs the coding agent CLI (`claude` or `codex`) available inside the action container. The image does not ship it, so the trial is reported as unavailable ("coding agent not installed") in the run report until a custom image adds it.
+- `publish`: the write token. It validates every path again, one risk tier per pull request, and opens pull requests against the repository default branch read from the API.
 
 ## Never
 

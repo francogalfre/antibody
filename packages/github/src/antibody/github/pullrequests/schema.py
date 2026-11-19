@@ -12,6 +12,9 @@ class PullRequestSummary(PullRequestModel):
     title: str
     url: str
     head_branch: str
+    head_repository: str | None
+    base_repository: str
+    author_login: str | None
     label_names: tuple[str, ...]
     created_at: AwareDatetime
     updated_at: AwareDatetime

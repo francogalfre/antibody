@@ -7,6 +7,7 @@ from antibody.harness.allowlist.enums import PathDenialReason
 
 CONTROL_CHARACTER_PATTERN = re.compile(r"[\x00-\x1f\x7f]")
 DRIVE_PREFIX_PATTERN = re.compile(r"^[A-Za-z]:")
+DISALLOWED_CHARACTER_PATTERN = re.compile(r"[^A-Za-z0-9._@+/-]")
 
 
 def _has_control_character(path: str) -> bool:
@@ -37,6 +38,10 @@ def _has_alternate_data_stream(path: str) -> bool:
     return ":" in path
 
 
+def _has_disallowed_character(path: str) -> bool:
+    return DISALLOWED_CHARACTER_PATTERN.search(path) is not None
+
+
 REJECTIONS: tuple[tuple[Callable[[str], bool], PathDenialReason], ...] = (
     (lambda path: path == "", PathDenialReason.EMPTY_PATH),
     (_has_control_character, PathDenialReason.CONTROL_CHARACTER),
@@ -50,6 +55,7 @@ REJECTIONS: tuple[tuple[Callable[[str], bool], PathDenialReason], ...] = (
     (_has_empty_segment, PathDenialReason.EMPTY_SEGMENT),
     (_has_trailing_dot_or_space, PathDenialReason.TRAILING_DOT_OR_SPACE),
     (_has_alternate_data_stream, PathDenialReason.ALTERNATE_DATA_STREAM),
+    (_has_disallowed_character, PathDenialReason.DISALLOWED_CHARACTER),
 )
 
 

@@ -24,6 +24,11 @@ def summarize_pull_request(pull_request: PullRequestSimple) -> PullRequestSummar
         title=pull_request.title,
         url=pull_request.html_url,
         head_branch=pull_request.head.ref,
+        head_repository=None
+        if pull_request.head.repo is None
+        else pull_request.head.repo.full_name,
+        base_repository=pull_request.base.repo.full_name,
+        author_login=None if pull_request.user is None else pull_request.user.login,
         label_names=tuple(label.name for label in pull_request.labels),
         created_at=pull_request.created_at,
         updated_at=pull_request.updated_at,

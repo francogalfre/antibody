@@ -10,6 +10,7 @@ from antibody.github.collect.schema import (
     PullRequestThreads,
 )
 from antibody.github.collect.threads import collect_review_threads
+from antibody.github.files.branch import read_repository_default_branch
 from antibody.github.files.read import read_repository_file
 from antibody.github.files.tree import list_default_branch_paths
 from antibody.github.labels.add import add_label
@@ -96,6 +97,10 @@ class TransportGitHubClient:
     async def add_label(self, request: LabelRequest) -> bool:
         """Add a label to a pull request, creating it when missing."""
         return await add_label(self._pull_requests, request)
+
+    async def read_default_branch(self, repository: str) -> str:
+        """Read the default branch name of the repository."""
+        return await read_repository_default_branch(self._files, repository)
 
     async def list_default_branch_paths(self, repository: str) -> tuple[str, ...]:
         """List every file path on the default branch."""

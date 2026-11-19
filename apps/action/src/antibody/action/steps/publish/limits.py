@@ -6,5 +6,7 @@ SENSITIVE_BRANCH_SUFFIX = "-sensitive"
 MEMORY_FILE_PATH = ".antibody/memory.md"
 COMMIT_MESSAGE_PREFIX = "chore(antibody): "
 COMMIT_MESSAGE_MAX_LENGTH = 72
-TIER_MISMATCH_REASON = "The patch claims a risk tier its paths do not have."
+TIER_MISMATCH_REASON = (
+    "A pull request holds one risk tier and every path must have the tier the patch claims."
+)
 TOO_LARGE_REASON = "The patch writes more lines than one pull request may carry."

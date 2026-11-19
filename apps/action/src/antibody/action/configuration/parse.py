@@ -1,17 +1,11 @@
-from typing import Protocol
-
+from pydantic import JsonValue
 from ruamel.yaml import YAML
 
+from antibody.action.configuration.schema import YamlLoader
 from antibody.contracts.configuration.schema import AntibodyConfiguration
 
 
-class YamlLoader(Protocol):
-    def load(self, stream: str) -> object:
-        """Parse YAML text into plain Python values."""
-        ...
-
-
-def load_yaml_text(loader: YamlLoader, text: str) -> object:
+def load_yaml_text(loader: YamlLoader, text: str) -> JsonValue:
     """Parse YAML text with the given loader."""
     return loader.load(text)
 

@@ -184,6 +184,18 @@
             "default": null,
             "title": "Pull Request Url"
           },
+          "branch_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Branch Name"
+          },
           "merged_at": {
             "anyOf": [
               {

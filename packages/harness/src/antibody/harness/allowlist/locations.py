@@ -78,11 +78,15 @@ LEFTHOOK_FILE = r"\.?lefthook\.ya?ml"
 HUSKY_TREE = r"\.husky/[^/_.][^/.]*"
 CLAUDE_HOOKS_TREE = r"\.claude/hooks/[^/]+\.(?:md|json|ya?ml)"
 CURSOR_HOOKS_FILE = r"\.cursor/hooks\.json"
-CHECK_SCRIPT_FILE = ANYWHERE + r"scripts/(?:check|verify)[^/]*\." + SCRIPT_EXTENSIONS
+CHECK_SCRIPT_FILE = r"scripts/(?:check|verify)(?:-[A-Za-z0-9]+)?\." + SCRIPT_EXTENSIONS
+LINT_RULE_CODE_FILE = (
+    r"(?:lint/rules|eslint-rules|\.eslint/rules|oxlint/rules)/(?:.+/)?[^/]+\.(?:js|mjs|ts|py)"
+)
 COPILOT_SETUP_FILE = r"\.github/copilot-setup-steps\.ya?ml"
 CODEX_SETUP_FILE = r"\.codex/setup\.sh"
 CURSOR_ENVIRONMENT_FILE = r"\.cursor/environment\.json"
 WORKFLOW_FILE = r"\.github/workflows/[^/]+\.ya?ml"
+ANTIBODY_WORKFLOW_FILE = r"\.github/workflows/antibody\.ya?ml"
 
 CLAUDE_SETTINGS_FILE = ANYWHERE + r"\.claude/settings[^/]*\.json"
 CODEX_CONFIGURATION_FILE = r"\.codex/config\.toml"

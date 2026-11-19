@@ -1,4 +1,5 @@
 from collections.abc import Callable, Iterator, Sequence
+from dataclasses import replace
 from datetime import UTC, datetime
 
 import pytest
@@ -12,6 +13,7 @@ from antibody.agent.loop.schema import CaseRunInput
 from antibody.agent.preset.schema import ModelAssignment, RoleAssignments
 from antibody.agent.tools.enums import CheckKind
 from antibody.agent.tools.schema import (
+    CheckOutcome,
     CoChange,
     EngineerDependencies,
     HarnessInventory,
@@ -93,11 +95,17 @@ class FakeRepositoryReader:
 
 
 class FakeCheckRunner:
-    def run_check(self, check_kind: CheckKind, staged_files: tuple[PatchFile, ...]) -> CheckResult:
-        """Pass every check and name the staged file count."""
-        return CheckResult(
-            command=check_kind.value, is_passing=True, output_excerpt=f"{len(staged_files)} files"
-        )
+    def run_check(self, check_kind: CheckKind) -> CheckOutcome:
+        """Pass every check."""
+        result = CheckResult(command=check_kind.value, is_passing=True, output_excerpt="ok")
+
+        return CheckOutcome(result=result, refusal_reason=None)
+
+
+class RefusingCheckRunner:
+    def run_check(self, check_kind: CheckKind) -> CheckOutcome:
+        """Refuse every check, naming it."""
+        return CheckOutcome(result=None, refusal_reason=f"{check_kind.value} is not executed.")
 
 
 type Step = tuple[str, dict[str, JsonValue]]
@@ -195,6 +203,11 @@ def dependencies(case_file: CaseFile) -> EngineerDependencies:
         repository_reader=FakeRepositoryReader({"src/api/users.py": "def get(id): ..."}),
         check_runner=FakeCheckRunner(),
     )
+
+
+@pytest.fixture
+def refusing_dependencies(dependencies: EngineerDependencies) -> EngineerDependencies:
+    return replace(dependencies, check_runner=RefusingCheckRunner())
 
 
 def build_patch(path: str, risk_tier: RiskTier = RiskTier.STANDARD) -> Patch:

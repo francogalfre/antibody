@@ -14,6 +14,7 @@ class PathDenialReason(StrEnum):
     EMPTY_SEGMENT = "empty_segment"
     TRAILING_DOT_OR_SPACE = "trailing_dot_or_space"
     ALTERNATE_DATA_STREAM = "alternate_data_stream"
+    DISALLOWED_CHARACTER = "disallowed_character"
     SYMLINK = "symlink"
     OUTSIDE_REPOSITORY = "outside_repository"
     FORBIDDEN_WORKFLOW = "forbidden_workflow"

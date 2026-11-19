@@ -14,6 +14,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
       pull-requests: read
@@ -37,6 +38,7 @@ jobs:
   agent:
     needs: collect
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     environment: antibody-agent
     permissions:
       contents: read
@@ -55,6 +57,7 @@ jobs:
           step: agent
         env:
           ANTIBODY_MODEL_KEY: ${{ secrets.ANTIBODY_MODEL_KEY }}
+          ANTIBODY_API_URL: __ANTIBODY_API_URL__
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: antibody-patch
@@ -65,6 +68,7 @@ jobs:
     needs: agent
     if: vars.ANTIBODY_TRIAL == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
@@ -81,7 +85,6 @@ jobs:
           step: trial
         env:
           ANTIBODY_CODING_AGENT_TOKEN: ${{ secrets.ANTIBODY_CODING_AGENT_TOKEN }}
-          ANTIBODY_MODEL_KEY: ${{ secrets.ANTIBODY_MODEL_KEY }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: antibody-trial
@@ -92,6 +95,7 @@ jobs:
     needs: [agent, trial]
     if: always() && needs.agent.result == 'success' && needs.trial.result != 'failure'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
       pull-requests: write
@@ -110,3 +114,4 @@ jobs:
           step: publish
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          ANTIBODY_API_URL: __ANTIBODY_API_URL__

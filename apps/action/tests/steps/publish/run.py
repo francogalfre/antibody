@@ -1,7 +1,9 @@
+from dataclasses import replace
 from pathlib import Path
 
 from antibody.action.artifact.paths import PATCH_FILE_NAME
 from antibody.action.artifact.write import write_artifact
+from antibody.action.environment.load import load_step_environment
 from antibody.action.steps.publish.run import run_publish_step
 from antibody.action.testing.builders import (
     COMMENT_BODY,
@@ -10,7 +12,7 @@ from antibody.action.testing.builders import (
     build_group,
     build_patch,
 )
-from antibody.action.testing.client import FakeGitHubClient
+from antibody.action.testing.client import DEFAULT_BRANCH_NAME, FakeGitHubClient
 from antibody.action.testing.transport import FakeHttpTransport
 from antibody.contracts.harness.enums import RiskTier
 from antibody.contracts.patch.schema import Patch
@@ -95,3 +97,41 @@ async def test_sensitive_patch_gets_the_sensitive_label(tmp_path: Path) -> None:
 
     assert outcome.pull_requests[0].label_names == ("antibody", "antibody: sensitive")
     assert client.write_calls[-2:] == ["add_label antibody", "add_label antibody: sensitive"]
+
+
+async def test_the_default_branch_comes_from_the_api_not_from_the_workflow_reference(
+    tmp_path: Path,
+) -> None:
+    prepare_checkout(tmp_path, (build_patch(("AGENTS.md",), GROUP),), is_dry_run=False)
+    client = FakeGitHubClient()
+
+    await run_publish_step(build_context(tmp_path), client, FakeHttpTransport(), is_dry_run=False)
+
+    assert client.pull_request_requests[0].base_branch == DEFAULT_BRANCH_NAME
+    assert client.commit_requests[0].base_branch == DEFAULT_BRANCH_NAME
+
+
+async def test_the_posted_report_never_carries_comment_text(tmp_path: Path) -> None:
+    prepare_checkout(tmp_path, (build_patch(("AGENTS.md",), GROUP),), is_dry_run=False)
+    transport = FakeHttpTransport(['{"value": "oidc-token"}', "{}"])
+    context = build_context(tmp_path)
+    environment = load_step_environment(
+        {
+            "GITHUB_REPOSITORY": "acme/widgets",
+            "ANTIBODY_API_URL": "https://antibody.example",
+            "ACTIONS_ID_TOKEN_REQUEST_URL": "https://token.example/token",
+            "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "request-secret",
+        }
+    )
+
+    await run_publish_step(
+        replace(context, environment=environment),
+        FakeGitHubClient(),
+        transport,
+        is_dry_run=False,
+    )
+
+    posted = transport.requests[-1]
+    assert posted.url == "https://antibody.example/api/runs"
+    assert posted.body is not None
+    assert COMMENT_BODY not in posted.body

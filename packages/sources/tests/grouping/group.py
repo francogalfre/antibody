@@ -69,10 +69,10 @@ def test_fingerprint_is_the_hash_of_the_sorted_finding_ids() -> None:
     assert groups[0].id == f"group-{groups[0].fingerprint[:12]}"
 
 
-def test_label_is_the_first_sentence_of_the_most_central_finding() -> None:
+def test_label_never_falls_back_to_comment_text() -> None:
     groups = group_findings(build_findings(), KeywordEmbedder(), minimum_pull_requests_per_group=2)
 
-    assert groups[0].label == "Use structured logging here."
+    assert groups[0].label == "Repeated Reviewer feedback"
 
 
 def test_fingerprint_does_not_depend_on_input_order() -> None:

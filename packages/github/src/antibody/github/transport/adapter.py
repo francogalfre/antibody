@@ -41,18 +41,6 @@ class GitHubKitTransport:
     def __init__(self, client: GitHub[TokenAuthStrategy]) -> None:
         self._client = client
 
-    @classmethod
-    def from_token(cls, token: str) -> "GitHubKitTransport":
-        """Build a transport that authenticates every request with a token.
-
-        Args:
-            token: A GitHub token.
-
-        Returns:
-            A transport backed by githubkit.
-        """
-        return cls(GitHub(token))
-
     async def execute_graphql(self, query: str, variables: JsonObject) -> JsonObject:
         """Run one GraphQL query.
 

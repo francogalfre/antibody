@@ -32,7 +32,6 @@ STANDARD_TREES = [
     ".cursor/rules",
     ".pi",
     "rules",
-    "lint/rules",
     ".ast-grep",
     ".semgrep",
 ]
@@ -98,3 +97,29 @@ def test_only_check_and_verify_scripts_in_a_scripts_folder_are_executable_and_se
 )
 def test_the_only_other_executables_are_named_tool_configurations(path: str) -> None:
     assert check_path(path).is_writable
+
+
+LINT_RULE_ROOTS = ["lint/rules", "eslint-rules", ".eslint/rules", "oxlint/rules"]
+
+LINT_RULE_CODE_EXTENSIONS = [".js", ".mjs", ".ts", ".py"]
+
+
+@pytest.mark.parametrize("extension", EXECUTABLE_EXTENSIONS)
+@pytest.mark.parametrize("root", LINT_RULE_ROOTS)
+def test_custom_lint_rule_code_is_sensitive_only_for_allowed_extensions(
+    root: str, extension: str
+) -> None:
+    expected_tier = RiskTier.SENSITIVE if extension in LINT_RULE_CODE_EXTENSIONS else RiskTier.NEVER
+
+    assert check_path(f"{root}/nested/rule{extension}").tier == expected_tier
+
+
+@pytest.mark.parametrize("root", LINT_RULE_ROOTS)
+@pytest.mark.parametrize("suffix", [".env", "uv.lock", "package.json", ".git/config", "a.sh"])
+def test_custom_lint_rule_folders_still_deny_poison(root: str, suffix: str) -> None:
+    assert check_path(f"{root}/{suffix}").tier == RiskTier.NEVER
+
+
+def test_lint_rule_code_outside_the_root_folders_is_never() -> None:
+    assert check_path("src/lint/rules/rule.js").tier == RiskTier.NEVER
+    assert check_path("packages/x/eslint-rules/rule.js").tier == RiskTier.NEVER

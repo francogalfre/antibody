@@ -13,6 +13,7 @@ EXECUTABLE_EXEMPTIONS = (
     locations.DEPENDENCY_CRUISER_FILE,
     locations.CHECK_SCRIPT_FILE,
     locations.CODEX_SETUP_FILE,
+    locations.LINT_RULE_CODE_FILE,
 )
 
 INSTRUCTION_TREES = r"(?:" + "|".join(locations.INSTRUCTION_TREE_ROOTS) + r")"
@@ -93,6 +94,7 @@ TIER_PATTERNS: dict[RiskTier, tuple[str, ...]] = {
         locations.CLAUDE_HOOKS_TREE,
         locations.CURSOR_HOOKS_FILE,
         locations.CHECK_SCRIPT_FILE,
+        locations.LINT_RULE_CODE_FILE,
         locations.COPILOT_SETUP_FILE,
         locations.CODEX_SETUP_FILE,
         locations.CURSOR_ENVIRONMENT_FILE,

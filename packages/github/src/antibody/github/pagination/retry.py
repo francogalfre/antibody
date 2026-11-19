@@ -1,13 +1,27 @@
 from tenacity import (
     AsyncRetrying,
-    retry_if_exception_type,
+    retry_if_exception,
     stop_after_attempt,
     wait_exponential,
 )
 
 from antibody.github.pagination.schema import RetryPolicy, Sleeper
-from antibody.github.transport.errors import TransientGitHubError
+from antibody.github.transport.errors import SecondaryRateLimitError, TransientGitHubError
 from antibody.github.transport.schema import GraphQLTransport, JsonObject
+
+
+def is_retryable_failure(error: BaseException) -> bool:
+    """Tell whether tenacity should retry a failure.
+
+    Args:
+        error: The raised exception.
+
+    Returns:
+        True for transient errors, except secondary rate limits that need a long wait.
+    """
+    return isinstance(error, TransientGitHubError) and not isinstance(
+        error, SecondaryRateLimitError
+    )
 
 
 def build_retrying(policy: RetryPolicy, sleeper: Sleeper) -> AsyncRetrying:
@@ -21,7 +35,7 @@ def build_retrying(policy: RetryPolicy, sleeper: Sleeper) -> AsyncRetrying:
         A configured retrying object.
     """
     return AsyncRetrying(
-        retry=retry_if_exception_type(TransientGitHubError),
+        retry=retry_if_exception(is_retryable_failure),
         stop=stop_after_attempt(policy.maximum_attempts),
         wait=wait_exponential(
             multiplier=policy.base_wait_in_seconds, max=policy.maximum_wait_in_seconds

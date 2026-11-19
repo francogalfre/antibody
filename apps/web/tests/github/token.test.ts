@@ -17,12 +17,13 @@ describe("installation token request", () => {
     });
   });
 
-  test("a setup token can write contents and pull requests only", () => {
+  test("a setup token can write contents, pull requests and the workflow file only", () => {
     const parameters = buildTokenParameters(5, SETUP_PERMISSIONS, "shop");
 
     expect(parameters.permissions).toEqual({
       contents: "write",
       pull_requests: "write",
+      workflows: "write",
       metadata: "read",
     });
     expect(parameters.repositories).toEqual(["shop"]);

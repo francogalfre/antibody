@@ -12,5 +12,6 @@ export const DIAGNOSIS_PERMISSIONS = {
 export const SETUP_PERMISSIONS = {
   contents: "write",
   pull_requests: "write",
+  workflows: "write",
   metadata: "read",
 } as const;

@@ -1,0 +1,32 @@
+from antibody.action.artifact.paths import FINDINGS_FILE_NAME
+from antibody.action.artifact.schema import CollectedFindings
+from antibody.action.artifact.write import write_artifact
+from antibody.action.collection.findings import collect_findings
+from antibody.action.collection.window import find_window_start
+from antibody.action.configuration.load import load_configuration
+from antibody.action.steps.schema import StepContext
+from antibody.github.client.schema import GitHubClient
+from antibody.memory.state.read import read_state_file
+
+
+async def run_collect_step(context: StepContext, client: GitHubClient) -> CollectedFindings:
+    """Collect findings and pull request counts. This step holds no model key."""
+    repository = context.environment.repository
+
+    configuration = load_configuration(context.file_system, context.checkout_directory)
+    state = read_state_file(context.file_system, context.checkout_directory)
+    since = find_window_start(state, configuration, context.now)
+
+    findings = await collect_findings(client, repository, since, configuration)
+    open_pull_requests = await client.list_open_antibody_pull_requests(repository)
+    rejected_pull_requests = await client.list_rejected_antibody_pull_requests(repository, since)
+
+    collected = CollectedFindings(
+        collected_until=context.now,
+        findings=findings,
+        open_pull_request_count=len(open_pull_requests),
+        rejected_pull_request_titles=tuple(item.title for item in rejected_pull_requests),
+    )
+    write_artifact(context.checkout_directory, FINDINGS_FILE_NAME, collected)
+
+    return collected

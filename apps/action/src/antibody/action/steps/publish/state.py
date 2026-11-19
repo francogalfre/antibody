@@ -1,0 +1,66 @@
+from datetime import datetime
+
+from antibody.action.artifact.schema import PatchBundle
+from antibody.action.steps.publish.limits import MEMORY_FILE_PATH
+from antibody.contracts.group.schema import Group
+from antibody.contracts.patch.enums import RunMode
+from antibody.contracts.patch.schema import Patch
+from antibody.contracts.state.schema import StateFile, TrackedRule
+from antibody.memory.state.remember import remember_findings_in_state
+from antibody.memory.state.schema import GroupRecording
+from antibody.memory.state.track import apply_measurements, track_rule
+from antibody.memory.state.update import advance_cursor, record_group
+from antibody.memory.state.vaccinate import mark_vaccinated
+
+
+def build_tracked_rules(patch: Patch, group: Group, now: datetime) -> tuple[TrackedRule, ...]:
+    """Track each file a patch writes, with the findings it answers."""
+    return tuple(
+        TrackedRule(
+            path=file.path,
+            group_fingerprint=group.fingerprint,
+            created_at=now,
+            findings_before_count=len(group.findings),
+            findings_after_count=None,
+            rung=patch.rung,
+            finding_ids=tuple(finding.id for finding in group.findings),
+        )
+        for file in patch.files
+        if file.path != MEMORY_FILE_PATH
+    )
+
+
+def record_patch(
+    state: StateFile, patch: Patch, groups: dict[str, Group], now: datetime
+) -> StateFile:
+    """Record the group a patch answers and the rules it adds."""
+    group = groups.get(patch.group_fingerprint or "")
+
+    if group is None:
+        return state
+
+    recorded = record_group(state, GroupRecording(fingerprint=group.fingerprint, seen_at=now))
+
+    for rule in build_tracked_rules(patch, group, now):
+        recorded = track_rule(recorded, rule)
+
+    return recorded
+
+
+def build_next_state(
+    state: StateFile, bundle: PatchBundle, patches: tuple[Patch, ...], now: datetime
+) -> StateFile:
+    """Build the state file that ships in the same pull request as the change."""
+    groups = {group.fingerprint: group for group in bundle.report.groups}
+
+    next_state = advance_cursor(state, bundle.cursor)
+    next_state = remember_findings_in_state(next_state, bundle.remembered_findings)
+    next_state = apply_measurements(next_state, bundle.report.measurements)
+
+    for patch in patches:
+        next_state = record_patch(next_state, patch, groups, now)
+
+    if patches and bundle.report.mode is RunMode.INITIAL_VACCINE:
+        next_state = mark_vaccinated(next_state)
+
+    return next_state

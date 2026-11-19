@@ -1,0 +1,10 @@
+PATCH_MAXIMUM_LINES = 800
+BRANCH_PREFIX = "antibody/"
+BRANCH_SLUG_MAX_LENGTH = 40
+VACCINE_BRANCH_SLUG = "initial-vaccine"
+SENSITIVE_BRANCH_SUFFIX = "-sensitive"
+MEMORY_FILE_PATH = ".antibody/memory.md"
+COMMIT_MESSAGE_PREFIX = "chore(antibody): "
+COMMIT_MESSAGE_MAX_LENGTH = 72
+TIER_MISMATCH_REASON = "The patch claims a risk tier its paths do not have."
+TOO_LARGE_REASON = "The patch writes more lines than one pull request may carry."

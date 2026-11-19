@@ -1,0 +1,14 @@
+**/.git
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+.claude
+.agents
+.github
+apps/web
+documentation
+branding
+tools
+**/tests

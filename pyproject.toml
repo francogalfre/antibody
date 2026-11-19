@@ -26,6 +26,7 @@ members = [
   "packages/memory",
   "packages/agent",
   "packages/trial",
+  "apps/action",
 ]
 
 [tool.uv.sources]
@@ -36,6 +37,7 @@ antibody-harness = { workspace = true }
 antibody-memory = { workspace = true }
 antibody-agent = { workspace = true }
 antibody-trial = { workspace = true }
+antibody-action = { workspace = true }
 
 [tool.ruff]
 target-version = "py313"

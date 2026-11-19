@@ -1,0 +1,7 @@
+{
+  "extends": "@antibody/configuration/tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node", "bun"]
+  },
+  "include": ["src", "tests", "drizzle.config.ts"]
+}

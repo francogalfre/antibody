@@ -1,25 +1,29 @@
-import re
-
 from antibody.contracts.finding.schema import Finding
-from antibody.sources.grouping.limits import LABEL_MAXIMUM_LENGTH_IN_CHARACTERS
+from antibody.sources.grouping.limits import (
+    LABEL_MAXIMUM_LENGTH_IN_CHARACTERS,
+    NEUTRAL_LABEL_WITH_PATH,
+    NEUTRAL_LABEL_WITHOUT_PATH,
+    SOURCE_LABEL_NAMES,
+)
 
-SENTENCE_END_PATTERN = re.compile(r"(?<=[.!?])\s")
-MARKDOWN_EMPHASIS_PATTERN = re.compile(r"[*`]+")
 
-
-def extract_first_sentence(text: str) -> str:
-    """Take the first sentence of a finding body as a short label.
+def build_neutral_label(central: Finding) -> str:
+    """Build a label from the source and the path only, never from comment text.
 
     Args:
-        text: A cleaned finding body.
+        central: The most central finding of the group.
 
     Returns:
-        The first sentence without markdown emphasis, truncated to the label limit.
+        A neutral phrase such as `Repeated CodeRabbit feedback on src/api.py`.
     """
-    plain = MARKDOWN_EMPHASIS_PATTERN.sub("", text).strip()
-    first_sentence = SENTENCE_END_PATTERN.split(plain, maxsplit=1)[0]
+    source = SOURCE_LABEL_NAMES[central.source]
 
-    return " ".join(first_sentence.split())[:LABEL_MAXIMUM_LENGTH_IN_CHARACTERS].rstrip()
+    if central.path is None:
+        return NEUTRAL_LABEL_WITHOUT_PATH.format(source=source)
+
+    label = NEUTRAL_LABEL_WITH_PATH.format(source=source, path=central.path)
+
+    return label[:LABEL_MAXIMUM_LENGTH_IN_CHARACTERS].rstrip()
 
 
 def build_group_label(central: Finding) -> str:
@@ -29,9 +33,10 @@ def build_group_label(central: Finding) -> str:
         central: The most central finding of the group.
 
     Returns:
-        The interpreted problem when set, otherwise the first sentence of the body.
+        The interpreted problem when set, otherwise a neutral phrase built from the source
+        and the path. Comment text is never used.
     """
     if central.interpretation is not None:
         return central.interpretation.problem[:LABEL_MAXIMUM_LENGTH_IN_CHARACTERS].rstrip()
 
-    return extract_first_sentence(central.body)
+    return build_neutral_label(central)

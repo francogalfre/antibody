@@ -5,7 +5,7 @@ import { findAccessibleRepository, selectAccessibleRepositories } from "@/github
 import type { GitHubRepository } from "@/github/schema";
 
 function repository(id: number, name: string, canRead: boolean): GitHubRepository {
-  return { id, owner: "acme", name, canRead };
+  return { id, owner: "acme", name, defaultBranch: "main", canRead };
 }
 
 describe("repository access", () => {
@@ -23,7 +23,9 @@ describe("repository access", () => {
 
     const accessible = selectAccessibleRepositories(installation, user, 7);
 
-    expect(accessible).toEqual([{ id: 1, owner: "acme", name: "shop", installationId: 7 }]);
+    expect(accessible).toEqual([
+      { id: 1, owner: "acme", name: "shop", defaultBranch: "main", installationId: 7 },
+    ]);
   });
 
   test("a user with no readable repository sees none", () => {
@@ -31,7 +33,9 @@ describe("repository access", () => {
   });
 
   test("a repository is found regardless of letter case", () => {
-    const accessible = [{ id: 1, owner: "Acme", name: "Shop", installationId: 7 }];
+    const accessible = [
+      { id: 1, owner: "Acme", name: "Shop", defaultBranch: "main", installationId: 7 },
+    ];
 
     expect(findAccessibleRepository(accessible, "acme", "shop")?.id).toBe(1);
     expect(findAccessibleRepository(accessible, "acme", "missing")).toBeNull();

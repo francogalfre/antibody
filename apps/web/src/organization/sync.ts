@@ -65,10 +65,15 @@ async function upsertRepositories(
         githubId: repository.id,
         owner: repository.owner,
         name: repository.name,
+        defaultBranch: repository.defaultBranch,
       })
       .onConflictDoUpdate({
         target: [repositories.organizationId, repositories.githubId],
-        set: { owner: repository.owner, name: repository.name },
+        set: {
+          owner: repository.owner,
+          name: repository.name,
+          defaultBranch: repository.defaultBranch,
+        },
       });
   });
 }

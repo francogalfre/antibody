@@ -15,6 +15,7 @@ export function selectAccessibleRepositories(
       id: repository.id,
       owner: repository.owner,
       name: repository.name,
+      defaultBranch: repository.defaultBranch,
       installationId,
     }));
 }

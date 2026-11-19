@@ -1,6 +1,7 @@
 from githubkit.exception import (
     GitHubException,
     GraphQLFailed,
+    PrimaryRateLimitExceeded,
     RateLimitExceeded,
     RequestFailed,
     RequestTimeout,
@@ -9,12 +10,14 @@ from githubkit.exception import (
 
 from antibody.github.transport.errors import (
     GitHubRequestError,
+    RateLimitExhaustedError,
     SecondaryRateLimitError,
     TransientGitHubError,
 )
 from antibody.github.transport.limits import (
     DEFAULT_SECONDARY_RATE_LIMIT_WAIT_IN_SECONDS,
     FIRST_SERVER_ERROR_STATUS_CODE,
+    MAXIMUM_RATE_LIMIT_WAIT_IN_SECONDS,
     TOO_MANY_REQUESTS_STATUS_CODE,
 )
 
@@ -34,11 +37,11 @@ def is_status_code_transient(status_code: int) -> bool:
     )
 
 
-def read_retry_after_in_seconds(error: SecondaryRateLimitExceeded) -> float:
-    """Read how long GitHub asked to wait after a secondary rate limit.
+def read_retry_after_in_seconds(error: RateLimitExceeded) -> float:
+    """Read how long GitHub asked to wait after a rate limit.
 
     Args:
-        error: The secondary rate limit exception.
+        error: The rate limit exception.
 
     Returns:
         The retry-after seconds, or the default when GitHub sent none.
@@ -49,6 +52,31 @@ def read_retry_after_in_seconds(error: SecondaryRateLimitExceeded) -> float:
         return DEFAULT_SECONDARY_RATE_LIMIT_WAIT_IN_SECONDS
 
     return retry_after_in_seconds
+
+
+def translate_rate_limit(
+    error: RateLimitExceeded,
+) -> SecondaryRateLimitError | RateLimitExhaustedError:
+    """Retry a short rate limit wait and fail fast on a long one.
+
+    GraphQL reports both burst and quota limits inside a 200 response, so the wait GitHub asks
+    for decides whether retrying in this run can help.
+
+    Args:
+        error: The rate limit exception.
+
+    Returns:
+        A retryable error for a short wait, or an exhausted error that names the wait.
+    """
+    retry_after_in_seconds = read_retry_after_in_seconds(error)
+
+    if retry_after_in_seconds > MAXIMUM_RATE_LIMIT_WAIT_IN_SECONDS:
+        minutes = round(retry_after_in_seconds / 60)
+        return RateLimitExhaustedError(
+            f"GitHub rate limit reached, it resets in {minutes} minutes."
+        )
+
+    return SecondaryRateLimitError(str(error), retry_after_in_seconds)
 
 
 def translate_failure(error: GitHubException) -> TransientGitHubError | GitHubRequestError:
@@ -64,8 +92,8 @@ def translate_failure(error: GitHubException) -> TransientGitHubError | GitHubRe
         case GraphQLFailed():
             return GitHubRequestError(str(error))
 
-        case SecondaryRateLimitExceeded():
-            return SecondaryRateLimitError(str(error), read_retry_after_in_seconds(error))
+        case SecondaryRateLimitExceeded() | PrimaryRateLimitExceeded():
+            return translate_rate_limit(error)
 
         case RequestTimeout() | RateLimitExceeded():
             return TransientGitHubError(str(error))

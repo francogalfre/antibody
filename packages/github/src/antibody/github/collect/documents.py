@@ -41,12 +41,12 @@ CHECK_RUNS_SELECTION = """
 commits(last: 1) {
   nodes {
     commit {
-      checkSuites(first: 20) {
+      checkSuites(first: 10) {
         nodes {
-          checkRuns(first: 30) {
+          checkRuns(first: 20, filterBy: {conclusions: [FAILURE, TIMED_OUT, STARTUP_FAILURE]}) {
             nodes {
               id name conclusion detailsUrl summary text completedAt
-              annotations(first: 50) {
+              annotations(first: 20) {
                 nodes { path message title annotationLevel location { start { line } } }
               }
             }

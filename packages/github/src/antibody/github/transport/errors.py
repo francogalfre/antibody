@@ -12,5 +12,9 @@ class GitHubRequestError(Exception):
     pass
 
 
+class RateLimitExhaustedError(GitHubRequestError):
+    pass
+
+
 class ProtectedBranchError(Exception):
     pass

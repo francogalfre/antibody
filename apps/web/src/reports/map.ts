@@ -1,3 +1,5 @@
+import { MAXIMUM_LABEL_LENGTH } from "@/reports/limits";
+
 import type {
   EvidenceDraft,
   MeasurementDraft,
@@ -38,7 +40,7 @@ function mapProblem(group: ReportGroup, isResolved: boolean): ProblemDraft {
 
   return {
     fingerprint: group.fingerprint,
-    label: group.label,
+    label: group.label.slice(0, MAXIMUM_LABEL_LENGTH),
     status: isResolved ? "resolved" : "active",
     findingsCount: group.findings.length,
     pullRequestCount: group.pull_request_count,

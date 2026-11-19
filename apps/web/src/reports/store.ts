@@ -13,6 +13,7 @@ import { runInSequence } from "@/persistence/sequence";
 
 import type { Transaction } from "@/persistence/transaction";
 import type {
+  EvidenceDraft,
   MeasurementDraft,
   ProblemDraft,
   PullRequestDraft,
@@ -25,6 +26,8 @@ export type ReportTarget = {
 };
 
 type ProblemIdentifiers = Map<string, string>;
+
+type ProblemColumns = Omit<ProblemDraft, "evidence">;
 
 async function insertRun(
   transaction: Transaction,
@@ -39,12 +42,12 @@ async function insertRun(
   return requireRow(run).id;
 }
 
-async function upsertProblem(
+async function upsertProblemRow(
   transaction: Transaction,
   target: ReportTarget,
-  draft: ProblemDraft,
+  columns: ProblemColumns,
 ): Promise<string> {
-  const { evidence, firstSeenAt, ...updatable } = draft;
+  const { firstSeenAt, ...updatable } = columns;
 
   const [problem] = await transaction
     .insert(problems)
@@ -55,21 +58,39 @@ async function upsertProblem(
     })
     .returning({ id: problems.id });
 
-  const problemId = requireRow(problem).id;
+  return requireRow(problem).id;
+}
 
-  if (evidence.length > 0) {
-    await transaction
-      .insert(problemEvidence)
-      .values(
-        evidence.map((entry) => ({
-          organizationId: target.organizationId,
-          problemId,
-          githubCommentId: entry.githubCommentId,
-          commentUrl: entry.commentUrl,
-        })),
-      )
-      .onConflictDoNothing();
+async function insertEvidence(
+  transaction: Transaction,
+  target: ReportTarget,
+  problemId: string,
+  evidence: EvidenceDraft[],
+): Promise<void> {
+  if (evidence.length === 0) {
+    return;
   }
+
+  const rows = evidence.map((entry) => ({
+    organizationId: target.organizationId,
+    problemId,
+    githubCommentId: entry.githubCommentId,
+    commentUrl: entry.commentUrl,
+  }));
+
+  await transaction.insert(problemEvidence).values(rows).onConflictDoNothing();
+}
+
+async function upsertProblem(
+  transaction: Transaction,
+  target: ReportTarget,
+  draft: ProblemDraft,
+): Promise<string> {
+  const { evidence, ...columns } = draft;
+
+  const problemId = await upsertProblemRow(transaction, target, columns);
+
+  await insertEvidence(transaction, target, problemId, evidence);
 
   return problemId;
 }

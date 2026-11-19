@@ -2,11 +2,12 @@ import { describe, expect, test } from "bun:test";
 
 import { reportSchema } from "@antibody/contracts/report";
 
+import { MAXIMUM_LABEL_LENGTH } from "@/reports/limits";
 import { mapReportToDrafts, parsePullRequestNumber } from "@/reports/map";
 
 const FINGERPRINT = "fingerprint-1";
 
-function buildReport(pullRequestUrl: string, evidenceUrl: string) {
+function buildReport(pullRequestUrl: string, evidenceUrl: string, label = "Use the logger") {
   return reportSchema.parse({
     repository: "acme/shop",
     mode: "improvement",
@@ -17,7 +18,7 @@ function buildReport(pullRequestUrl: string, evidenceUrl: string) {
       {
         id: "group-1",
         fingerprint: FINGERPRINT,
-        label: "Use the logger",
+        label,
         pull_request_count: 2,
         findings: [
           finding("c1", "2026-11-10T10:00:00+00:00", evidenceUrl),
@@ -135,6 +136,18 @@ describe("report mapping", () => {
     );
 
     expect(drafts.pullRequests).toEqual([]);
+  });
+
+  test("a label longer than the cap is cut", () => {
+    const drafts = mapReportToDrafts(
+      buildReport(
+        "https://github.com/acme/shop/pull/30",
+        "https://github.com/acme/shop/pull/12#r1",
+        "x".repeat(MAXIMUM_LABEL_LENGTH * 3),
+      ),
+    );
+
+    expect(drafts.problems[0]?.label).toHaveLength(MAXIMUM_LABEL_LENGTH);
   });
 
   test("the pull request number is read from the url", () => {

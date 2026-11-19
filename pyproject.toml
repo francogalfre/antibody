@@ -101,3 +101,12 @@ type = "forbidden"
 source_modules = ["antibody.agent"]
 forbidden_modules = ["antibody.github", "githubkit", "subprocess"]
 allow_indirect_imports = false
+
+[[tool.importlinter.contracts]]
+name = "The agent does not know the trial"
+type = "layers"
+containers = ["antibody"]
+layers = [
+  "(trial)",
+  "agent",
+]

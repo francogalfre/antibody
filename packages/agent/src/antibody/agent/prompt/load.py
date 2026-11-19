@@ -1,23 +1,17 @@
 from pathlib import Path
 
-from antibody.agent.prompt.files import CRITIC_PROMPT_FILE_NAME, PROPOSER_PROMPT_FILE_NAME
+from antibody.agent.preset.enums import AgentRole
 
 PROMPT_DIRECTORY = Path(__file__).parent
 
 
-def load_proposer_prompt() -> str:
-    """Read the write rules the proposing agent follows.
+def load_role_prompt(role: AgentRole) -> str:
+    """Read the instructions of one role.
+
+    Args:
+        role: The role whose prompt to read.
 
     Returns:
-        The text of prompt.md.
+        The text of the role's markdown file.
     """
-    return (PROMPT_DIRECTORY / PROPOSER_PROMPT_FILE_NAME).read_text(encoding="utf-8")
-
-
-def load_critic_prompt() -> str:
-    """Read the review checklist the critic follows.
-
-    Returns:
-        The text of critic.md.
-    """
-    return (PROMPT_DIRECTORY / CRITIC_PROMPT_FILE_NAME).read_text(encoding="utf-8")
+    return (PROMPT_DIRECTORY / f"{role.value}.md").read_text(encoding="utf-8")

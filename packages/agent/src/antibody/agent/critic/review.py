@@ -1,10 +1,12 @@
 from pydantic_ai import Agent
+from pydantic_ai.capabilities import Caching
 
+from antibody.agent.budget.call import run_with_budget
+from antibody.agent.budget.schema import BudgetedCall
 from antibody.agent.critic.schema import CriticVerdict, ReviewRequest
-from antibody.agent.loop.budgeted import run_with_budget
-from antibody.agent.loop.schema import BudgetedCall
-from antibody.agent.prompt.load import load_critic_prompt
-from antibody.agent.prompt.render import render_review_request
+from antibody.agent.preset.enums import AgentRole
+from antibody.agent.prompt.load import load_role_prompt
+from antibody.agent.prompt.review import render_review_request
 
 
 async def review_patch(request: ReviewRequest) -> CriticVerdict:
@@ -23,11 +25,14 @@ async def review_patch(request: ReviewRequest) -> CriticVerdict:
     agent = Agent(
         request.critic.model,
         output_type=CriticVerdict,
-        instructions=load_critic_prompt(),
+        instructions=load_role_prompt(AgentRole.CRITIC),
+        model_settings=request.critic.model_settings,
+        capabilities=[Caching()],
         name="antibody_critic",
     )
 
     call = BudgetedCall(
+        role=AgentRole.CRITIC,
         prompt=render_review_request(request.case_file, request.patch),
         prices=request.critic.prices,
         budget=request.budget,

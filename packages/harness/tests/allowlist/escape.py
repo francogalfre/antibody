@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from antibody.contracts.harness.enums import RiskTier
 from antibody.harness.allowlist.check import check_path, check_path_in_checkout
 from antibody.harness.allowlist.enums import PathDenialReason
 from antibody.harness.allowlist.escape import find_escape_reason
@@ -45,7 +46,7 @@ ESCAPE_CASES = [
 def test_path_trick_is_rejected_with_its_reason(path: str, reason: PathDenialReason) -> None:
     assert find_escape_reason(path) == reason
     verdict = check_path(path)
-    assert not verdict.is_allowed
+    assert not verdict.is_writable
     assert verdict.reason == reason
 
 
@@ -90,10 +91,33 @@ def test_symlink_to_a_file_inside_the_repository_is_still_rejected(tmp_path: Pat
 
 def test_regular_file_and_missing_file_in_checkout_are_allowed(tmp_path: Path) -> None:
     (tmp_path / "AGENTS.md").write_text("x")
-    assert check_path_in_checkout("AGENTS.md", tmp_path).is_allowed
-    assert check_path_in_checkout(".claude/rules/new.md", tmp_path).is_allowed
+    assert check_path_in_checkout("AGENTS.md", tmp_path).is_writable
+    assert check_path_in_checkout(".claude/rules/new.md", tmp_path).is_writable
 
 
 def test_path_that_fails_the_pure_check_is_not_checked_on_disk(tmp_path: Path) -> None:
     verdict = check_path_in_checkout("../AGENTS.md", tmp_path)
     assert verdict.reason == PathDenialReason.PARENT_SEGMENT
+
+
+def test_tier_is_kept_for_a_regular_file_in_the_checkout(tmp_path: Path) -> None:
+    (tmp_path / "lefthook.yml").write_text("x")
+    (tmp_path / ".mcp.json").write_text("{}")
+
+    assert check_path_in_checkout("lefthook.yml", tmp_path).tier == RiskTier.SENSITIVE
+    assert check_path_in_checkout(".mcp.json", tmp_path).tier == RiskTier.REPORT_ONLY
+    assert check_path_in_checkout("package.json", tmp_path).tier == RiskTier.NEVER
+
+
+def test_created_workflow_in_checkout_is_sensitive_unless_it_is_a_symlink(tmp_path: Path) -> None:
+    path = ".github/workflows/antibody.yml"
+    (tmp_path / ".github" / "workflows").mkdir(parents=True)
+
+    assert check_path_in_checkout(path, tmp_path, frozenset({path})).tier == RiskTier.SENSITIVE
+
+    (tmp_path / "real.yml").write_text("x")
+    (tmp_path / path).symlink_to(tmp_path / "real.yml")
+
+    verdict = check_path_in_checkout(path, tmp_path, frozenset({path}))
+
+    assert verdict.reason == PathDenialReason.SYMLINK

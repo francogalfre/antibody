@@ -12,19 +12,20 @@ export const patchSchema = z
       "delete_rule",
     ]),
     title: z.string().max(72),
-    summary: z.string(),
+    summary: z.string().max(4000),
     files: z
       .array(
         z
           .object({
-            path: z.string(),
+            path: z.string().min(1).max(255),
             action: z.enum(["create", "replace", "delete"]),
-            content: z.union([z.string(), z.null()]),
+            content: z.union([z.string().max(50000), z.null()]),
           })
           .strict(),
       )
-      .min(1),
-    evidence_urls: z.array(z.string()).min(1),
+      .min(1)
+      .max(20),
+    evidence_urls: z.array(z.string()).min(1).max(50),
   })
   .strict();
 

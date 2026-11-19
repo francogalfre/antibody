@@ -159,3 +159,7 @@ Do not reopen these. Extend what exists.
 - **2026-11-18. The web app is part of the MVP.** GitHub sign in, repository list with detection, free diagnosis, the "Add Antibody" button that opens the setup pull request, a simple dashboard and API keys. Its workspace is created in the web phase of [plan.md](./plan.md).
 - **2026-11-18. The logo is the antibody Y.** It replaces the chevron of 2026-11-16. The mood is dark and cinematic, with a hooded figure as the recurring character. See [design.md](./design.md).
 - **2026-11-18. Typography shortlist.** Display Geist Serif or Mona Sans, text Hanken Grotesk or Geist Sans, evidence Geist Mono. The final pick is made on a specimen page next to the logo.
+- **2026-11-16. Code spacing.** A blank line separates each logical step inside a function, as shown in `code.md`. Ruff does not enforce it, review does.
+- **2026-11-16. import-linter runs without cache.** The root `lint` script runs `lint-imports --no-cache`, so no `.import_linter_cache` folder is created.
+- **2026-11-16. Worktrees are temporary.** Remove them when the work is done (`git worktree remove`, then `git worktree prune`). Always run the final checks from the main checkout.
+- **2026-11-17. Ruff excludes are anchored to the root.** `extend-exclude` uses `./.agents`, `./.claude` and `./tools`. A bare `tools` would also skip every package folder named `tools`.

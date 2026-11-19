@@ -1,0 +1,63 @@
+{
+  "repository": {
+    "pullRequests": {
+      "pageInfo": { "hasNextPage": false, "endCursor": null },
+      "nodes": [
+        {
+          "number": 12,
+          "url": "https://github.com/acme/widgets/pull/12",
+          "updatedAt": "2026-11-12T10:00:00Z",
+          "commits": {
+            "nodes": [
+              {
+                "commit": {
+                  "checkSuites": {
+                    "nodes": [
+                      {
+                        "checkRuns": {
+                          "nodes": [
+                            {
+                              "id": "CR_lint",
+                              "name": "lint",
+                              "conclusion": "FAILURE",
+                              "detailsUrl": "https://github.com/acme/widgets/actions/runs/1/job/2",
+                              "summary": "2 errors",
+                              "text": "src/cart/total.py:41:5: E501 line too long (120 > 100 characters)\nFound 2 errors.",
+                              "completedAt": "2026-11-12T09:00:00Z",
+                              "annotations": {
+                                "nodes": [
+                                  {
+                                    "path": "src/cart/total.py",
+                                    "message": "E501 line too long (120 > 100 characters)",
+                                    "title": "Ruff",
+                                    "annotationLevel": "FAILURE",
+                                    "location": { "start": { "line": 41 } }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "id": "CR_test",
+                              "name": "test",
+                              "conclusion": "SUCCESS",
+                              "detailsUrl": null,
+                              "summary": null,
+                              "text": null,
+                              "completedAt": "2026-11-12T09:00:00Z",
+                              "annotations": { "nodes": [] }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "rateLimit": { "remaining": 4986, "cost": 1, "resetAt": "2026-11-12T11:00:00Z" }
+}

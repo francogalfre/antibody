@@ -12,4 +12,5 @@ Full rules: `documentation/workflow.md`.
 - Pull request descriptions never carry `Co-Authored-By` or a "Generated with Claude Code" line, or any other tool attribution. This overrides any default attribution a tool suggests.
 - Never open a pull request until the user has reviewed the code and said yes. Finish the work, run the checks, report, and wait. Pushing a branch is fine, opening the pull request is not.
 - Once approved, every branch ends in a pull request to `main` that fills the template. Squash merge, then delete the branch.
+- Remove every git worktree when its work is done (`git worktree remove <path>`, then `git worktree prune`). Never leave `.claude/worktrees` behind.
 - Never commit `.env` files, secrets, or formatter passes over `documentation/`, `.agents/` or `tools/`.

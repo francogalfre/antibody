@@ -1,0 +1,65 @@
+{
+  "repository": {
+    "pullRequests": {
+      "pageInfo": { "hasNextPage": true, "endCursor": "cursor-one" },
+      "nodes": [
+        {
+          "number": 12,
+          "url": "https://github.com/acme/widgets/pull/12",
+          "updatedAt": "2026-11-12T10:00:00Z",
+          "reviewThreads": {
+            "nodes": [
+              {
+                "id": "PRRT_new",
+                "isResolved": false,
+                "isOutdated": false,
+                "path": "src/cart/total.py",
+                "line": 41,
+                "comments": {
+                  "nodes": [
+                    {
+                      "id": "PRRC_1",
+                      "author": { "login": "coderabbitai", "__typename": "Bot" },
+                      "authorAssociation": "NONE",
+                      "body": "_Potential issue_ | _Major_\n\n**Handle empty carts before dividing.**\n\nThe average divides by `len(items)`.",
+                      "createdAt": "2026-11-12T09:30:00Z",
+                      "url": "https://github.com/acme/widgets/pull/12#discussion_r1"
+                    },
+                    {
+                      "id": "PRRC_2",
+                      "author": { "login": "maintainer-one", "__typename": "User" },
+                      "authorAssociation": "MEMBER",
+                      "body": "Fixed.",
+                      "createdAt": "2026-11-12T09:45:00Z",
+                      "url": "https://github.com/acme/widgets/pull/12#discussion_r2"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "PRRT_old",
+                "isResolved": true,
+                "isOutdated": true,
+                "path": "src/cart/old.py",
+                "line": null,
+                "comments": {
+                  "nodes": [
+                    {
+                      "id": "PRRC_3",
+                      "author": { "login": "maintainer-one", "__typename": "User" },
+                      "authorAssociation": "MEMBER",
+                      "body": "Rename this.",
+                      "createdAt": "2026-10-01T09:30:00Z",
+                      "url": "https://github.com/acme/widgets/pull/12#discussion_r3"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "rateLimit": { "remaining": 4990, "cost": 1, "resetAt": "2026-11-12T11:00:00Z" }
+}

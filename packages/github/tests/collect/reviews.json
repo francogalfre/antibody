@@ -1,0 +1,46 @@
+{
+  "repository": {
+    "pullRequests": {
+      "pageInfo": { "hasNextPage": false, "endCursor": null },
+      "nodes": [
+        {
+          "number": 12,
+          "url": "https://github.com/acme/widgets/pull/12",
+          "updatedAt": "2026-11-12T10:00:00Z",
+          "reviews": {
+            "nodes": [
+              {
+                "id": "PRR_1",
+                "author": { "login": "copilot-pull-request-reviewer", "__typename": "Bot" },
+                "authorAssociation": "NONE",
+                "body": "Copilot reviewed 3 out of 3 changed files in this pull request and generated 2 comments.",
+                "state": "COMMENTED",
+                "submittedAt": "2026-11-12T09:00:00Z",
+                "url": "https://github.com/acme/widgets/pull/12#pullrequestreview-1"
+              },
+              {
+                "id": "PRR_2",
+                "author": null,
+                "authorAssociation": "NONE",
+                "body": "Old review from a deleted account.",
+                "state": "COMMENTED",
+                "submittedAt": "2026-09-01T09:00:00Z",
+                "url": "https://github.com/acme/widgets/pull/12#pullrequestreview-2"
+              },
+              {
+                "id": "PRR_3",
+                "author": { "login": "maintainer-one", "__typename": "User" },
+                "authorAssociation": "MEMBER",
+                "body": "",
+                "state": "PENDING",
+                "submittedAt": null,
+                "url": "https://github.com/acme/widgets/pull/12#pullrequestreview-3"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "rateLimit": { "remaining": 4988, "cost": 1, "resetAt": "2026-11-12T11:00:00Z" }
+}

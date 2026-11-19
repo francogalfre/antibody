@@ -1,0 +1,41 @@
+{
+  "repository": {
+    "pullRequests": {
+      "pageInfo": { "hasNextPage": false, "endCursor": null },
+      "nodes": [
+        {
+          "number": 12,
+          "url": "https://github.com/acme/widgets/pull/12",
+          "updatedAt": "2026-11-12T10:00:00Z",
+          "comments": {
+            "nodes": [
+              {
+                "id": "IC_1",
+                "author": { "login": "greptile-apps", "__typename": "Bot" },
+                "authorAssociation": "NONE",
+                "body": "<h3>Greptile Summary</h3>\n\nAdds cart totals.",
+                "createdAt": "2026-11-12T08:00:00Z",
+                "url": "https://github.com/acme/widgets/pull/12#issuecomment-1"
+              },
+              {
+                "id": "IC_2",
+                "author": { "login": "maintainer-one", "__typename": "User" },
+                "authorAssociation": "MEMBER",
+                "body": "Ancient comment.",
+                "createdAt": "2026-08-01T08:00:00Z",
+                "url": "https://github.com/acme/widgets/pull/12#issuecomment-2"
+              }
+            ]
+          }
+        },
+        {
+          "number": 11,
+          "url": "https://github.com/acme/widgets/pull/11",
+          "updatedAt": "2026-11-11T10:00:00Z",
+          "comments": { "nodes": [] }
+        }
+      ]
+    }
+  },
+  "rateLimit": { "remaining": 4987, "cost": 1, "resetAt": "2026-11-12T11:00:00Z" }
+}

@@ -4,11 +4,12 @@ The GitHub client. It authenticates, collects raw data and publishes branches an
 
 ## Responsibilities
 
-- Authentication with `GITHUB_TOKEN` or a GitHub App.
-- GraphQL collection of review threads, reviews, issue comments and failed check annotations.
-- Pagination and rate limit handling with tenacity retries.
-- Branches and pull requests for the publish step.
+- Authentication with `GITHUB_TOKEN`.
+- GraphQL collection of review threads, reviews, issue comments and failed check runs with annotations, paged by pull request and bounded by a `since` datetime.
+- Rate limit backoff (reads `rateLimit` from every response) and tenacity retries of transient errors.
+- Branches, commits and pull requests for the publish step, dry-run by default.
 - A `GitHubClient` protocol so other packages and tests use a fake through the same interface.
+- Typed models for the raw GitHub shapes. They are not `Finding` objects: this package knows GitHub, not Antibody.
 
 ## Never
 
@@ -25,38 +26,47 @@ packages/github/
   pyproject.toml
   README.md
   src/antibody/github/
-    __init__.py
     client/
-      __init__.py
-      schema.py           GitHubClient protocol
-      authenticate.py     token or GitHub App authentication
+      schema.py           GitHubClient protocol and GitHubSettings
+      authenticate.py     load_settings and authenticate
+      service.py          TransportGitHubClient, the protocol implementation
+    transport/
+      schema.py           GraphQLTransport and RestTransport protocols
+      adapter.py          the only githubkit import
+      translate.py        githubkit exceptions to transient or permanent errors
+      errors.py           TransientGitHubError, GitHubRequestError
+      limits.py           status codes worth retrying
+      repository.py       owner/name splitting
     collect/
-      __init__.py
-      schema.py           raw thread, review, comment and annotation models
-      threads.py          review threads query
-      reviews.py          reviews query
-      comments.py         issue comments query
-      annotations.py      failed check annotations query
+      schema.py           raw thread, review, comment and check run models
+      documents.py        GraphQL query text
+      query.py            query and variables builders
+      pages.py            cursor pagination over pull requests
+      threads.py          review threads
+      reviews.py          reviews
+      comments.py         issue comments
+      annotations.py      failed check runs with annotations
+      conclusions.py      conclusions that count as failed
     pagination/
-      __init__.py
-      limits.py           rate limit and retry constants
+      schema.py           RateLimit, RetryPolicy, Sleeper and Clock protocols
+      limits.py           retry and rate limit constants
       retry.py            tenacity retry policy
+      ratelimit.py        read the rate limit, compute the wait
+      execute.py          BudgetedTransport: backoff plus retry in front of any transport
+      system.py           real clock and asyncio sleeper
     publish/
-      __init__.py
-      schema.py           branch and pull request inputs
-      branch.py           create a branch with the patch
+      schema.py           branch, commit and pull request inputs
+      branch.py           create a branch from the base head
+      commit.py           commit file changes through the git data API
       request.py          open the pull request
-  tests/
-    client/authenticate.py
-    collect/threads.py
-    pagination/retry.py
-    publish/request.py
+    testing/
+      fake.py             fake transports, sleeper and clock for tests in any package
+  tests/                  mirrors src, JSON fixtures next to the tests
 ```
 
 ## Depends on
 
-- `antibody.contracts`.
-- githubkit (`client`, `collect`, `publish`), tenacity (`pagination`).
+- githubkit (`transport/adapter.py` only), tenacity (`pagination`), structlog.
 
 ## Done when
 

@@ -33,6 +33,36 @@ The goal: a stranger can read the agent in an afternoon. Long explicit names, sm
 - Early returns over nested conditionals. Maximum two levels of nesting.
 - Explicit return types on every function.
 
+## Spacing
+
+Code needs air. Inside a function, one blank line separates each logical step. Never a wall of glued lines.
+
+- A blank line after a guard clause, before and after a `try`, between `except` blocks, between steps (validate, build, call, record) and before the final `return`.
+- Lines that belong to one step stay together, for example `usage = run.usage` and the call that uses it.
+- No blank line at the start or end of a block, never two blank lines in a row inside a function. Between top-level definitions there are two, which Ruff enforces.
+- Ruff does not add these blank lines. Write them by hand.
+
+```python
+async def review_patch(request: ReviewRequest) -> CriticVerdict:
+    ensure_budget_remains(request.budget)
+
+    agent = Agent(request.critic.model, output_type=CriticVerdict)
+
+    limits = build_usage_limits(request.budget, request.critic.prices)
+
+    try:
+        run = await agent.run(render_review_request(request), usage_limits=limits)
+
+    except UsageLimitExceeded as error:
+        mark_budget_exhausted(request.budget)
+        raise BudgetExhaustedError from error
+
+    usage = run.usage
+    record_spend(request.budget, calculate_cost_in_dollars(usage, request.critic.prices))
+
+    return run.output
+```
+
 ## Naming
 
 - **Every name says exactly what the thing is or does.** `remaining_budget_in_dollars`, not `budget`. `is_path_writable`, not `check`. `collect_review_threads`, not `fetch`.

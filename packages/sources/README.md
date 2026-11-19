@@ -8,7 +8,10 @@ Per-source parsers that turn raw GitHub models into `Finding` objects, plus the 
 - Strip bot boilerplate (collapsed details, badges, signatures) so the body is the actual complaint.
 - Drop humans with no relationship to the repository and authors listed in `ignored_authors`.
 - Group repeated findings across pull requests with fastembed embeddings and scikit-learn clustering. No LLM.
-- Rank groups by how often they recur.
+- Embed the reader's words (`interpretation.problem`) when a finding has them, the cleaned body otherwise. A group is labeled with its most central problem.
+- Rank groups by recurrence, then recency, and select the top `groups_per_run`, leaving out fingerprints already seen unchanged in state.
+- Remember interpreted findings for state (never the comment body) and merge them with new findings inside the lookback window.
+- Measure tracked rules: effective, ineffective or pending, from the findings that kept coming after the merge.
 - Read the repository history signal (reverts, repeated fixes of the same files) as one more source, with no LLM.
 
 ## Never
@@ -62,7 +65,20 @@ packages/sources/
       label.py            first sentence label
       partition.py        positions by cluster label
       group.py            group_findings: embed, cluster, keep recurring groups
-      rank.py             order groups by recurrence
+      rank.py             order groups by recurrence, then recency
+      select.py           top groups for the engineer, minus seen fingerprints
+      words.py            select_embedding_text: interpretation first
+    remember/
+      schema.py           MergeRequest
+      defaults.py         author and origin given to restored findings
+      convert.py          findings to RememberedFinding, no body
+      restore.py          RememberedFinding back to a Finding
+      merge.py            merge remembered findings inside the lookback window
+    measure/
+      limits.py           days to judge, ineffective threshold
+      decide.py           decide_effect
+      count.py            findings after the merge
+      build.py            measure_rules into AntibodyMeasurement
   tests/                  mirrors src, JSON fixtures next to the tests
 ```
 

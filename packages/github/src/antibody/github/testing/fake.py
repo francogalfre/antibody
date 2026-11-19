@@ -1,6 +1,7 @@
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import datetime
 
+from antibody.github.labels.schema import LabelAttachment, LabelCreation
 from antibody.github.publish.schema import (
     BranchReference,
     CommitCreation,
@@ -8,6 +9,8 @@ from antibody.github.publish.schema import (
     PullRequestRequest,
     TreeRequest,
 )
+from antibody.github.pullrequests.enums import PullRequestState
+from antibody.github.pullrequests.schema import PullRequestPageRequest, PullRequestSummary
 from antibody.github.transport.schema import JsonObject
 
 
@@ -84,3 +87,77 @@ class FakeClock:
     def now(self) -> datetime:
         """Return the fixed time."""
         return self._current_time
+
+
+class FakeAppTransport:
+    def __init__(self) -> None:
+        self.operations: list[str] = []
+
+    async def read_installation_id(self, repository: str) -> int:
+        """Record the read and return a fixed installation id."""
+        self.operations.append(f"read_installation_id:{repository}")
+        return 42
+
+    async def create_installation_token(self, installation_id: int, repository: str) -> str:
+        """Record the creation and return a fixed token."""
+        self.operations.append(f"create_installation_token:{installation_id}:{repository}")
+        return "installation-token"
+
+
+class FakePullRequestTransport:
+    def __init__(
+        self,
+        pages_by_state: Mapping[PullRequestState, Sequence[tuple[PullRequestSummary, ...]]],
+        existing_label_names: Sequence[str] = (),
+    ) -> None:
+        self._pages_by_state = pages_by_state
+        self._label_names = set(existing_label_names)
+        self.operations: list[str] = []
+
+    async def read_pull_request_page(
+        self, request: PullRequestPageRequest
+    ) -> tuple[PullRequestSummary, ...]:
+        """Return the scripted page, or an empty one past the end."""
+        self.operations.append(f"read_pull_request_page:{request.state}:{request.page_number}")
+        pages = self._pages_by_state.get(request.state, ())
+
+        if request.page_number > len(pages):
+            return ()
+
+        return pages[request.page_number - 1]
+
+    async def has_label(self, repository: str, label_name: str) -> bool:
+        """Tell whether the label was scripted or created."""
+        self.operations.append(f"has_label:{repository}:{label_name}")
+        return label_name in self._label_names
+
+    async def create_label(self, request: LabelCreation) -> None:
+        """Record the creation and remember the label."""
+        self.operations.append(f"create_label:{request.name}:{request.color}")
+        self._label_names.add(request.name)
+
+    async def attach_label(self, request: LabelAttachment) -> None:
+        """Record the attachment."""
+        self.operations.append(f"attach_label:{request.pull_request_number}:{request.label_name}")
+
+
+class FakeFileTransport:
+    def __init__(self, paths: Sequence[str], texts_by_path: Mapping[str, str]) -> None:
+        self._paths = tuple(paths)
+        self._texts_by_path = texts_by_path
+        self.operations: list[str] = []
+
+    async def read_default_branch_name(self, repository: str) -> str:
+        """Record the read and return a fixed default branch."""
+        self.operations.append(f"read_default_branch_name:{repository}")
+        return "trunk"
+
+    async def read_tree_paths(self, repository: str, branch_name: str) -> tuple[str, ...]:
+        """Record the branch read and return the scripted paths."""
+        self.operations.append(f"read_tree_paths:{repository}:{branch_name}")
+        return self._paths
+
+    async def read_file_text(self, repository: str, path: str) -> str | None:
+        """Record the read and return the scripted text, or None for an unknown path."""
+        self.operations.append(f"read_file_text:{repository}:{path}")
+        return self._texts_by_path.get(path)

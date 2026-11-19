@@ -8,7 +8,6 @@ class StepEnvironment(BaseModel):
 
     repository: str = Field(default="", alias="GITHUB_REPOSITORY")
     workspace_directory: Path = Field(default=Path(), alias="GITHUB_WORKSPACE")
-    base_branch: str = Field(default="main", alias="GITHUB_REF_NAME")
     github_token: SecretStr = Field(default=SecretStr(""), alias="GITHUB_TOKEN")
     model_key: SecretStr = Field(default=SecretStr(""), alias="ANTIBODY_MODEL_KEY")
     coding_agent_token: SecretStr = Field(

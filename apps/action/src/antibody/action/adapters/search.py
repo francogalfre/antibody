@@ -6,6 +6,7 @@ from antibody.action.adapters.limits import (
     SEARCH_HITS_MAX_COUNT,
 )
 from antibody.agent.tools.schema import SearchHit
+from antibody.harness.allowlist.secret import is_path_secret
 from antibody.harness.inventory.read import read_regular_text_file
 from antibody.harness.inventory.walk import list_relative_file_paths
 
@@ -28,6 +29,9 @@ def search_checkout(checkout_directory: Path, query: str) -> tuple[SearchHit, ..
     for index, relative_path in enumerate(list_relative_file_paths(checkout_directory)):
         if index >= SEARCH_FILES_MAX_COUNT or len(hits) >= SEARCH_HITS_MAX_COUNT:
             break
+
+        if is_path_secret(relative_path):
+            continue
 
         text = read_regular_text_file(checkout_directory, relative_path)
 

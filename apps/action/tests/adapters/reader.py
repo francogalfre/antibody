@@ -75,3 +75,37 @@ def test_history_names_files_that_change_with_the_focus_path(tmp_path: Path) -> 
     changes = build_reader(tmp_path, runner).read_history("a.py")
 
     assert [(change.path, change.changed_together_count) for change in changes] == [("b.py", 2)]
+
+
+def write_credential_files(directory: Path) -> None:
+    (directory / ".env").write_text("TOKEN=hunter2\n")
+    (directory / "certs").mkdir()
+    (directory / "certs" / "server.pem").write_text("hunter2\n")
+    (directory / "secrets").mkdir()
+    (directory / "secrets" / "token.txt").write_text("hunter2\n")
+    (directory / ".antibody").mkdir()
+    (directory / ".antibody" / "config.yml").write_text("hunter2: true\n")
+
+
+def test_credential_files_are_never_read(tmp_path: Path) -> None:
+    write_credential_files(tmp_path)
+
+    reader = build_reader(tmp_path)
+
+    for path in (".env", "certs/server.pem", "secrets/token.txt", ".antibody/config.yml"):
+        assert reader.read_file(path) is None
+
+
+def test_env_example_is_still_read(tmp_path: Path) -> None:
+    (tmp_path / ".env.example").write_text("TOKEN=\n")
+
+    assert build_reader(tmp_path).read_file(".env.example") == "TOKEN=\n"
+
+
+def test_search_never_returns_credential_content(tmp_path: Path) -> None:
+    write_credential_files(tmp_path)
+    (tmp_path / "notes.md").write_text("nothing here\n")
+
+    hits = build_reader(tmp_path).search_code("hunter2")
+
+    assert hits == ()

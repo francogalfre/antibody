@@ -1,25 +1,11 @@
-from collections.abc import Mapping
-from dataclasses import dataclass
-from pathlib import Path
-
 from antibody.action.adapters.catalog import CheckoutHarnessCatalog
-from antibody.action.adapters.checker import SandboxCheckRunner
+from antibody.action.adapters.checker import RefusingCheckRunner
 from antibody.action.adapters.memory import RunMemoryStore
 from antibody.action.adapters.policy import CheckoutPathPolicy
 from antibody.action.adapters.reader import CheckoutRepositoryReader
-from antibody.agent.tools.enums import CheckKind
+from antibody.action.adapters.schema import DependenciesRequest
 from antibody.agent.tools.schema import EngineerDependencies
 from antibody.contracts.case.schema import CaseFile
-from antibody.trial.command.schema import CommandRunner
-
-
-@dataclass(frozen=True)
-class DependenciesRequest:
-    case_file: CaseFile
-    checkout_directory: Path
-    runner: CommandRunner
-    commands: Mapping[CheckKind, str]
-    created_workflow_paths: frozenset[str]
 
 
 def list_comment_bodies(case_file: CaseFile) -> tuple[str, ...]:
@@ -42,5 +28,5 @@ def build_engineer_dependencies(request: DependenciesRequest) -> EngineerDepende
         ),
         harness_catalog=CheckoutHarnessCatalog(checkout),
         repository_reader=CheckoutRepositoryReader(checkout, request.runner),
-        check_runner=SandboxCheckRunner(checkout, request.runner, request.commands),
+        check_runner=RefusingCheckRunner(),
     )

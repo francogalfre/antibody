@@ -1,10 +1,10 @@
 from antibody.action.adapters.workflows import list_created_workflow_paths
 from antibody.action.oidc.report import post_run_report
 from antibody.action.oidc.schema import HttpTransport
+from antibody.action.steps.publish.batch import prepare_all_pull_requests
 from antibody.action.steps.publish.finalize import finalize_report
 from antibody.action.steps.publish.inputs import load_publish_inputs
 from antibody.action.steps.publish.open import open_prepared_pull_request
-from antibody.action.steps.publish.prepare import prepare_pull_request
 from antibody.action.steps.publish.schema import PreparedPullRequest, PublishOutcome
 from antibody.action.steps.publish.select import limit_to_open_slots, validate_patches
 from antibody.action.steps.publish.state import build_next_state
@@ -17,7 +17,7 @@ async def open_all(
 ) -> tuple[PreparedPullRequest, ...]:
     """Open every prepared pull request, one after the other."""
     repository = context.environment.repository
-    base_branch = context.environment.base_branch
+    base_branch = await client.read_default_branch(repository)
 
     return tuple(
         [
@@ -47,12 +47,10 @@ async def run_publish_step(
     )
 
     next_state = build_next_state(inputs.state, inputs.bundle, patches, context.now)
-    prepared = tuple(
-        prepare_pull_request(patch, report, next_state, inputs.trials) for patch in patches
-    )
+    prepared = prepare_all_pull_requests(inputs, patches, next_state)
     opened = await open_all(context, client, prepared) if should_write else prepared
 
-    final_report = finalize_report(report, opened, refused, inputs.trials)
+    final_report = finalize_report(report, opened, refused, inputs.trials, inputs.trial_notes)
 
     if should_write:
         post_run_report(context.environment, transport, final_report)

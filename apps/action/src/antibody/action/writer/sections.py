@@ -1,11 +1,6 @@
 from antibody.action.writer.evidence import count_sources, render_evidence_links
-from antibody.action.writer.limits import (
-    COMMANDS_TEXT,
-    REVERT_TEXT,
-    SENSITIVE_RISK_TEXT,
-    STANDARD_RISK_TEXT,
-)
-from antibody.action.writer.neutralize import neutralize_text
+from antibody.action.writer.limits import REVERT_TEXT, SENSITIVE_RISK_TEXT, STANDARD_RISK_TEXT
+from antibody.action.writer.neutralize import neutralize_text, render_code_span
 from antibody.action.writer.schema import BodyInput
 from antibody.contracts.harness.enums import RiskTier
 from antibody.contracts.patch.schema import PatchFile
@@ -18,9 +13,11 @@ def render_sentence(body_input: BodyInput) -> str:
 
     if group is None:
         gaps = len(body_input.patch.audit_check_ids)
+
         return f"Antibody audited the harness of this repository and found {gaps} gaps to close."
 
     count = group.pull_request_count
+
     return (
         f"This problem appeared in {count} pull requests: {count_sources(group)}. "
         "The harness now catches it before review."
@@ -34,9 +31,11 @@ def count_lines(file: PatchFile) -> int:
 
 def render_changes(body_input: BodyInput) -> str:
     """List each changed file with its action, line count and reason."""
+    repository = body_input.repository
+
     return "\n".join(
-        f"- `{file.path}` ({file.action.value}, {count_lines(file)} lines): "
-        f"{neutralize_text(file.reason)}"
+        f"- {render_code_span(file.path)} ({file.action.value}, {count_lines(file)} lines): "
+        f"{neutralize_text(file.reason, repository)}"
         for file in body_input.patch.files
     )
 
@@ -44,7 +43,7 @@ def render_changes(body_input: BodyInput) -> str:
 def render_tests(body_input: BodyInput) -> str:
     """Report the checks that ran and the trial counts, honestly."""
     lines = [
-        f"- `{neutralize_text(result.command)}`: {'passed' if result.is_passing else 'failed'}"
+        f"- {render_code_span(result.command)}: {'passed' if result.is_passing else 'failed'}"
         for result in body_input.patch.check_results
     ]
 
@@ -63,10 +62,8 @@ def render_risk(body_input: BodyInput) -> str:
 
 
 def render_footer(body_input: BodyInput) -> str:
-    """Give the revert instructions, the run cost and the commands."""
-    return "\n\n".join(
-        [REVERT_TEXT, f"Run cost: USD {body_input.cost_in_dollars:.2f}", COMMANDS_TEXT]
-    )
+    """Give the revert instructions and the run cost."""
+    return "\n\n".join([REVERT_TEXT, f"Run cost: USD {body_input.cost_in_dollars:.2f}"])
 
 
 def render_evidence(body_input: BodyInput) -> str:

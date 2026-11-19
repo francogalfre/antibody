@@ -1,24 +1,12 @@
-from dataclasses import dataclass
-
 from antibody.action.steps.agent.cases import (
     CaseBase,
     audit_checkout,
     build_improvement_case,
     build_vaccine_cases,
 )
-from antibody.action.steps.agent.inputs import AgentInputs
-from antibody.action.steps.agent.schema import Analysis
+from antibody.action.steps.agent.schema import AgentInputs, Analysis, CasePlan
 from antibody.action.steps.schema import StepContext
-from antibody.contracts.audit.schema import HarnessAudit
-from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.patch.enums import RunMode
-
-
-@dataclass(frozen=True)
-class CasePlan:
-    mode: RunMode
-    audit: HarnessAudit | None
-    case_files: tuple[CaseFile, ...]
 
 
 def plan_case_files(context: StepContext, inputs: AgentInputs, analysis: Analysis) -> CasePlan:

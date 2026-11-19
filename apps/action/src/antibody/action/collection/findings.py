@@ -1,4 +1,3 @@
-import asyncio
 from datetime import datetime
 
 from antibody.contracts.configuration.schema import AntibodyConfiguration
@@ -16,12 +15,10 @@ async def collect_candidates(
     client: GitHubClient, repository: str, since: datetime
 ) -> tuple[Candidate, ...]:
     """Collect every kind of raw feedback since a moment and turn it into candidates."""
-    threads, reviews, comments, annotations = await asyncio.gather(
-        client.collect_review_threads(repository, since),
-        client.collect_reviews(repository, since),
-        client.collect_issue_comments(repository, since),
-        client.collect_failed_annotations(repository, since),
-    )
+    threads = await client.collect_review_threads(repository, since)
+    reviews = await client.collect_reviews(repository, since)
+    comments = await client.collect_issue_comments(repository, since)
+    annotations = await client.collect_failed_annotations(repository, since)
 
     return (
         *build_thread_candidates(threads),

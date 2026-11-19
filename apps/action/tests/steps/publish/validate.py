@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from antibody.action.steps.publish.limits import TIER_MISMATCH_REASON
 from antibody.action.steps.publish.validate import check_patch
 from antibody.action.testing.builders import build_group, build_patch
 from antibody.contracts.harness.enums import RiskTier
@@ -45,9 +46,19 @@ def test_sensitive_path_claimed_as_standard_is_refused(tmp_path: Path) -> None:
 
 
 def test_sensitive_patch_with_the_right_claim_passes(tmp_path: Path) -> None:
-    patch = build_patch(("lefthook.yml", "AGENTS.md"), GROUP, RiskTier.SENSITIVE)
+    patch = build_patch(("lefthook.yml", ".husky/pre-commit"), GROUP, RiskTier.SENSITIVE)
 
     assert check_patch(patch, tmp_path, frozenset()).tier is RiskTier.SENSITIVE
+
+
+def test_a_patch_mixing_two_tiers_is_refused_whatever_it_claims(tmp_path: Path) -> None:
+    for claimed in (RiskTier.SENSITIVE, RiskTier.STANDARD):
+        patch = build_patch(("lefthook.yml", "AGENTS.md"), GROUP, claimed)
+
+        check = check_patch(patch, tmp_path, frozenset())
+
+        assert check.tier is None
+        assert check.refusal_reason == TIER_MISMATCH_REASON
 
 
 def test_symlinked_parent_is_refused(tmp_path: Path) -> None:

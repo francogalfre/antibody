@@ -8,4 +8,5 @@ MODEL_KEY_VARIABLES: dict[ModelProvider, str] = {
 
 SENSITIVE_LAYERS = frozenset({HarnessLayer.HOOKS_AND_CI, HarnessLayer.VERIFICATION})
 
+REJECTED_PULL_REQUEST_REASON = "Closed without a merge by a maintainer."
 REJECTED_TOPIC_REASON = "A pull request on this topic was closed without a merge before."

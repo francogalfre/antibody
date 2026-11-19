@@ -1,27 +1,6 @@
-from dataclasses import dataclass
-from datetime import datetime
-
 from antibody.action.steps.agent.redact import redact_group
-from antibody.action.steps.agent.schema import Analysis
-from antibody.contracts.audit.schema import HarnessAudit
-from antibody.contracts.patch.enums import RunMode
-from antibody.contracts.patch.schema import Patch
-from antibody.contracts.report.schema import AntibodyMeasurement, GroupOutcome, RunReport
-
-
-@dataclass(frozen=True)
-class ReportInput:
-    repository: str
-    mode: RunMode
-    started_at: datetime
-    finished_at: datetime
-    findings_count: int
-    audit: HarnessAudit | None
-    analysis: Analysis
-    patches: tuple[Patch, ...]
-    outcomes: tuple[GroupOutcome, ...]
-    measurements: tuple[AntibodyMeasurement, ...]
-    cost_in_dollars: float
+from antibody.action.steps.agent.schema import ReportInput
+from antibody.contracts.report.schema import RunReport
 
 
 def build_run_report(report_input: ReportInput) -> RunReport:

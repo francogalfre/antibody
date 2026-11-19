@@ -3,12 +3,12 @@ from antibody.action.artifact.schema import PatchBundle
 from antibody.action.artifact.write import write_artifact
 from antibody.action.oidc.schema import HttpTransport
 from antibody.action.steps.agent.analysis import analyze_findings
-from antibody.action.steps.agent.bundle import BundleInput, build_patch_bundle
+from antibody.action.steps.agent.bundle import build_patch_bundle
 from antibody.action.steps.agent.decide import decide_case_files
 from antibody.action.steps.agent.inputs import load_agent_inputs
 from antibody.action.steps.agent.plan import plan_case_files
 from antibody.action.steps.agent.roles import prepare_role_assignments
-from antibody.action.steps.agent.schema import AnalysisRequest
+from antibody.action.steps.agent.schema import AnalysisRequest, BundleInput
 from antibody.action.steps.agent.wiring import build_case_tools
 from antibody.action.steps.clock import read_current_time
 from antibody.action.steps.schema import StepContext

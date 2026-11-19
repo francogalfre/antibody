@@ -1,3 +1,4 @@
+from antibody.action.steps.agent.redact import redact_report
 from antibody.action.steps.publish.schema import PreparedPullRequest, RefusedPatch
 from antibody.contracts.report.enums import GroupOutcomeKind
 from antibody.contracts.report.schema import GroupOutcome, RunReport
@@ -32,15 +33,17 @@ def finalize_report(
     pull_requests: tuple[PreparedPullRequest, ...],
     refused: tuple[RefusedPatch, ...],
     trials: tuple[TrialResult, ...],
+    trial_notes: tuple[str, ...],
 ) -> RunReport:
     """Add the pull request urls, the refusals and the trials to the report of the agent."""
     outcomes = tuple(attach_pull_request_url(item, pull_requests) for item in report.outcomes)
     refusals = tuple(describe_refusal(item) for item in refused)
 
-    return report.model_copy(
+    return redact_report(report).model_copy(
         update={
             "patches": tuple(item.patch for item in pull_requests),
             "outcomes": (*outcomes, *refusals),
             "trials": trials,
+            "trial_notes": trial_notes,
         }
     )

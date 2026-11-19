@@ -16,6 +16,7 @@ from antibody.github.publish.schema import (
 from antibody.github.pullrequests.schema import PullRequestSummary
 
 OPENED_NUMBER = 77
+DEFAULT_BRANCH_NAME = "trunk"
 
 
 class FakeGitHubClient:
@@ -23,8 +24,12 @@ class FakeGitHubClient:
         self,
         comments: tuple[PullRequestIssueComments, ...] = (),
         open_pull_requests: tuple[PullRequestSummary, ...] = (),
+        rejected_pull_requests: tuple[PullRequestSummary, ...] = (),
+        merged_pull_requests: tuple[PullRequestSummary, ...] = (),
     ) -> None:
         self.comments = comments
+        self.rejected_pull_requests = rejected_pull_requests
+        self.merged_pull_requests = merged_pull_requests
         self.open_pull_requests = open_pull_requests
         self.read_calls: list[str] = []
         self.write_calls: list[str] = []
@@ -97,24 +102,30 @@ class FakeGitHubClient:
     async def list_rejected_antibody_pull_requests(
         self, repository: str, since: datetime
     ) -> tuple[PullRequestSummary, ...]:
-        """Return no rejected pull requests."""
+        """Return the scripted rejected pull requests."""
         self.read_calls.append(f"rejected {repository} {since.isoformat()}")
 
-        return ()
+        return self.rejected_pull_requests
 
     async def list_merged_antibody_pull_requests(
         self, repository: str, since: datetime
     ) -> tuple[PullRequestSummary, ...]:
-        """Return no merged pull requests."""
+        """Return the scripted merged pull requests."""
         self.read_calls.append(f"merged {repository} {since.isoformat()}")
 
-        return ()
+        return self.merged_pull_requests
 
     async def add_label(self, request: LabelRequest) -> bool:
         """Record the write."""
         self.write_calls.append(f"add_label {request.label_name}")
 
         return True
+
+    async def read_default_branch(self, repository: str) -> str:
+        """Return a default branch that differs from any workflow reference."""
+        self.read_calls.append(f"branch {repository}")
+
+        return DEFAULT_BRANCH_NAME
 
     async def list_default_branch_paths(self, repository: str) -> tuple[str, ...]:
         """Return no paths."""

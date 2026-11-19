@@ -1,4 +1,5 @@
 from antibody.action.steps.publish.branch import build_branch_name
+from antibody.action.steps.publish.limits import MEMORY_FILE_PATH
 from antibody.action.steps.publish.schema import PreparedPullRequest
 from antibody.action.writer.render import build_pull_request_title, render_pull_request_body
 from antibody.action.writer.schema import BodyInput
@@ -13,8 +14,10 @@ from antibody.github.publish.schema import FileChange
 from antibody.memory.state.defaults import STATE_FILE_PATH, STATE_JSON_INDENT_IN_SPACES
 
 
-def build_file_changes(patch: Patch, next_state: StateFile) -> tuple[FileChange, ...]:
-    """Turn the patch files and the new state file into the changes of one commit."""
+def build_file_changes(
+    patch: Patch, next_state: StateFile, memory_text: str | None
+) -> tuple[FileChange, ...]:
+    """Turn the patch files, the new state file and pending memory into the changes of a commit."""
     changes = tuple(
         FileChange(
             path=file.path, content=None if file.action is PatchAction.DELETE else file.content
@@ -23,7 +26,12 @@ def build_file_changes(patch: Patch, next_state: StateFile) -> tuple[FileChange,
     )
     state_text = next_state.model_dump_json(indent=STATE_JSON_INDENT_IN_SPACES) + "\n"
 
-    return (*changes, FileChange(path=STATE_FILE_PATH.as_posix(), content=state_text))
+    state_change = FileChange(path=STATE_FILE_PATH.as_posix(), content=state_text)
+
+    if memory_text is None or any(file.path == MEMORY_FILE_PATH for file in patch.files):
+        return (*changes, state_change)
+
+    return (*changes, FileChange(path=MEMORY_FILE_PATH, content=memory_text), state_change)
 
 
 def find_trial(patch: Patch, trials: tuple[TrialResult, ...]) -> TrialResult | None:
@@ -48,6 +56,7 @@ def prepare_pull_request(
     report: RunReport,
     next_state: StateFile,
     trials: tuple[TrialResult, ...],
+    memory_text: str | None,
 ) -> PreparedPullRequest:
     """Prepare the branch, title, body, labels and files of one pull request."""
     groups = {group.fingerprint: group for group in report.groups}
@@ -64,8 +73,8 @@ def prepare_pull_request(
     return PreparedPullRequest(
         patch=patch,
         branch_name=build_branch_name(patch),
-        title=build_pull_request_title(patch),
+        title=build_pull_request_title(patch, report.repository),
         body=body,
         label_names=build_label_names(patch),
-        files=build_file_changes(patch, next_state),
+        files=build_file_changes(patch, next_state, memory_text),
     )

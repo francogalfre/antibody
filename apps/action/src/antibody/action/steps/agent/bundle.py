@@ -1,29 +1,11 @@
-from dataclasses import dataclass
-from datetime import datetime
-
 from antibody.action.artifact.schema import PatchBundle
-from antibody.action.steps.agent.inputs import AgentInputs
 from antibody.action.steps.agent.outcomes import describe_outcome, extract_patches
-from antibody.action.steps.agent.plan import CasePlan
-from antibody.action.steps.agent.report import ReportInput, build_run_report
-from antibody.action.steps.agent.schema import Analysis
-from antibody.agent.budget.schema import SequentialBudget
-from antibody.agent.outcome.schema import CaseOutcome
+from antibody.action.steps.agent.report import build_run_report
+from antibody.action.steps.agent.schema import BundleInput, ReportInput
 from antibody.contracts.report.schema import GroupOutcome, RunReport
+from antibody.memory.file.render import render_memory_text
 from antibody.sources.measure.build import measure_rules
 from antibody.sources.remember.convert import remember_findings
-
-
-@dataclass(frozen=True)
-class BundleInput:
-    inputs: AgentInputs
-    repository: str
-    started_at: datetime
-    finished_at: datetime
-    plan: CasePlan
-    analysis: Analysis
-    outcomes: tuple[CaseOutcome, ...]
-    budget: SequentialBudget
 
 
 def describe_outcomes(bundle_input: BundleInput) -> tuple[GroupOutcome, ...]:
@@ -60,10 +42,22 @@ def build_report(bundle_input: BundleInput) -> RunReport:
     )
 
 
+def build_memory_text(bundle_input: BundleInput) -> str | None:
+    """Render the memory with the new rejected topics, or None when nothing was added."""
+    inputs = bundle_input.inputs
+
+    if inputs.memory == inputs.stored_memory:
+        return None
+
+    return render_memory_text(inputs.memory)
+
+
 def build_patch_bundle(bundle_input: BundleInput) -> PatchBundle:
     """Build the artifact the later jobs read: the patches, the report and what to remember."""
     return PatchBundle(
         cursor=bundle_input.inputs.collected.collected_until.isoformat(),
         report=build_report(bundle_input),
         remembered_findings=remember_findings(bundle_input.analysis.findings),
+        merged_pull_requests=bundle_input.inputs.collected.merged_pull_requests,
+        memory_text=build_memory_text(bundle_input),
     )

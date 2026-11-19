@@ -12,16 +12,16 @@ from antibody.action.writer.sections import (
 from antibody.contracts.patch.schema import Patch
 
 
-def build_pull_request_title(patch: Patch) -> str:
+def build_pull_request_title(patch: Patch, repository: str) -> str:
     """Build `Antibody: <what the change prevents>`, within the title limit."""
-    title = neutralize_text(f"{TITLE_PREFIX}{patch.title}")
+    title = neutralize_text(f"{TITLE_PREFIX}{patch.title}", repository)
 
     return title[:TITLE_MAX_LENGTH].rstrip()
 
 
-def render_reasoning(patch: Patch) -> str:
+def render_reasoning(patch: Patch, repository: str) -> str:
     """Render the reasoning in a collapsible section."""
-    reasoning = neutralize_text(patch.reasoning)
+    reasoning = neutralize_text(patch.reasoning, repository)
 
     return f"<details><summary>Why this fix</summary>\n\n{reasoning}\n\n</details>"
 
@@ -33,7 +33,7 @@ def render_pull_request_body(body_input: BodyInput) -> str:
         render_sentence(body_input),
         f"## What we saw\n\n{render_evidence(body_input)}",
         f"## What changes\n\n{render_changes(body_input)}",
-        render_reasoning(patch),
+        render_reasoning(patch, body_input.repository),
         f"## How we tested it\n\n{render_tests(body_input)}",
         f"## Risk\n\n{render_risk(body_input)}",
         render_footer(body_input),

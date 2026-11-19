@@ -29,8 +29,9 @@ def test_path_through_a_symlink_is_never(tmp_path: Path) -> None:
 
 
 def test_only_created_workflows_are_sensitive(tmp_path: Path) -> None:
-    created = frozenset({".github/workflows/antibody.yml"})
+    created = frozenset({".github/workflows/review.yml", ".github/workflows/antibody.yml"})
     policy = build_policy(tmp_path, created)
 
-    assert policy.classify_path(".github/workflows/antibody.yml") is RiskTier.SENSITIVE
+    assert policy.classify_path(".github/workflows/review.yml") is RiskTier.SENSITIVE
+    assert policy.classify_path(".github/workflows/antibody.yml") is RiskTier.NEVER
     assert policy.classify_path(".github/workflows/release.yml") is RiskTier.NEVER

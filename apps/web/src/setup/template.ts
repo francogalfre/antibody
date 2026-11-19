@@ -1,4 +1,4 @@
-import type { SetupChoices } from "@/setup/schema";
+import type { SetupChoices, SetupDeployment } from "@/setup/schema";
 
 const PLACEHOLDER_PATTERN = /__ANTIBODY_[A-Z_]+__/g;
 const SCHEDULE_HOUR = 6;
@@ -13,7 +13,7 @@ export function buildCronSchedule(frequencyInDays: number): string {
 
 export function buildReplacements(
   choices: SetupChoices,
-  actionReference: string,
+  deployment: SetupDeployment,
 ): Map<string, string> {
   return new Map([
     ["__ANTIBODY_SUPPORTED_AGENTS__", `[${choices.agents.join(", ")}]`],
@@ -23,7 +23,8 @@ export function buildReplacements(
     ["__ANTIBODY_BUDGET_IN_DOLLARS__", String(choices.budgetInDollars)],
     ["__ANTIBODY_TRIAL_ENABLED__", String(choices.isTrialEnabled)],
     ["__ANTIBODY_SCHEDULE__", buildCronSchedule(choices.frequencyInDays)],
-    ["__ANTIBODY_ACTION_REFERENCE__", actionReference],
+    ["__ANTIBODY_ACTION_REFERENCE__", deployment.actionReference],
+    ["__ANTIBODY_API_URL__", deployment.apiUrl],
   ]);
 }
 

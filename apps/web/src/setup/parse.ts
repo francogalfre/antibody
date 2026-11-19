@@ -1,11 +1,13 @@
 import { setupFormSchema } from "@/setup/schema";
 
+import type { ZodSafeParseResult } from "zod";
+
 import type { SetupChoices } from "@/setup/schema";
 
 const CHECKED_VALUE = "on";
 
-export function parseSetupForm(form: FormData): SetupChoices {
-  return setupFormSchema.parse({
+export function parseSetupForm(form: FormData): ZodSafeParseResult<SetupChoices> {
+  return setupFormSchema.safeParse({
     owner: form.get("owner"),
     name: form.get("name"),
     agents: form.getAll("agents"),

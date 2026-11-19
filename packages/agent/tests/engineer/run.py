@@ -130,3 +130,20 @@ async def test_submitting_with_nothing_staged_is_sent_back(
 
     assert isinstance(run.output, Patch)
     assert len(received) == 3
+
+
+async def test_a_refused_check_is_reported_and_never_recorded_as_a_result(
+    case_file: CaseFile,
+    refusing_dependencies: EngineerDependencies,
+    build_scripted_model: BuildScriptedModel,
+) -> None:
+    check_step: Step = ("run_check", {"check_kind": "tests"})
+    model, received = build_scripted_model([write_step("AGENTS.md"), check_step, submit_step()])
+
+    run = await build_engineer(build_assignment(model)).run(
+        render_case_file(case_file), deps=refusing_dependencies
+    )
+
+    assert isinstance(run.output, Patch)
+    assert run.output.check_results == ()
+    assert any("tests is not executed" in text for text in collect_tool_returns(received[-1]))

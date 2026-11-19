@@ -67,6 +67,11 @@ class SearchOutcome(ContractModel):
     refusal_reason: str | None
 
 
+class CheckOutcome(ContractModel):
+    result: CheckResult | None
+    refusal_reason: str | None
+
+
 class HistoryOutcome(ContractModel):
     block: str
 
@@ -128,8 +133,8 @@ class RepositoryReader(Protocol):
 
 
 class CheckRunner(Protocol):
-    def run_check(self, check_kind: CheckKind, staged_files: tuple[PatchFile, ...]) -> CheckResult:
-        """Run a check on the staged files in the sandbox and return its result."""
+    def run_check(self, check_kind: CheckKind) -> CheckOutcome:
+        """Return the check result, or the reason the check is not run in this job."""
         ...
 
 

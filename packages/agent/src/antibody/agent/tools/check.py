@@ -1,26 +1,26 @@
 from pydantic_ai import RunContext
 
 from antibody.agent.tools.enums import CheckKind
-from antibody.agent.tools.schema import EngineerDependencies
-from antibody.contracts.patch.schema import CheckResult
+from antibody.agent.tools.schema import CheckOutcome, EngineerDependencies
 
 
-def run_check(run_context: RunContext[EngineerDependencies], check_kind: CheckKind) -> CheckResult:
-    """Run the repository linter, type checker or tests on the staged files.
+def run_check(run_context: RunContext[EngineerDependencies], check_kind: CheckKind) -> CheckOutcome:
+    """Ask for the repository linter, type checker or tests to run on the staged files.
 
-    The pipeline runs the check in a sandbox. You never run commands yourself.
+    Checks may be refused in this job. You never run commands yourself and you never
+    claim a check passed when the reply carries a refusal.
 
     Args:
         run_context: Run context holding the injected dependencies.
         check_kind: Which check to run: lint, types or tests.
 
     Returns:
-        The command, whether it passed and an excerpt of its output.
+        The check result, or the reason no check was run.
     """
     dependencies = run_context.deps
-    staged_files = tuple(dependencies.staged.files.values())
+    outcome = dependencies.check_runner.run_check(check_kind)
 
-    result = dependencies.check_runner.run_check(check_kind, staged_files)
-    dependencies.staged.check_results.append(result)
+    if outcome.result is not None:
+        dependencies.staged.check_results.append(outcome.result)
 
-    return result
+    return outcome

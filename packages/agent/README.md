@@ -18,7 +18,7 @@ Antibody's own agents, built with Pydantic AI. The reader labels comments, the e
 | `list_harness`                             | `HarnessCatalog`   | files and detected tools                                                                                                                                           |
 | `read_file`, `search_code`, `read_history` | `RepositoryReader` | output is escaped, quoted and capped                                                                                                                               |
 | `write_harness_file`                       | `PathPolicy`       | stages only when the policy returns standard or sensitive. Report only and never get a typed refusal. One risk tier per patch (the memory file may join any patch) |
-| `run_check`                                | `CheckRunner`      | returns a `CheckResult`, the pipeline runs it in the sandbox                                                                                                       |
+| `run_check`                                | `CheckRunner`      | returns a `CheckOutcome`; the agent job refuses (no repository code runs with the key)                                                                             |
 | `submit_changes`, `decline_changes`        | none               | output tools. `submit_changes` builds the `Patch` from the staged files, with the highest staged tier, and only accepts evidence that is in the case file          |
 
 - Playbooks in `skills/` (`analyze`, `lint`, `hooks`, `skill`, `prune`, `pullrequest`) as Pydantic AI capabilities with `defer_loading=True`. The markdown ships inside the package.

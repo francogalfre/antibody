@@ -9,18 +9,22 @@ Antibody needs one GitHub App. It signs users in, reads the repositories they in
 ### Create it
 
 1. On GitHub open Settings, Developer settings, GitHub Apps, **New GitHub App**. For an organization use the organization's settings instead of your own.
-2. Fill the form:
+2. Fill the form. The name must be unique across GitHub, so use a handle in it:
 
 | field | development | production |
 | --- | --- | --- |
 | GitHub App name | `antibody-dev-<your handle>` | `antibody` (the name becomes the slug and the bot login `<slug>[bot]`) |
+| Description | what Antibody does, one sentence | same |
 | Homepage URL | `http://localhost:3000` | the https origin of the web app |
-| Callback URL | `http://localhost:3000/api/auth/callback/github` | `https://<origin>/api/auth/callback/github` |
-| Expire user authorization tokens | on | on |
-| Request user authorization (OAuth) during installation | off | off |
+| Redirect URI | `http://localhost:3000/api/auth/callback/github` | `https://<origin>/api/auth/callback/github` |
+| Allow wildcard matching | off, a wildcard could send tokens to paths you do not control | off |
+| Expire user authorization tokens | on, Better Auth renews them | on |
+| Request user authorization (OAuth) during installation | **off**: when on, GitHub ignores the Setup URL | off |
+| Enable Device Flow | off | off |
 | Setup URL | `http://localhost:3000/installation/callback` | `https://<origin>/installation/callback` |
 | Redirect on update | on | on |
-| Webhook, Active | **off** (no webhook is built yet) | **off** |
+| Webhook, Active | off, no receiver is built yet | off |
+| Subscribe to events | none | none |
 | Where can this app be installed | Only on this account | Any account |
 
 3. Set the permissions. Anything not listed stays `No access`:
@@ -33,6 +37,7 @@ Antibody needs one GitHub App. It signs users in, reads the repositories they in
 | Repository | Checks | Read-only | the free diagnosis reads failed checks |
 | Repository | Metadata | Read-only | required by GitHub |
 | Organization | Members | Read-only | lets the app know which organizations the signed-in user belongs to |
+| Account | Email addresses | Read-only | the sign in reads the user's email. Without it the login fails with "email not found" |
 
 4. Press **Create GitHub App**. You land on the app's page.
 

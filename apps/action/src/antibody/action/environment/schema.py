@@ -10,6 +10,7 @@ class StepEnvironment(BaseModel):
     workspace_directory: Path = Field(default=Path(), alias="GITHUB_WORKSPACE")
     github_token: SecretStr = Field(default=SecretStr(""), alias="GITHUB_TOKEN")
     model_key: SecretStr = Field(default=SecretStr(""), alias="ANTIBODY_MODEL_KEY")
+    decision_key: SecretStr = Field(default=SecretStr(""), alias="ANTIBODY_DECISION_KEY")
     coding_agent_token: SecretStr = Field(
         default=SecretStr(""), alias="ANTIBODY_CODING_AGENT_TOKEN"
     )

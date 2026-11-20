@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
-import { loadWorkspace } from "@/organization/workspace";
-import { syncOrganization } from "@/organization/sync";
+import { loadWorkspace } from "@/lib/organization/workspace";
+import { syncOrganization } from "@/lib/organization/sync";
 
 export const dynamic = "force-dynamic";
 

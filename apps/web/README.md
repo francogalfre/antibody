@@ -26,29 +26,25 @@ The product's front door and control room: landing, GitHub sign in, repository l
 
 ```text
 apps/web/
-  public/branding/   mark.svg, favicon.svg and the two mood images as WebP
+  public/branding/   mark.svg, favicon.svg and the mood images as WebP
   src/
-    app/             routes only: landing, repositories, settings, installation callback, api
-    authentication/  Better Auth server, tables, session helpers, sign in and out actions
-    environment/     one zod schema for every variable, read lazily
-    persistence/     lazy database and key wrapper, transaction type, helpers
-    organization/    organization id from the GitHub account, workspace, sync, authorization
-    github/          installation tokens, user installations, repository access filter
-    setup/           form schema, template rendering, pull request body, branch and pull request
-    diagnosis/       request, parse, store, report view
-    reports/         RunReport to rows mapping, storage, installed repository lookup
-    oidc/            token verification and workflow claim checks
-    keys/            encrypted key storage and actions
-    settings/        settings storage and key form
-    dashboard/       queries and views
-    landing/         hero and steps
-    components/      logo, header, tag, dot, empty and shadcn style ui
-  tests/             bun test, mirrors src
+    app/
+      (marketing)/   landing page and layout, components/ and lib/ for landing only
+      (dashboard)/   signed-in layout with session guard: repositories (list, dashboard, diagnosis, setup), settings
+      installation/  GitHub App setup callback route
+      api/           route handlers: auth, runs, keys/model
+    components/layout/  header and logo shared by both groups
+    lib/             server features, one folder per domain: auth, api, database, dashboard, diagnosis,
+                     environment, forms, github, keys, oidc, organization, reports, settings, setup
+    utils/           pure helpers (formatting)
+    styles/          globals.css, imports the tokens of @antibody/ui
+  tests/lib/         bun test, mirrors src/lib
 ```
+Primitives (button, input, tabs, dialog, accordion, counter and others) come from `@antibody/ui`.
 
 ## Environment
 
-Every variable is validated by `src/environment/schema.ts` when it is first read, never at import time, so `bun run build` needs no environment. Copy `.env.example` to `.env.local` and fill it in.
+Every variable is validated by `src/lib/environment/schema.ts` when it is first read, never at import time, so `bun run build` needs no environment. Copy `.env.example` to `.env.local` and fill it in.
 
 | variable                                   | meaning                                                                   |
 | ------------------------------------------ | ------------------------------------------------------------------------- |

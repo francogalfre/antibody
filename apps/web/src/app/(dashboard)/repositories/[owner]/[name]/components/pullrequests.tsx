@@ -1,0 +1,54 @@
+import { Empty } from "@antibody/ui/empty";
+import { Badge } from "@antibody/ui/badge";
+
+import { humanizeIdentifier } from "@/utils/format";
+
+import type { PullRequestRow } from "@/lib/dashboard/schema";
+
+type PullRequestsProperties = {
+  pullRequests: PullRequestRow[];
+};
+
+function describeEffect(row: PullRequestRow) {
+  if (row.effect === "effective") {
+    return <Badge tone="immune">Worked</Badge>;
+  }
+
+  if (row.effect === "ineffective") {
+    return <Badge tone="infection">Did not work</Badge>;
+  }
+
+  return <Badge>Not measured yet</Badge>;
+}
+
+function describeCounts(row: PullRequestRow): string {
+  if (row.findingsBeforeCount === null || row.findingsAfterCount === null) {
+    return "";
+  }
+
+  return `${row.findingsBeforeCount} comments before, ${row.findingsAfterCount} after`;
+}
+
+export function PullRequests({ pullRequests }: PullRequestsProperties) {
+  if (pullRequests.length === 0) {
+    return <Empty message="Antibody has not opened a pull request here yet." />;
+  }
+
+  return (
+    <ul className="divide-y divide-line border-y border-line">
+      {pullRequests.map((row) => (
+        <li key={row.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
+          <a href={row.url} className="font-mono text-[14px] text-bone-bright">
+            #{row.number}
+          </a>
+          <span className="font-mono text-[13px] text-muted">
+            {humanizeIdentifier(row.rung)}, {humanizeIdentifier(row.riskTier)}
+          </span>
+          <span className="flex-1 font-mono text-[13px] text-muted">{describeCounts(row)}</span>
+          <Badge tone={row.state === "merged" ? "immune" : "neutral"}>{row.state}</Badge>
+          {describeEffect(row)}
+        </li>
+      ))}
+    </ul>
+  );
+}

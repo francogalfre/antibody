@@ -1,10 +1,10 @@
 import { reportSchema } from "@antibody/contracts/report";
 
-import { authenticateRequest } from "@/api/authenticate";
-import { respondBadRequest, respondForbidden } from "@/api/respond";
-import { mapReportToDrafts } from "@/reports/map";
-import { findInstalledRepository } from "@/reports/repository";
-import { storeReport } from "@/reports/store";
+import { authenticateRequest } from "@/lib/api/authenticate";
+import { respondBadRequest, respondForbidden } from "@/lib/api/respond";
+import { mapReportToDrafts } from "@/lib/reports/map";
+import { findInstalledRepository } from "@/lib/reports/repository";
+import { storeReport } from "@/lib/reports/store";
 
 export const dynamic = "force-dynamic";
 

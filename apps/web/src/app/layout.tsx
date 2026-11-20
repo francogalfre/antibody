@@ -3,9 +3,9 @@ import "@fontsource-variable/mona-sans";
 import "@fontsource/geist-mono/400.css";
 import "@fontsource/geist-mono/500.css";
 
-import "@/app/globals.css";
+import "@/styles/globals.css";
 
-import { Header } from "@/components/header";
+import { Toaster } from "@antibody/ui/toaster";
 
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -24,8 +24,8 @@ export default function RootLayout({ children }: RootLayoutProperties) {
   return (
     <html lang="en">
       <body className="min-h-screen bg-void">
-        <Header />
         {children}
+        <Toaster />
       </body>
     </html>
   );

@@ -1,6 +1,6 @@
 import { toNextJsHandler } from "better-auth/next-js";
 
-import { getAuthentication } from "@/authentication/server";
+import { getAuthentication } from "@/lib/auth/server";
 
 export const dynamic = "force-dynamic";
 

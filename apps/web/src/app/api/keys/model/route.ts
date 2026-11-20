@@ -1,9 +1,9 @@
-import { authenticateRequest } from "@/api/authenticate";
-import { respondForbidden } from "@/api/respond";
-import { readModelProvider } from "@/keys/model";
-import { readPlainApiKey } from "@/keys/store";
-import { isAgentJob } from "@/oidc/workflow";
-import { findInstalledRepository } from "@/reports/repository";
+import { authenticateRequest } from "@/lib/api/authenticate";
+import { respondForbidden } from "@/lib/api/respond";
+import { readModelProvider } from "@/lib/keys/model";
+import { readPlainApiKey } from "@/lib/keys/store";
+import { isAgentJob } from "@/lib/oidc/workflow";
+import { findInstalledRepository } from "@/lib/reports/repository";
 
 export const dynamic = "force-dynamic";
 

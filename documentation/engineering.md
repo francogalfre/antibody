@@ -40,7 +40,7 @@ Versions are pinned exactly. Bun refuses packages younger than 7 days (`minimumR
 ```text
 apps/
   action/          GitHub Action (Docker image) and the optional CLI, Python
-  web/             landing, sign in, diagnosis, guided setup and dashboard, Next.js, deployed on Vercel
+  web/             Next.js on Vercel: app/(marketing) and app/(dashboard) route groups with their own components, lib/ by domain, utils/, styles/
 packages/
   contracts/       Pydantic models, exported JSON Schema, generated Zod types
   github/          GitHub client: GraphQL collection, branches, pull requests
@@ -51,6 +51,7 @@ packages/
   trial/           sandbox trial: git worktrees, headless coding agent, run checks
   database/        Drizzle schema, migrations and row level security (web phase)
   configuration/   shared tsconfig, Oxlint, Oxfmt, commitlint config
+  ui/              @antibody/ui: shadcn and Animate UI primitives, design tokens, one component per file
   skills/          the setup-antibody skill for coding agents
   evals/           fixtures from real public repos to measure the agent
 tools/
@@ -168,3 +169,4 @@ Do not reopen these. Extend what exists.
 - **2026-11-19. The Action ships as an image pinned by digest.** The release workflow builds the image from the repository root, pushes it to GHCR and writes the digest into `action.yml` on a tagged release commit. Users pin that commit by full SHA.
 - **2026-11-19. Shared fakes live in `testing` modules inside `src`.** pytest runs with `--import-mode=importlib`, so one package's tests cannot import another package's `tests/`. Fakes other packages reuse live in a `testing/` folder (or a `fake.py` module) of the package that owns the Protocol, and never ship behavior.
 - **2026-11-19. Grouping threshold 0.30.** Chosen from the threshold sweep in `packages/evals/README.md`: 0.25 found almost nothing on real review bodies, 0.35 and above chain everything into one group.
+- **2026-11-19. UI primitives live in `packages/ui`.** `apps/web` imports only `@antibody/ui/<component>` for primitives. shadcn registry files (and Animate UI ones, `@animate-ui/primitives-*`) are adapted on install: one component per one-word file, no comments, no assertions, tokens instead of defaults, `MotionConfig reducedMotion="user"`. Web code is grouped by route group (`(marketing)`, `(dashboard)`) with private `components/` and `lib/`, and server features under `src/lib/<domain>/`.

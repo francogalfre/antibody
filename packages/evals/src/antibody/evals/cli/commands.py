@@ -6,7 +6,7 @@ from typing import Annotated
 import typer
 
 from antibody.action.steps.agent.key import export_model_key
-from antibody.agent.preset.select import select_role_assignments
+from antibody.ai.models.select import select_role_assignments
 from antibody.contracts.configuration.enums import ModelPreset, ModelProvider
 from antibody.evals.fixture.limits import FIXTURES_DIRECTORY
 from antibody.evals.fixture.names import list_fixture_directories
@@ -45,7 +45,7 @@ def agent(
     model_preset: ModelPreset = ModelPreset.ECONOMY,
     output: OutputOption = None,
 ) -> None:
-    """Run the engineer and the critic with a real model. This spends money, up to the budget."""
+    """Run the engineer and the reviewer with a real model. This spends money, up to the budget."""
     export_model_key(model_provider, model_key, os.environ)
 
     request = AgentRunRequest(

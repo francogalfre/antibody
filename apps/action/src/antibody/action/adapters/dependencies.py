@@ -4,7 +4,7 @@ from antibody.action.adapters.memory import RunMemoryStore
 from antibody.action.adapters.policy import CheckoutPathPolicy
 from antibody.action.adapters.reader import CheckoutRepositoryReader
 from antibody.action.adapters.schema import DependenciesRequest
-from antibody.agent.tools.schema import EngineerDependencies
+from antibody.ai.engineer.schema import EngineerDependencies
 from antibody.contracts.case.schema import CaseFile
 
 

@@ -5,8 +5,8 @@ from antibody.action.oidc.schema import HttpTransport
 from antibody.action.steps.agent.key import export_model_key
 from antibody.action.steps.agent.mask import mask_secret
 from antibody.action.steps.schema import StepContext
-from antibody.agent.preset.schema import RoleAssignments
-from antibody.agent.preset.select import select_role_assignments
+from antibody.ai.models.schema import RoleAssignments
+from antibody.ai.models.select import select_role_assignments
 from antibody.contracts.configuration.schema import AntibodyConfiguration
 
 

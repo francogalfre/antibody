@@ -4,7 +4,7 @@ from pathlib import Path
 from antibody.action.steps.agent.cases import build_improvement_case
 from antibody.action.steps.agent.decide import decide_case_files
 from antibody.action.steps.agent.schema import CaseBase, CaseTools
-from antibody.agent.budget.schema import SequentialBudget
+from antibody.ai.budget.schema import SequentialBudget
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.configuration.enums import SupportedAgent
 from antibody.contracts.memory.schema import MemoryFile
@@ -37,7 +37,7 @@ def build_case_files(
 
 
 async def run_agent(fixture: Fixture, request: AgentRunRequest) -> AgentResult:
-    """Run the engineer and the critic on the top groups of one fixture.
+    """Run the engineer and the reviewer on the top groups of one fixture.
 
     The groups share one budget, and no command ever runs.
 

@@ -1,6 +1,6 @@
 from antibody.action.adapters.limits import CHECKS_NOT_EXECUTED_REASON
-from antibody.agent.tools.enums import CheckKind
-from antibody.agent.tools.schema import CheckOutcome
+from antibody.ai.engineer.enums import CheckKind
+from antibody.ai.engineer.schema import CheckOutcome
 
 
 class RefusingCheckRunner:

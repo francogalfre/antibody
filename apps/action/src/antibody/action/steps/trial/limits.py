@@ -1,4 +1,4 @@
-from antibody.agent.tools.enums import CheckKind
+from antibody.ai.engineer.enums import CheckKind
 from antibody.contracts.patch.enums import GuardrailRung
 from antibody.contracts.trial.enums import JudgeMethod, TrialAgent
 from antibody.trial.check.limits import CHECK_TIMED_OUT_EXCERPT

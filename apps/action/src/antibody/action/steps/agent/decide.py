@@ -1,14 +1,13 @@
 from antibody.action.adapters.dependencies import build_engineer_dependencies
 from antibody.action.adapters.schema import DependenciesRequest
 from antibody.action.steps.agent.schema import CaseTools
-from antibody.agent.loop.run import handle_case_file
-from antibody.agent.loop.schema import CaseRunInput
-from antibody.agent.outcome.schema import CaseOutcome
+from antibody.ai.loop.run import handle_case_file
+from antibody.ai.loop.schema import CaseOutcome, CaseRunInput
 from antibody.contracts.case.schema import CaseFile
 
 
 async def decide_case_file(case_file: CaseFile, tools: CaseTools) -> CaseOutcome:
-    """Run the engineer and the critic on one case file."""
+    """Run the engineer and the reviewer on one case file."""
     dependencies = build_engineer_dependencies(
         DependenciesRequest(
             case_file=case_file,

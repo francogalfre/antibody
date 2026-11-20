@@ -17,5 +17,5 @@ def run_grouping_on_fixtures(directories: tuple[Path, ...], embedder: Embedder) 
 async def run_agent_on_fixtures(
     directories: tuple[Path, ...], request: AgentRunRequest
 ) -> tuple[AgentResult, ...]:
-    """Run the engineer and the critic on every fixture folder, one after the other."""
+    """Run the engineer and the reviewer on every fixture folder, one after the other."""
     return tuple([await run_agent(load_fixture(directory), request) for directory in directories])

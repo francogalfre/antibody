@@ -2,8 +2,8 @@ from antibody.action.adapters.runner import build_command_runner
 from antibody.action.adapters.workflows import list_created_workflow_paths
 from antibody.action.steps.agent.schema import AgentInputs, CaseTools
 from antibody.action.steps.schema import StepContext
-from antibody.agent.budget.schema import SequentialBudget
-from antibody.agent.preset.schema import RoleAssignments
+from antibody.ai.budget.schema import SequentialBudget
+from antibody.ai.models.schema import RoleAssignments
 
 
 def build_case_tools(

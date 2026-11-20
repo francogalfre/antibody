@@ -6,7 +6,7 @@ from antibody.action.steps.trial.limits import (
     JUDGE_METHOD_BY_CHECK_KIND,
     NO_SIGNAL_EXPLANATION,
 )
-from antibody.agent.tools.enums import CheckKind
+from antibody.ai.engineer.enums import CheckKind
 from antibody.contracts.patch.schema import Patch
 from antibody.contracts.trial.enums import JudgeMethod
 from antibody.contracts.trial.schema import JudgeVerdict

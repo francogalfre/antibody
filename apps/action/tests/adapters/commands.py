@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from antibody.action.adapters.commands import detect_check_commands
-from antibody.agent.tools.enums import CheckKind
+from antibody.ai.engineer.enums import CheckKind
 
 
 def test_scripts_become_commands_through_the_lockfile_runner(tmp_path: Path) -> None:

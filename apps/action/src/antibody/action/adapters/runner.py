@@ -1,7 +1,7 @@
 from collections.abc import Mapping
 from pathlib import Path
 
-from antibody.agent.tools.enums import CheckKind
+from antibody.ai.engineer.enums import CheckKind
 from antibody.trial.command.policy import build_allowed_executables
 from antibody.trial.command.real import SubprocessCommandRunner
 

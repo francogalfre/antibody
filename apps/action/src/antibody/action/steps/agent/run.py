@@ -12,14 +12,14 @@ from antibody.action.steps.agent.schema import AnalysisRequest, BundleInput
 from antibody.action.steps.agent.wiring import build_case_tools
 from antibody.action.steps.clock import read_current_time
 from antibody.action.steps.schema import StepContext
-from antibody.agent.budget.schema import SequentialBudget
+from antibody.ai.budget.schema import SequentialBudget
 from antibody.sources.grouping.schema import Embedder
 
 
 async def run_agent_step(
     context: StepContext, transport: HttpTransport, embedder: Embedder
 ) -> PatchBundle:
-    """Read the findings, run the reader, the engineer and the critic, and write the patches.
+    """Read the findings, run the reader, the engineer and the reviewer, and write the patches.
 
     This step holds the model key and no write token.
     """

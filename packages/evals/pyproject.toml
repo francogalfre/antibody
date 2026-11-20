@@ -7,7 +7,7 @@ dependencies = [
   "antibody-contracts",
   "antibody-sources",
   "antibody-harness",
-  "antibody-agent",
+  "antibody-ai",
   "antibody-action",
   "typer==0.28.0",
 ]

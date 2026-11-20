@@ -1,0 +1,13 @@
+[project]
+name = "antibody-ai"
+version = "0.0.0"
+description = "The Pydantic AI agents and decision models that turn a case file into a patch."
+requires-python = ">=3.13,<3.14"
+dependencies = ["antibody-contracts", "pydantic-ai-slim[openai,typesafe]==2.66.0", "structlog==26.1.0"]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "antibody.ai"

@@ -1,10 +1,5 @@
-from antibody.agent.outcome.schema import (
-    BudgetExceeded,
-    CaseOutcome,
-    NoChangeNeeded,
-    PatchDropped,
-    PatchReady,
-)
+from antibody.ai.engineer.schema import NoChangeNeeded
+from antibody.ai.loop.schema import BudgetExceeded, CaseOutcome, PatchDropped, PatchReady
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.patch.schema import Patch
 from antibody.contracts.report.enums import GroupOutcomeKind
@@ -40,5 +35,5 @@ def describe_outcome(case_file: CaseFile, outcome: CaseOutcome) -> GroupOutcome:
 
 
 def extract_patches(outcomes: tuple[CaseOutcome, ...]) -> tuple[Patch, ...]:
-    """Keep the patches the critic approved."""
+    """Keep the patches the reviewer approved."""
     return tuple(outcome.patch for outcome in outcomes if isinstance(outcome, PatchReady))

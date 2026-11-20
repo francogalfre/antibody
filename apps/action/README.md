@@ -4,7 +4,7 @@ The GitHub Action (Docker image) and the optional Typer CLI. It wires the packag
 
 ## Responsibilities
 
-- `pipeline.py` calls the packages top to bottom: load configuration and memory, collect, group, skip unchanged groups, build case files, run the agent and the critic, validate the patch, publish. It holds no logic of its own.
+- `pipeline.py` calls the packages top to bottom: load configuration and memory, collect, group, skip unchanged groups, build case files, run the agent and the reviewer, validate the patch, publish. It holds no logic of its own.
 - CLI: `antibody scan` prints a ranked report of recurring problems with no LLM. `antibody run --dry-run` runs the full pipeline and prints the patch without opening pull requests.
 - `action.yml` and a multi-stage `Dockerfile` that package the run as a Docker action.
 - The user-facing workflow template with jobs `collect` (reads comments, no key, no write), `agent` (has the LLM key, cannot write, returns a patch), `trial` (optional, runs the team's coding agent with no write) and `publish` (no key, never sees raw comments).

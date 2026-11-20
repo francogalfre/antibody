@@ -2,7 +2,7 @@ from pathlib import Path
 
 from antibody.action.adapters.limits import HISTORY_ENTRIES_MAX_COUNT
 from antibody.action.adapters.search import search_checkout
-from antibody.agent.tools.schema import CoChange, SearchHit
+from antibody.ai.engineer.schema import CoChange, SearchHit
 from antibody.harness.allowlist.escape import find_escape_reason
 from antibody.harness.allowlist.secret import is_path_secret
 from antibody.harness.inventory.read import read_regular_text_file

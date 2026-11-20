@@ -1,0 +1,56 @@
+@theme {
+  --color-void: #08080a;
+  --color-surface: #121215;
+  --color-bone: #e8e4dc;
+  --color-bone-bright: #f3efe8;
+  --color-muted: #8e8b85;
+  --color-line: rgba(232, 228, 220, 0.1);
+  --color-line-strong: rgba(232, 228, 220, 0.18);
+
+  --color-infection: #d7261e;
+  --color-infection-bright: #e0261e;
+  --color-infection-deep: #c0141c;
+  --color-infection-text: #f0483d;
+
+  --color-immune: #6e87a8;
+  --color-immune-text: #8ba3c2;
+
+  --font-display: "Mona Sans Variable", ui-serif, serif;
+  --font-sans: "Hanken Grotesk Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+
+  --radius-control: 8px;
+  --radius-panel: 12px;
+
+  --ease-signature: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-rise: rise 250ms var(--ease-signature) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+[data-theme="light"] {
+  --color-void: #f3efe8;
+  --color-surface: #e8e4dc;
+  --color-bone: #08080a;
+  --color-bone-bright: #08080a;
+  --color-muted: #5c5a56;
+  --color-line: rgba(8, 8, 10, 0.12);
+  --color-infection-text: #c0141c;
+  --color-immune-text: #4a6385;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transform: none !important;
+  }
+}

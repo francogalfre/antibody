@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": true,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/tokens.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "aliases": {
+    "components": "@antibody/ui",
+    "utils": "@antibody/ui/classnames",
+    "ui": "@antibody/ui",
+    "lib": "@antibody/ui",
+    "hooks": "@antibody/ui"
+  },
+  "iconLibrary": "none",
+  "registries": {
+    "@animate-ui": "https://animate-ui.com/r/{name}.json"
+  }
+}

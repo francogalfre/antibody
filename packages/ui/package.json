@@ -1,0 +1,33 @@
+{
+  "name": "@antibody/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./src/tokens.css",
+    "./classnames": "./src/classnames.ts",
+    "./motion": "./src/motion.ts",
+    "./*": "./src/*.tsx"
+  },
+  "scripts": {
+    "lint": "oxlint --config ../configuration/oxlint.json --deny-warnings src",
+    "format": "oxfmt --config ../configuration/oxfmt.json --write src",
+    "check:format": "oxfmt --config ../configuration/oxfmt.json --check src",
+    "check:types": "tsc"
+  },
+  "dependencies": {
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "motion": "14.13.0",
+    "radix-ui": "1.8.1",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "sonner": "2.0.8",
+    "tailwind-merge": "3.7.0"
+  },
+  "devDependencies": {
+    "@antibody/configuration": "workspace:*",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.6"
+  }
+}

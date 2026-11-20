@@ -9,6 +9,8 @@ Run from the repo root.
 | command                | what it does                                                  |
 | ---------------------- | ------------------------------------------------------------- |
 | `bun install`          | install JS workspaces and the git hooks                       |
+| `bun dev`              | start the web app (3000) and the diagnosis service (8000)    |
+| `bun run db:migrate`   | apply the database migrations with `apps/web/.env`           |
 | `uv sync --all-packages`            | install the Python workspace                                  |
 | `bun run lint`         | Oxlint with warnings as errors, then Ruff through Turborepo   |
 | `bun run format`       | Oxfmt and Ruff format, write in place                         |

@@ -144,8 +144,19 @@ Motion explains state changes and never decorates.
 ## Logo
 
 - **Chosen on 2026-11-18: the antibody Y.** A red antibody Y with two short lines at its sides. It replaces the chevron chosen on 2026-11-16. It stays geometric, flat and readable at 16px. The red is the infection being captured, so it is the one decorative use of red allowed.
-- The files in `branding/` (`mark.svg`, `light.svg`, `mono.svg`, `favicon.svg`, `logo.svg`, `banner.svg`) still draw the previous chevron until the new mark is vectorized. Do not use them as the final mark, and replace them together in one change.
-- Mood images: `branding/monolith.png` (a hooded figure facing a monolith on a red plain) and `branding/fork.png` (a stone path forking across a red field). They set the cinematic, dark tone: black sky, red ground, cold stone. The recurring character is a dark, hooded figure, Antibody as a person. Use these for social images, the landing hero and talks, never inside the product UI.
+- Logo files in `branding/`, exported from the Figma source on 2026-11-19: `logo.svg` (void strokes, for light backgrounds), `inverse.svg` (bone strokes, for dark backgrounds, the default in the product), `mono.svg` (`currentColor`), `favicon.svg` (bone mark on a rounded void square, readable at 16px). The Figma file is the source of truth; re-export instead of editing the paths by hand.
+- Mood images in `branding/`, WebP at 1920px (the web app keeps 1600px copies in `apps/web/public/branding/`). The recurring character is a dark, hooded figure, Antibody as a person: black sky, red ground, cold stone. Use them for the landing, social images and talks, never inside the product UI.
+
+  | file | shows | use |
+  | --- | --- | --- |
+  | `monolith.webp` | the figure facing the monolith carved with the Y | README banner, landing hero |
+  | `field.webp` | a giant Y over a field of Ys | landing, launch |
+  | `fork.webp` | a stone path forking into a Y across the red field | how it works |
+  | `gate.webp` | the figure at the foot of the monolith | setup |
+  | `path.webp` | a path between Ys toward the figure | empty states, dashboard |
+  | `cliff.webp` | the figure on a cliff over carved stones | secondary sections |
+  | `impact.webp` | the monolith landing in a cloud of dust | announcements |
+  | `watcher.webp` | the figure from behind, square | avatar, OpenGraph |
 - Whatever draws the mark must stay geometric, flat, two colors at most (bone plus red) and readable at 16px.
 - Wordmark: `antibody`, lowercase, in the text font at weight 600 with tight tracking. Outline it before print use.
 - Never use a literal antibody molecule illustration, a virus, a shield or a robot.

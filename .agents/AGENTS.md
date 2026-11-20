@@ -14,6 +14,7 @@ All project documentation lives in `documentation/`. There is no other source of
 | `documentation/design.md` | Visual system: palette (red means problem, stone means immunity), typography, components, logo, voice, PR style | any UI, copy, image, README or pull request text |
 | `documentation/workflow.md` | Commands, hooks, branches, commits, pull requests, closing out a change | committing or opening a pull request |
 | `documentation/environment.md` | Every environment variable and the one place it belongs, where the models go, `bun dev` | adding or changing a variable, or running locally |
+| `documentation/github-app.md` | The development and production GitHub Apps: description, form, permissions, values, checks, fixes | creating or changing the GitHub App |
 | `documentation/deploy.md` | GitHub App, database, root key, Action release, diagnosis service, web app, first run | deploying or releasing |
 | `documentation/plan.md` | Waves, owners, done criteria | starting a new piece of work |
 

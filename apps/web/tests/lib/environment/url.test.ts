@@ -34,6 +34,10 @@ describe("action reference", () => {
     expect(ACTION_REFERENCE_PATTERN.test(`acme/antibody@${"a".repeat(40)}`)).toBe(true);
   });
 
+  test("an action inside a folder of the repository is accepted", () => {
+    expect(ACTION_REFERENCE_PATTERN.test(`acme/antibody/apps/action@${"a".repeat(40)}`)).toBe(true);
+  });
+
   test("a tag is rejected", () => {
     expect(ACTION_REFERENCE_PATTERN.test("acme/antibody@v1")).toBe(false);
   });

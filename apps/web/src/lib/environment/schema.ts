@@ -8,7 +8,7 @@ import {
 import { isSecureUrl } from "@/lib/environment/url";
 
 export const MINIMUM_SECRET_LENGTH = 32;
-export const ACTION_REFERENCE_PATTERN = /^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/;
+export const ACTION_REFERENCE_PATTERN = /^[\w.-]+\/[\w.-]+(\/[\w.-]+)*@[0-9a-f]{40}$/;
 const ESCAPED_NEWLINE = /\\n/g;
 
 const secureUrlSchema = z

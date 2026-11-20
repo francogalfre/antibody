@@ -49,7 +49,7 @@ Create it at GitHub, Settings, Developer settings, GitHub Apps, **New GitHub App
 | Homepage URL | `http://localhost:3000` |
 | Redirect URI | `http://localhost:3000/api/auth/callback/github` |
 | Allow wildcard matching | off, a wildcard could send tokens to paths you do not control |
-| Expire user authorization tokens | on, Better Auth renews them |
+| User-to-server token expiration (tab Optional features) | on, which is the default. Better Auth renews the tokens. Older forms showed it as "Expire user authorization tokens" |
 | Request user authorization (OAuth) during installation | **off**. When on, GitHub ignores the Setup URL, and the Setup URL is what stores the installation |
 | Enable Device Flow | off |
 | Setup URL | `http://localhost:3000/installation/callback` |
@@ -81,10 +81,11 @@ On the app's settings page, after creating it:
 | what | where | variable |
 | --- | --- | --- |
 | App ID | top of the page, "About" | `GITHUB_APP_ID` |
-| slug | the last part of `github.com/apps/<slug>` | `GITHUB_APP_SLUG` |
+| slug | the app name in lowercase with hyphens. Confirm it with the **Public page** link in the left sidebar: it is the last part of `github.com/apps/<slug>`. A private app returns 404 there when you are signed out | `GITHUB_APP_SLUG` |
 | Client ID | "About" | `GITHUB_CLIENT_ID` |
-| Client secret | **Generate a new client secret**. It is shown once | `GITHUB_CLIENT_SECRET` |
-| Private key | **Generate a private key**. A `.pem` file downloads | `GITHUB_APP_PRIVATE_KEY` |
+| Client secret | General tab, section **Client secrets**, between "About" and "Basic information". **Generate a new client secret**. It is shown once | `GITHUB_CLIENT_SECRET` |
+| Private key | General tab, section **Private keys**, at the very bottom after "IP allow list". **Generate a private key**. A `.pem` file downloads and GitHub keeps no copy | `GITHUB_APP_PRIVATE_KEY` |
+| Permissions | the **Permissions & events** tab in the left sidebar | check them against the table above |
 
 The private key goes on one line, with the line breaks written as `\n`:
 

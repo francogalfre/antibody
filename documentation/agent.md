@@ -13,12 +13,14 @@ Few roles, each with the right model, and Python as the director. Agents never c
 | pipeline | collects, filters authors, deduplicates, groups with embeddings, counts tokens, detects tools | none |
 | reader | turns each new comment or CI failure into a structured `Finding`: problem, location, severity, link. Labels only, never drops a finding | cheap |
 | engineer | with the repo checked out, the memory and the top groups, decides the smallest and strongest harness change and returns a `Patch` | strongest, high reasoning |
-| critic | approves or rejects the patch against the evidence and the memory | mid tier, a different model family from the engineer |
+| reviewer | approves or rejects the patch against the evidence and the memory | a decision model (Jev) when `ANTIBODY_DECISION_KEY` is set, otherwise a mid tier language model from a different family than the engineer |
 | agent under test | in the trial, repeats an old task with and without the change | the team's own coding agent (Claude Code, Codex), headless, with the user's subscription |
-| judge | decides whether the problem came back in the trial | a lint rule or test when one exists, otherwise a cheap model with the original comment as rubric |
+| judge | decides whether the problem came back in the trial | a lint rule or test when one exists. A run no check can decide goes to the decision model when `ANTIBODY_DECISION_KEY` is set, and stays undetermined otherwise |
 | writer | renders the pull request body from the structured outputs | none, a template |
 
-The reader, engineer, critic and judge run on Pydantic AI with the user's OpenRouter or Vercel AI Gateway key. Model names live in a versioned presets file (`economy`, `balanced`, `max`), never in code.
+The reader, engineer, reviewer and judge run on Pydantic AI with the user's OpenRouter or Vercel AI Gateway key. Model names live in a versioned presets file (`economy`, `balanced`, `max`), never in code. The environment can override any role model (`ANTIBODY_READER_MODEL`, `ANTIBODY_ENGINEER_MODEL`, `ANTIBODY_REVIEWER_MODEL`), the provider (`ANTIBODY_MODEL_PROVIDER`) and the preset (`ANTIBODY_MODEL_PRESET`). A model must be named `provider:name` and have a price in `prices.py`, because the budget needs it.
+
+The decision model (`ANTIBODY_DECISION_MODEL`, default `typesafe:jev-latest`, key `ANTIBODY_DECISION_KEY`) answers typed yes or no questions cheaply and never writes text. It is weak on adversarial input, negations and counting, so it is used only where the questions are fixed and the answers are fixed sentences, and never for the reader or the engineer.
 
 ## 2. Modes
 
@@ -65,7 +67,7 @@ Path attacks (`..`, absolute paths, symlinks, case tricks, unicode tricks) are r
 
 ## 5. Engineer tools
 
-Typed Pydantic AI tools, written by us. No Bash, no free filesystem access, no network write. `antibody.agent` cannot import `antibody.github`, `githubkit` or `subprocess`.
+Typed Pydantic AI tools, written by us. No Bash, no free filesystem access, no network write. `antibody.ai` cannot import `antibody.github`, `githubkit` or `subprocess`.
 
 | tool | does |
 | --- | --- |
@@ -82,7 +84,7 @@ The engineer never runs commands itself. `run_check` is executed by the pipeline
 
 ## 6. Agent skills
 
-The engineer's own playbooks are Pydantic AI capabilities loaded on demand (`defer_loading=True`). The base prompt stays small: identity, boundaries, safety and routing. Each skill is a markdown file in `packages/agent/src/antibody/agent/skills/`, one word per name:
+The engineer's own playbooks are Pydantic AI capabilities loaded on demand (`defer_loading=True`). The base prompt stays small: identity, boundaries, safety and routing. Each skill is a markdown file in `packages/ai/src/antibody/ai/skills/`, one word per name:
 
 | skill | covers |
 | --- | --- |
@@ -109,9 +111,11 @@ Fixed sections, in this order: Overview, Stack, Commands, Conventions, Decisions
 
 `.antibody/state.json` is machine state: cursor, groups seen, antibodies created with their measured effect. Only the pipeline edits it.
 
-## 8. The critic
+## 8. The reviewer
 
-The critic checks that the patch:
+The deterministic checks run first, in code: the write allowlist and the risk tier. A patch that fails them is dropped before any reviewer is asked.
+
+The reviewer then checks that the patch:
 
 - addresses the group, not a neighbouring problem
 - uses the strongest viable rung and the smallest change
@@ -119,6 +123,8 @@ The critic checks that the patch:
 - duplicates and contradicts nothing in the harness
 - copies no comment text
 - makes every rule specific and testable
+
+With a decision key the reviewer is `ReviewChecklist`, one yes or no question per item (addresses the group, strongest viable rung, smallest change, consistent with the harness and the memory, specific and testable rules) plus an overall approve. The boolean threshold is 0.7, so a yes has to be earned. A patch is approved only when every answer is yes. The rejection reasons are the fixed sentences of the failed items, never generated text. If the decision service fails, the language model reviewer takes over.
 
 One revision per group at most. A second rejection drops the group for this run, with the reason in the run report.
 
@@ -129,10 +135,10 @@ Optional, opt-in, and only for the best candidate of a run.
 1. Pick a merged pull request from the group and check out its parent commit in two git worktrees.
 2. Apply the patch in one worktree.
 3. Give the team's coding agent the same task (the pull request title and description, never the review comments) three times in each worktree, with tools limited to reading and editing.
-4. The judge checks each result: the lint rule or a test first, a cheap model otherwise.
+4. The judge checks each result: the lint rule or a test first. A result no check can decide stays undetermined, and the `judge` step re-judges it with the decision model when a decision key is set: one yes or no question whose criteria are the original problem, over a short escaped excerpt of the coding agent report.
 5. Report the counts honestly: "3 of 3 without the change repeated the problem, 0 of 3 with it. This is evidence, not proof."
 
-The trial runs in its own job with the coding agent token and no write token.
+The trial runs in its own job with no write token. The `trial` step holds the coding agent token and never the decision key. The `judge` step that follows holds the decision key and never the coding agent token, and runs no repository code.
 
 ## 10. Limits that make it think more and change less
 

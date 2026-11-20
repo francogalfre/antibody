@@ -15,7 +15,7 @@ The repository memory and the machine state kept between runs.
 - Store raw comments, secrets or personal data.
 - Exceed the line budget or rewrite sections it was not asked to edit.
 - Decide whether a path is writable. `.antibody/memory.md` is allowed by `antibody.harness`.
-- Import `antibody.agent`, `antibody.sources`, `antibody.harness` or `antibody.github`.
+- Import `antibody.ai`, `antibody.sources`, `antibody.harness` or `antibody.github`.
 
 ## Layout
 

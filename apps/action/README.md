@@ -7,7 +7,7 @@ The GitHub Action (Docker image) and the optional Typer CLI. It wires the packag
 - `pipeline.py` calls the packages top to bottom: load configuration and memory, collect, group, skip unchanged groups, build case files, run the agent and the reviewer, validate the patch, publish. It holds no logic of its own.
 - CLI: `antibody scan` prints a ranked report of recurring problems with no LLM. `antibody run --dry-run` runs the full pipeline and prints the patch without opening pull requests.
 - `action.yml` and a multi-stage `Dockerfile` that package the run as a Docker action.
-- The user-facing workflow template with jobs `collect` (reads comments, no key, no write), `agent` (has the LLM key, cannot write, returns a patch), `trial` (optional, runs the team's coding agent with no write) and `publish` (no key, never sees raw comments).
+- The user-facing workflow template with jobs `collect` (reads comments, no key, no write), `agent` (has the LLM key, cannot write, returns a patch), `trial` (optional, two steps: `trial` runs the team's coding agent with its token, then `judge` re-judges the undetermined runs with the decision key, never both in one step) and `publish` (no key, never sees raw comments).
 - Two modes: the initial vaccine on the first run (audit the harness and propose the base) and the improvement run every N days.
 - Reports a `RunReport` to the web app API with the GitHub OIDC token, and fetches the model key the same way when the user stored it there.
 - The publish step validates the patch against the write allowlist from `antibody.harness` before opening the pull request.
@@ -17,7 +17,11 @@ The GitHub Action (Docker image) and the optional Typer CLI. It wires the packag
 - `antibody scan --repository owner/name`: ranked recurring problems, no model.
 - `antibody diagnose --repository owner/name`: harness audit and top problems as `Diagnosis` JSON, no model.
 - `antibody run --dry-run` (default): runs the four jobs locally and prints patches and pull request bodies, never writes to GitHub.
-- `antibody step <collect|agent|trial|publish>`: one workflow job, the entry point of the Docker image.
+- `antibody step <collect|agent|trial|judge|publish>`: one workflow job or step, the entry point of the Docker image.
+
+## Environment
+
+Optional overrides read by `overrides/` from the step environment (never from files): `ANTIBODY_MODEL_PROVIDER`, `ANTIBODY_MODEL_PRESET`, `ANTIBODY_READER_MODEL`, `ANTIBODY_ENGINEER_MODEL`, `ANTIBODY_REVIEWER_MODEL` and `ANTIBODY_DECISION_MODEL` (default `typesafe:jev-latest`). Model names are `provider:name`. Keys: `ANTIBODY_MODEL_KEY` and `ANTIBODY_DECISION_KEY`. `antibody run`, `scan`, `diagnose` and `antibody-evals` also load a `.env` file from the current directory first, without overriding variables that are already set. `antibody step` never does.
 
 ## Diagnosis service
 

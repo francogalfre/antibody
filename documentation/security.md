@@ -26,12 +26,12 @@ PR comments are untrusted text. No single job combines all three of: reading unt
 | --------- | ------------------------ | ----------- | --------- | ---------------------------------------------- |
 | `collect` | comments, CI logs        | no          | no        | `contents: read`, `pull-requests: read`, `checks: read`, `actions: read` |
 | `agent`   | collected findings       | yes         | no        | `contents: read`, `id-token: write`, environment `antibody-agent` |
-| `trial`   | the patch, old PR titles | no (coding agent token only) | no | `contents: read`                     |
+| `trial`   | the patch, old PR titles | no (coding agent token in the `trial` step, decision key in the `judge` step, never both) | no | `contents: read`                     |
 | `publish` | the patch artifact only  | no          | yes       | `contents: write`, `pull-requests: write`, `id-token: write` |
 
 - **`collect`** fetches comments and CI failures, drops authors with no relationship to the repo, groups findings with local embeddings, and uploads the result as an artifact. No key, no write.
-- **`agent`** downloads the findings, runs the Pydantic AI agent with the LLM key, and uploads a patch as an artifact. It cannot write to GitHub and never executes repository code. Its `id-token` permission exists only to fetch the model key from the Antibody API, which serves it only to the `antibody-agent` environment of the default branch. Users restrict that environment to the default branch.
-- **`trial`** is optional. It runs the team's coding agent headless on old tasks, with tools limited to reading and editing, never on review comment text. It runs the repository checks and judges with their results only. It holds the coding agent token and nothing else, and cannot write to GitHub.
+- **`agent`** downloads the findings, runs the Pydantic AI agent with the LLM key, and uploads a patch as an artifact. It holds the optional decision key next to the model key. It cannot write to GitHub and never executes repository code. Its `id-token` permission exists only to fetch the model key from the Antibody API, which serves it only to the `antibody-agent` environment of the default branch. Users restrict that environment to the default branch.
+- **`trial`** is optional. It runs the team's coding agent headless on old tasks, with tools limited to reading and editing, never on review comment text. It runs the repository checks and judges with their results only. It holds the coding agent token and nothing else, and cannot write to GitHub. A second step of the same job, `judge`, holds the decision key only: it reads `trial.json`, asks the decision model one fixed yes or no question per undetermined run over an escaped excerpt of the coding agent report, and rewrites the counts. It runs no repository code and no text of a model reaches the pull request. The `trial` step refuses to start when `ANTIBODY_DECISION_KEY` is in its environment, and the coding agent only receives its own token.
 - **`publish`** has no key and never sees raw comments. It downloads the patch, validates it against the write allowlist, recomputes the risk tier, and opens the pull request. Evidence links are built from comment ids, not comment text. Every model-written string in the pull request is neutralized: HTML escaped, links outside this repository removed, mentions broken. Its `id-token` permission only posts the run report.
 
 Top-level `permissions: {}` in the workflow, then each job grants itself only what the table lists. Artifacts are the only channel between jobs.
@@ -52,7 +52,7 @@ Only `schedule` and `workflow_dispatch`. Never `pull_request_target`, `pull_requ
 
 The agent has no Bash, no free filesystem access and no network write. Its only tools read the case file and propose edits that become a patch.
 
-- import-linter forbids `antibody.agent` from importing `antibody.github`, `githubkit` or `subprocess` (see the root `pyproject.toml`). The contract runs in CI through `lint-imports` from the first Python package on (see [plan.md](./plan.md)).
+- import-linter forbids `antibody.ai` from importing `antibody.github`, `githubkit` or `subprocess` (see the root `pyproject.toml`). The contract runs in CI through `lint-imports` from the first Python package on (see [plan.md](./plan.md)).
 - The agent returns a `Patch`. It never applies it.
 
 ## Write allowlist

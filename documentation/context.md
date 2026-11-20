@@ -75,7 +75,7 @@ Comments from authors with no relationship to the repo are ignored. Everything r
 2. **Read.** A cheap model turns each new comment into a structured finding. Each comment is read once.
 3. **Group.** Local embeddings cluster repeated findings. No LLM.
 4. **Engineer.** The strongest model, with the repo checked out, the memory and the top groups, decides the smallest, strongest harness change.
-5. **Critic.** A model from a different family approves or rejects the change.
+5. **Reviewer.** A model from a different family approves or rejects the change.
 6. **Trial (optional).** The team's own coding agent repeats an old task in the runner, with and without the change, to see whether the problem comes back.
 7. **Publish.** One pull request per topic, validated against the write allowlist again.
 8. **Measure.** Later runs check whether the problem stopped, and propose removing rules that do nothing.

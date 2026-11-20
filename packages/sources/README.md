@@ -18,7 +18,7 @@ Per-source parsers that turn raw GitHub models into `Finding` objects, plus the 
 
 - Call GitHub. Raw data arrives through `antibody.github` models in the pipeline.
 - Call an LLM or send text over the network (the embedding model is downloaded once, then runs locally).
-- Import `antibody.agent`, `antibody.harness` or `antibody.memory`.
+- Import `antibody.ai`, `antibody.harness` or `antibody.memory`.
 - Let a parser share state with another parser.
 
 ## Layout

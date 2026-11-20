@@ -43,12 +43,12 @@ Code needs air. Inside a function, one blank line separates each logical step. N
 - Ruff does not add these blank lines. Write them by hand.
 
 ```python
-async def review_patch(request: ReviewRequest) -> CriticVerdict:
+async def review_patch(request: ReviewRequest) -> ReviewVerdict:
     ensure_budget_remains(request.budget)
 
-    agent = Agent(request.critic.model, output_type=CriticVerdict)
+    agent = Agent(request.reviewer.model, output_type=ReviewVerdict)
 
-    limits = build_usage_limits(request.budget, request.critic.prices)
+    limits = build_usage_limits(request.budget, request.reviewer.prices)
 
     try:
         run = await agent.run(render_review_request(request), usage_limits=limits)
@@ -58,7 +58,7 @@ async def review_patch(request: ReviewRequest) -> CriticVerdict:
         raise BudgetExhaustedError from error
 
     usage = run.usage
-    record_spend(request.budget, calculate_cost_in_dollars(usage, request.critic.prices))
+    record_spend(request.budget, calculate_cost_in_dollars(usage, request.reviewer.prices))
 
     return run.output
 ```

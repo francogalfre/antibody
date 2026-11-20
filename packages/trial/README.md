@@ -15,7 +15,7 @@ The optional sandbox trial. It measures whether a proposed harness patch helps, 
 
 - Write to GitHub or hold a write token.
 - Feed review comment text to the coding agent. The task is the old pull request title and description only.
-- Be imported by `antibody.agent`. The agent asks the pipeline, which calls this package.
+- Be imported by `antibody.ai`. The agent asks the pipeline, which calls this package.
 - Report an improvement the counts do not show.
 - Use a shell. Every command is an explicit argument list, its executable checked against an allowlist (`git`, `claude`, `codex`, plus the executables of the repository check commands). Shells, `env`, `sudo` and paths are always refused.
 
@@ -35,7 +35,7 @@ tests/        mirrors the source, plus one real git integration test in tests/in
 ## How the pieces are wired
 
 - The action builds `SubprocessCommandRunner(workspace, build_allowed_executables(check_commands), os.environ)`. The runner forwards only `PATH`, `HOME`, `LANG`, `LC_ALL` and `TMPDIR` from its own environment. GitHub tokens and LLM keys reach a child only through the request's explicit `environment`.
-- `run_trial(runner, judge, request)` needs a `TrialJudge` (async `judge_run`), which lives in `antibody.agent` and is wired by the action. Each run gets a fresh worktree, removed afterwards.
+- `run_trial(runner, judge, request)` needs a `TrialJudge` (async `judge_run`), which lives in `antibody.ai` and is wired by the action. Each run gets a fresh worktree, removed afterwards.
 - `describe_trial_result` produces: "3 of 3 without the change repeated the problem, 0 of 3 with it. This is evidence, not proof."
 
 ## Headless flags and sources

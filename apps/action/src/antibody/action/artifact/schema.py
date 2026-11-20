@@ -23,6 +23,14 @@ class PatchBundle(ContractModel):
     memory_text: str | None = None
 
 
+class UndeterminedRun(ContractModel):
+    result_index: int = Field(ge=0)
+    verdict_index: int = Field(ge=0)
+    report_excerpt: str
+
+
 class TrialBundle(ContractModel):
     results: tuple[TrialResult, ...]
     notes: tuple[str, ...] = ()
+    problem_statement: str = ""
+    undetermined_runs: tuple[UndeterminedRun, ...] = ()

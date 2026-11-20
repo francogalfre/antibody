@@ -12,11 +12,13 @@ from antibody.action.steps.trial.limits import (
 from antibody.action.steps.trial.pick import list_task_pull_request_numbers, select_trial_candidate
 from antibody.action.steps.trial.schema import TaskCommit, TrialCandidate, TrialOutcome
 from antibody.action.steps.trial.task import find_first_task
+from antibody.action.steps.trial.undetermined import describe_problem, list_undetermined_runs
 from antibody.contracts.configuration.schema import AntibodyConfiguration
+from antibody.contracts.group.schema import Group
 from antibody.contracts.report.schema import RunReport
 from antibody.trial.agent.errors import CodingAgentUnavailableError
 from antibody.trial.command.schema import CommandRunner
-from antibody.trial.compare.schema import TrialJudge, TrialRequest
+from antibody.trial.compare.schema import TrialRequest
 from antibody.trial.compare.trial import run_trial
 
 logger = structlog.get_logger()
@@ -47,11 +49,20 @@ def build_trial_request(
 
 
 async def run_guarded_trial(
-    runner: CommandRunner, judge: TrialJudge, request: TrialRequest
+    runner: CommandRunner, judge: CheckTrialJudge, request: TrialRequest, group: Group
 ) -> TrialOutcome:
-    """Run the trial, and say so in the report when the coding agent cannot start."""
+    """Run the trial, and say so in the report when the coding agent cannot start.
+
+    Runs no check could decide are kept with their report for the judge step.
+    """
     try:
-        return TrialOutcome(results=(await run_trial(runner, judge, request),), notes=())
+        result = await run_trial(runner, judge, request)
+        return TrialOutcome(
+            results=(result,),
+            notes=(),
+            problem_statement=describe_problem(group),
+            undetermined_runs=list_undetermined_runs(0, result, judge.report_excerpts),
+        )
 
     except CodingAgentUnavailableError as error:
         logger.warning("trial_coding_agent_unavailable", agent=str(error))
@@ -79,4 +90,4 @@ async def run_selected_trial(
     judge = CheckTrialJudge(runner, commands, candidate.patch)
     request = build_trial_request(context, configuration, candidate, task)
 
-    return await run_guarded_trial(runner, judge, request)
+    return await run_guarded_trial(runner, judge, request, candidate.group)

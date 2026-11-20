@@ -33,6 +33,7 @@ class CheckTrialJudge:
         self.runner = runner
         self.commands = commands
         self.patch = patch
+        self.report_excerpts: list[str] = []
 
     async def judge_run(self, run: RunToJudge) -> JudgeVerdict:
         """Decide from the repository's own check exit status, never from a model.
@@ -40,6 +41,8 @@ class CheckTrialJudge:
         The patch is applied to the unpatched side too, so both sides are judged by the
         same guardrail. Without a matching check the run is undetermined.
         """
+        self.report_excerpts.append(run.agent_report.output_excerpt)
+
         check_kind = CHECK_KIND_BY_RUNG.get(self.patch.rung)
         command = None if check_kind is None else self.commands.get(check_kind)
 

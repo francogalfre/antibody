@@ -40,6 +40,7 @@ apps/web/
     styles/          globals.css, imports the tokens of @antibody/ui
   tests/lib/         bun test, mirrors src/lib
 ```
+
 Primitives (button, input, tabs, dialog, accordion, counter and others) come from `@antibody/ui`.
 
 ## Environment

@@ -153,7 +153,7 @@ Motion explains state changes and never decorates.
   | `field.webp` | a giant Y over a field of Ys | landing, launch |
   | `fork.webp` | a stone path forking into a Y across the red field | how it works |
   | `gate.webp` | the figure at the foot of the monolith | setup |
-  | `path.webp` | a path between Ys toward the figure | empty states, dashboard |
+  | `path.webp` | a path between Ys toward the figure | landing, social images |
   | `cliff.webp` | the figure on a cliff over carved stones | secondary sections |
   | `impact.webp` | the monolith landing in a cloud of dust | announcements |
   | `watcher.webp` | the figure from behind, square | avatar, OpenGraph |

@@ -1,5 +1,6 @@
 import { Button } from "@antibody/ui/button";
-import { Pathway } from "@/app/(dashboard)/components/pathway";
+import { Empty } from "@antibody/ui/empty";
+
 import { listRepositoryRows } from "@/lib/dashboard/queries";
 import { readEnvironment } from "@/lib/environment/read";
 import { buildInstallUrl } from "@/lib/github/install";
@@ -43,7 +44,7 @@ export default async function RepositoriesPage() {
         </Button>
       </div>
       {sections.length === 0 ? (
-        <Pathway message="No installation yet. Install the GitHub App on the repositories you want Antibody to read." />
+        <Empty message="No installation yet. Install the GitHub App on the repositories you want Antibody to read." />
       ) : (
         sections
       )}

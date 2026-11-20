@@ -1,6 +1,6 @@
 # Deploy
 
-How to publish Antibody: the GitHub App, the database, the key store, the diagnosis service, the Action image and the web app. Do the steps in order. Security rules are in [security.md](./security.md), variables in `apps/web/README.md`.
+How to publish Antibody: the GitHub App, the database, the root key, the diagnosis service, the Action image and the web app. Do the steps in order. Security rules are in [security.md](./security.md), variables in `apps/web/README.md`.
 
 ## 1. GitHub App
 
@@ -23,10 +23,10 @@ Create it at GitHub, Settings, Developer settings, GitHub Apps.
 - Create an application role that is neither superuser nor `BYPASSRLS`, grant it the tables, and use it in `DATABASE_URL`. Row level security only protects tenants from a role like this.
 - Run the migrations with the owner role: `DATABASE_URL=<owner url> bun run --filter @antibody/database migration:migrate`.
 
-## 3. Key store
+## 3. Root key
 
-- Create an AWS KMS symmetric key. Give the web app's identity `kms:Encrypt` and `kms:Decrypt` on it, ideally with a condition on the `organization_id` encryption context.
-- Set `KEY_WRAPPER=aws`, `AWS_REGION` and `AWS_KMS_KEY_ID`. `KEY_WRAPPER=local` is refused in production.
+- Generate a root key once with `openssl rand -base64 32` and store it as `ANTIBODY_ROOT_KEY` in Vercel, marked Sensitive. Keep a copy in a password manager: losing it makes every saved model key unreadable.
+- Never reuse the development root key in production.
 
 ## 4. Action image
 

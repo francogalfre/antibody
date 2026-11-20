@@ -50,9 +50,7 @@ Every variable is validated by `src/lib/environment/schema.ts` when it is first 
 | variable                                   | meaning                                                                   |
 | ------------------------------------------ | ------------------------------------------------------------------------- |
 | `DATABASE_URL`                             | Postgres URL, role must not be superuser or `BYPASSRLS`                   |
-| `KEY_WRAPPER`                              | `local` or `aws`                                                          |
-| `LOCAL_ROOT_KEY`                           | `local`: 32 bytes as base64                                               |
-| `AWS_REGION`, `AWS_KMS_KEY_ID`             | `aws`                                                                     |
+| `ANTIBODY_ROOT_KEY`                        | 32 bytes as base64, the root key that wraps every saved model key         |
 | `BETTER_AUTH_SECRET`                       | at least 32 characters                                                    |
 | `BETTER_AUTH_URL`                          | public origin of the app                                                  |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | OAuth credentials of the GitHub App itself (user to server tokens)        |

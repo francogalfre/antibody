@@ -98,7 +98,7 @@ A hard budget in dollars per run, plus per-group token caps, bounds what a hijac
 
 - Sign in with GitHub through Better Auth. Repository access mirrors GitHub: a user sees a repository only while GitHub says they can read it.
 - Tenant isolation by organization with Postgres row level security, tested in CI.
-- API keys use envelope encryption: each key has its own data key, wrapped by a KMS key. Plain keys never reach logs, the frontend (last 4 characters only) or the database.
+- API keys use envelope encryption: each key has its own AES-256-GCM data key, bound to its organization and provider, and the data key is wrapped by a root key that lives only in a Vercel Sensitive environment variable (`ANTIBODY_ROOT_KEY`). A stolen database is useless without that variable. Plain keys never reach logs, the frontend (last 4 characters only) or the database.
 - The Action fetches the key at run time from the Antibody API, authenticated with the GitHub OIDC token of that repository and workflow, uses it and discards it. Users can instead keep the key as a GitHub secret.
 - The Action never holds database credentials. It posts a `RunReport` to the API, authenticated with OIDC, and the API validates it against the contract.
 - Users are told to create keys with a spending limit.

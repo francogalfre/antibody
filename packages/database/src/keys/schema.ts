@@ -1,15 +1,3 @@
-import type {
-  DecryptCommand,
-  DecryptCommandOutput,
-  EncryptCommand,
-  EncryptCommandOutput,
-} from "@aws-sdk/client-kms";
-
-export type KmsClient = {
-  send(command: EncryptCommand): Promise<EncryptCommandOutput>;
-  send(command: DecryptCommand): Promise<DecryptCommandOutput>;
-};
-
 export type EncryptionContext = {
   organizationId: string;
   provider: string;

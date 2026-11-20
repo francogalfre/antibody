@@ -5,13 +5,13 @@ import { describe, expect, test } from "bun:test";
 import { decryptApiKey } from "@antibody/database/keys/decrypt";
 import { encryptApiKey } from "@antibody/database/keys/encrypt";
 import { ENCODING } from "@antibody/database/keys/limits";
-import { createLocalKeyWrapper } from "@antibody/database/keys/local";
+import { createRootKeyWrapper } from "@antibody/database/keys/root";
 
 const PLAIN_API_KEY = "sk-or-v1-abcdef0123456789wxyz";
 const CONTEXT = { organizationId: "organization-a", provider: "openrouter" };
 
 function createWrapper() {
-  return createLocalKeyWrapper(randomBytes(32));
+  return createRootKeyWrapper(randomBytes(32));
 }
 
 describe("api key envelope encryption", () => {

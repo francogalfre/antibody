@@ -6,7 +6,7 @@ Web phase. The Drizzle schema, migrations and row level security for the dashboa
 
 - Users, organizations, memberships, installations, repositories, runs, problems, problem evidence links, pull requests, measurements, embeddings (`vector(384)`), settings and the encrypted model keys.
 - Row level security by organization on every tenant table, enabled and forced, tested in CI.
-- Envelope encryption of keys: a fresh AES-256-GCM data key per key, wrapped by a KMS key behind the `KeyWrapper` interface (AWS KMS in production, a local root key in development and tests). Every wrap and unwrap carries an `EncryptionContext` (organization id and provider), sent to KMS as its encryption context, so a wrapped key cannot be unwrapped for another organization. `KEY_WRAPPER=local` is refused when `NODE_ENV` is `production`.
+- Envelope encryption of keys: a fresh AES-256-GCM data key per key, bound to its organization and provider, wrapped by the root key from `ANTIBODY_ROOT_KEY` behind the `KeyWrapper` interface, so a managed key service can replace it later without changing stored rows.
 - A mirror of what lives in the repository. The repository is the source of truth and the database can be rebuilt from it.
 
 ## Never
@@ -27,7 +27,7 @@ packages/database/
     schema/           one file per table, enums.ts builds Postgres enums from the contracts Zod
     policies/         the organization isolation policy
     client/           connectDatabase and runWithinOrganization
-    keys/             encryptApiKey, decryptApiKey, local and AWS KMS wrappers
+    keys/             encryptApiKey, decryptApiKey and the root key wrapper
     tools/            parseDetectedTools, validates stored tools with the contracts Zod
   tests/              bun test against PGlite, no Docker
 ```
@@ -42,12 +42,10 @@ The Better Auth tables (`users`, `sessions`, `accounts`, `verifications`) are no
 
 ## Environment
 
-| variable                       | when                        |
-| ------------------------------ | --------------------------- |
-| `DATABASE_URL`                 | always                      |
-| `KEY_WRAPPER`                  | `local` or `aws`            |
-| `LOCAL_ROOT_KEY`               | `local`: 32 bytes as base64 |
-| `AWS_REGION`, `AWS_KMS_KEY_ID` | `aws`                       |
+| variable            | when                                                              |
+| ------------------- | ----------------------------------------------------------------- |
+| `DATABASE_URL`      | always                                                            |
+| `ANTIBODY_ROOT_KEY` | 32 bytes as base64, the root key that wraps every saved model key |
 
 ## Commands
 
@@ -57,7 +55,7 @@ The Better Auth tables (`users`, `sessions`, `accounts`, `verifications`) are no
 
 ## Depends on
 
-- Drizzle, postgres.js, `@aws-sdk/client-kms`, zod, `@antibody/contracts` and `@antibody/configuration`.
+- Drizzle, postgres.js, zod, `@antibody/contracts` and `@antibody/configuration`.
 
 ## Done when
 

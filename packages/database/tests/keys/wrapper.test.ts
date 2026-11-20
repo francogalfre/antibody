@@ -1,73 +1,31 @@
 import { describe, expect, test } from "bun:test";
-import { EncryptCommand } from "@aws-sdk/client-kms";
+import { randomBytes } from "node:crypto";
 
-import { createAwsKeyWrapper } from "@antibody/database/keys/aws";
-import { createKeyWrapper, LocalWrapperInProductionError } from "@antibody/database/keys/create";
-
-import type {
-  DecryptCommand,
-  DecryptCommandOutput,
-  EncryptCommandOutput,
-} from "@aws-sdk/client-kms";
+import { createKeyWrapper } from "@antibody/database/keys/create";
 
 import type { KeyWrapperEnvironment } from "@antibody/database/environment/schema";
-import type { KmsClient } from "@antibody/database/keys/schema";
 
 const CONTEXT = { organizationId: "organization-a", provider: "openrouter" };
-const EXPECTED_KMS_CONTEXT = { organization_id: "organization-a", provider: "openrouter" };
 const DATA_KEY = Buffer.from("data-key-bytes");
-const KEY_ID = "arn:key";
-const LOCAL_ENVIRONMENT: KeyWrapperEnvironment = {
-  KEY_WRAPPER: "local",
-  LOCAL_ROOT_KEY: Buffer.alloc(32, 1).toString("base64"),
-};
 
-class FakeKmsClient implements KmsClient {
-  readonly encryptContexts: (Record<string, string> | undefined)[] = [];
-  readonly decryptContexts: (Record<string, string> | undefined)[] = [];
-
-  send(command: EncryptCommand): Promise<EncryptCommandOutput>;
-  send(command: DecryptCommand): Promise<DecryptCommandOutput>;
-  async send(command: EncryptCommand | DecryptCommand) {
-    if (command instanceof EncryptCommand) {
-      this.encryptContexts.push(command.input.EncryptionContext);
-
-      return { $metadata: {}, CiphertextBlob: new Uint8Array(DATA_KEY), KeyId: KEY_ID };
-    }
-
-    this.decryptContexts.push(command.input.EncryptionContext);
-
-    return { $metadata: {}, Plaintext: new Uint8Array(DATA_KEY), KeyId: KEY_ID };
-  }
+function buildEnvironment(): KeyWrapperEnvironment {
+  return { ANTIBODY_ROOT_KEY: randomBytes(32).toString("base64") };
 }
 
-describe("aws key wrapper", () => {
-  test("wrapping sends the encryption context to KMS", async () => {
-    const client = new FakeKmsClient();
+describe("root key wrapper", () => {
+  test("a wrapped data key unwraps to the same bytes", async () => {
+    const wrapper = createKeyWrapper(buildEnvironment());
 
-    await createAwsKeyWrapper(client, KEY_ID).wrap(DATA_KEY, CONTEXT);
+    const wrapped = await wrapper.wrap(DATA_KEY, CONTEXT);
 
-    expect(client.encryptContexts).toEqual([EXPECTED_KMS_CONTEXT]);
+    expect(await wrapper.unwrap(wrapped, CONTEXT)).toEqual(DATA_KEY);
   });
 
-  test("unwrapping sends the encryption context to KMS", async () => {
-    const client = new FakeKmsClient();
+  test("another root key cannot unwrap it", async () => {
+    const wrapped = await createKeyWrapper(buildEnvironment()).wrap(DATA_KEY, CONTEXT);
 
-    await createAwsKeyWrapper(client, KEY_ID).unwrap(
-      { wrappedDataKey: "AAAA", keyId: KEY_ID },
-      CONTEXT,
-    );
+    const otherWrapper = createKeyWrapper(buildEnvironment());
 
-    expect(client.decryptContexts).toEqual([EXPECTED_KMS_CONTEXT]);
-  });
-});
-
-describe("key wrapper selection", () => {
-  test("the local wrapper is refused in production", () => {
-    expect(() => createKeyWrapper(LOCAL_ENVIRONMENT, true)).toThrow(LocalWrapperInProductionError);
-  });
-
-  test("the local wrapper is allowed outside production", () => {
-    expect(() => createKeyWrapper(LOCAL_ENVIRONMENT, false)).not.toThrow();
+    expect(otherWrapper.unwrap(wrapped, CONTEXT)).rejects.toThrow();
   });
 });

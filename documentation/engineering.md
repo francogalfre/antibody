@@ -9,7 +9,7 @@ Updated on 2026-11-19. Every package and app in the layout below exists and pass
 - Python: `contracts`, `github`, `sources`, `harness`, `memory`, `agent`, `trial` and `apps/action` (pipeline steps, CLI, diagnosis service, Docker image).
 - TypeScript: `packages/database` (Drizzle, row level security, encrypted keys) and `apps/web` (sign in, diagnosis, setup pull request, run API, dashboard).
 - `packages/skills` (the setup skill) and `packages/evals` (fixtures and measurements).
-- Not done yet: the final logo files, the deploy (GitHub App, database, KMS, Vercel, the published Action image) and the uninstall webhook.
+- Not done yet: the final logo files, the deploy (GitHub App, database, Vercel, the published Action image) and the uninstall webhook.
 
 [plan.md](./plan.md) lists what gets built next and in which order.
 
@@ -170,3 +170,4 @@ Do not reopen these. Extend what exists.
 - **2026-11-19. Shared fakes live in `testing` modules inside `src`.** pytest runs with `--import-mode=importlib`, so one package's tests cannot import another package's `tests/`. Fakes other packages reuse live in a `testing/` folder (or a `fake.py` module) of the package that owns the Protocol, and never ship behavior.
 - **2026-11-19. Grouping threshold 0.30.** Chosen from the threshold sweep in `packages/evals/README.md`: 0.25 found almost nothing on real review bodies, 0.35 and above chain everything into one group.
 - **2026-11-19. UI primitives live in `packages/ui`.** `apps/web` imports only `@antibody/ui/<component>` for primitives. shadcn registry files (and Animate UI ones, `@animate-ui/primitives-*`) are adapted on install: one component per one-word file, no comments, no assertions, tokens instead of defaults, `MotionConfig reducedMotion="user"`. Web code is grouped by route group (`(marketing)`, `(dashboard)`) with private `components/` and `lib/`, and server features under `src/lib/<domain>/`.
+- **2026-11-20. No AWS: the root key lives in Vercel.** Everything deploys on Vercel, so saved model keys are wrapped by a root key from the `ANTIBODY_ROOT_KEY` Sensitive variable instead of AWS KMS. Each key still has its own data key bound to its organization and provider. The `KeyWrapper` interface stays, so a managed key service can be added later without migrating rows.

@@ -49,8 +49,23 @@ class ModelAssignment:
 
 
 @dataclass(frozen=True)
+class ModelName:
+    prefix: str
+    identifier: str
+
+
+@dataclass(frozen=True)
+class ModelOverrides:
+    reader: str | None = None
+    engineer: str | None = None
+    reviewer: str | None = None
+    decision: str | None = None
+
+
+@dataclass(frozen=True)
 class RoleAssignments:
     reader: ModelAssignment
     engineer: ModelAssignment
     reviewer: ModelAssignment
     judge: ModelAssignment
+    decision: ModelAssignment | None = None

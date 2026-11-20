@@ -20,7 +20,7 @@ from antibody.ai.loop.schema import (
     PatchReady,
 )
 from antibody.ai.reviewer.agent import review_patch
-from antibody.ai.reviewer.schema import ReviewRequest
+from antibody.ai.reviewer.schema import ReviewRequest, ReviewVerdict
 from antibody.contracts.patch.schema import Patch
 
 
@@ -39,11 +39,11 @@ def describe_exhausted_budget(budget: SequentialBudget) -> BudgetExceeded:
 
 
 def recheck_patch(run_input: CaseRunInput, patch: Patch) -> CaseOutcome:
-    """Check an approved patch against the allowlist once more.
+    """Check a patch against the allowlist and its tier once more.
 
     Args:
         run_input: The case run wiring.
-        patch: The patch the reviewer approved.
+        patch: The patch to check.
 
     Returns:
         The ready patch, or a drop when a path or the tier is not valid.
@@ -59,8 +59,29 @@ def recheck_patch(run_input: CaseRunInput, patch: Patch) -> CaseOutcome:
     return PatchReady(patch=patch)
 
 
+async def review_proposal(run_input: CaseRunInput, patch: Patch) -> ReviewVerdict:
+    """Ask the reviewer about a patch that already passed the deterministic checks.
+
+    Args:
+        run_input: The case run wiring.
+        patch: The patch to review.
+
+    Returns:
+        The reviewer verdict.
+    """
+    return await review_patch(
+        ReviewRequest(
+            case_file=run_input.dependencies.case_file,
+            patch=patch,
+            reviewer=run_input.roles.reviewer,
+            budget=run_input.budget,
+            decision=run_input.roles.decision,
+        )
+    )
+
+
 async def judge_proposal(run_input: CaseRunInput, proposal: Proposal) -> CaseOutcome:
-    """Have the reviewer review a proposal.
+    """Check a proposal with code first, then have the reviewer review it.
 
     Args:
         run_input: The case run wiring.
@@ -72,19 +93,17 @@ async def judge_proposal(run_input: CaseRunInput, proposal: Proposal) -> CaseOut
     if isinstance(proposal.output, NoChangeNeeded):
         return proposal.output
 
-    verdict = await review_patch(
-        ReviewRequest(
-            case_file=run_input.dependencies.case_file,
-            patch=proposal.output,
-            reviewer=run_input.roles.reviewer,
-            budget=run_input.budget,
-        )
-    )
+    checked = recheck_patch(run_input, proposal.output)
+
+    if isinstance(checked, PatchDropped):
+        return checked
+
+    verdict = await review_proposal(run_input, proposal.output)
 
     if not verdict.is_approved:
         return PatchDropped(reasons=verdict.reasons)
 
-    return recheck_patch(run_input, proposal.output)
+    return checked
 
 
 async def request_proposal(

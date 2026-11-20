@@ -44,3 +44,15 @@ class JudgeRequest:
     trial_output: str
     judge: ModelAssignment
     budget: SequentialBudget
+
+
+class RepetitionAnswer(ContractModel):
+    is_problem_repeated: bool
+
+
+@dataclass(frozen=True)
+class DecisionJudgeRequest:
+    problem_statement: str
+    report_excerpt: str
+    decision: ModelAssignment
+    budget: SequentialBudget

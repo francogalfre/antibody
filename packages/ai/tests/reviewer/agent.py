@@ -15,7 +15,7 @@ type Step = tuple[str, dict[str, JsonValue]]
 type BuildScriptedModel = Callable[[Sequence[Step]], tuple[FunctionModel, list[list[ModelMessage]]]]
 
 
-async def test_critic_returns_its_verdict_and_sees_the_patch_and_the_memory(
+async def test_reviewer_returns_its_verdict_and_sees_the_patch_and_the_memory(
     case_file: CaseFile, allowed_patch: Patch, build_scripted_model: BuildScriptedModel
 ) -> None:
     verdict = ReviewVerdict(is_approved=False, reasons=("rule is not testable",))

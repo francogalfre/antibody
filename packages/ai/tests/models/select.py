@@ -7,10 +7,13 @@ from pydantic_ai.providers import Provider
 from pydantic_ai.providers.openrouter import OpenRouterProvider
 from pydantic_ai.providers.vercel import VercelProvider
 
-from antibody.ai.budget.exceptions import UnknownModelPriceError
+from antibody.ai.models.exceptions import (
+    UnknownModelPriceError,
+)
 from antibody.ai.models.family import extract_model_family
 from antibody.ai.models.load import load_preset_file
 from antibody.ai.models.price import look_up_model_prices
+from antibody.ai.models.schema import ModelOverrides
 from antibody.ai.models.select import select_role_assignments
 from antibody.contracts.configuration.enums import ModelPreset, ModelProvider
 
@@ -27,7 +30,7 @@ def build_test_provider(provider_name: str) -> Provider[AsyncOpenAI]:
 def test_every_role_resolves_to_a_model_with_a_price(
     model_provider: ModelProvider, model_preset: ModelPreset
 ) -> None:
-    roles = select_role_assignments(model_provider, model_preset)
+    roles = select_role_assignments(model_provider, model_preset, ModelOverrides())
 
     for assignment in (roles.reader, roles.engineer, roles.reviewer, roles.judge):
         assert isinstance(assignment.model, str)
@@ -35,7 +38,9 @@ def test_every_role_resolves_to_a_model_with_a_price(
 
 
 def test_openrouter_names_resolve_to_the_openrouter_model() -> None:
-    roles = select_role_assignments(ModelProvider.OPENROUTER, ModelPreset.BALANCED)
+    roles = select_role_assignments(
+        ModelProvider.OPENROUTER, ModelPreset.BALANCED, ModelOverrides()
+    )
 
     assert isinstance(roles.engineer.model, str)
     model = infer_model(roles.engineer.model, provider_factory=build_test_provider)
@@ -45,7 +50,9 @@ def test_openrouter_names_resolve_to_the_openrouter_model() -> None:
 
 
 def test_vercel_names_resolve_to_a_chat_model() -> None:
-    roles = select_role_assignments(ModelProvider.VERCEL_AI_GATEWAY, ModelPreset.BALANCED)
+    roles = select_role_assignments(
+        ModelProvider.VERCEL_AI_GATEWAY, ModelPreset.BALANCED, ModelOverrides()
+    )
 
     assert isinstance(roles.reviewer.model, str)
     model = infer_model(roles.reviewer.model, provider_factory=build_test_provider)
@@ -55,7 +62,7 @@ def test_vercel_names_resolve_to_a_chat_model() -> None:
 
 
 def test_engineer_thinks_hard_and_the_other_roles_use_defaults() -> None:
-    roles = select_role_assignments(ModelProvider.OPENROUTER, ModelPreset.ECONOMY)
+    roles = select_role_assignments(ModelProvider.OPENROUTER, ModelPreset.ECONOMY, ModelOverrides())
 
     assert roles.engineer.model_settings == {"thinking": "high"}
     assert roles.reader.model_settings is None

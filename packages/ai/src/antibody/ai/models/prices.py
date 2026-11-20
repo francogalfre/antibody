@@ -7,4 +7,5 @@ MODEL_PRICES: dict[str, ModelPrices] = {
     "openai/gpt-6-luna": ModelPrices(0.2, 0.75),
     "openai/gpt-6-sol": ModelPrices(4.0, 15.0),
     "openai/gpt-6.1-sol": ModelPrices(4.0, 15.0),
+    "jev-latest": ModelPrices(0.042, 0.0),
 }

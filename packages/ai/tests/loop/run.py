@@ -167,3 +167,20 @@ async def test_path_that_turns_forbidden_after_approval_is_dropped(
     outcome = await handle_case_file(run_input)
 
     assert outcome == PatchDropped(reasons=(FORBIDDEN_PATH_DROP_REASON,))
+
+
+async def test_a_forbidden_path_is_dropped_before_the_reviewer_is_asked(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    engineer, _ = build_scripted_model([write_step(), submit_step()])
+    reviewer, reviewer_received = build_scripted_model([APPROVED])
+    run_input = make_run_input(engineer, reviewer, 1.0)
+
+    run_input = replace(
+        run_input,
+        dependencies=replace(run_input.dependencies, path_policy=ForbiddingAfterStagingPolicy()),
+    )
+
+    await handle_case_file(run_input)
+
+    assert reviewer_received == []

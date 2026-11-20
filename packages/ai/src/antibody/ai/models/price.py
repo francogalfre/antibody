@@ -1,5 +1,5 @@
-from antibody.ai.budget.exceptions import UnknownModelPriceError
 from antibody.ai.budget.schema import ModelPrices
+from antibody.ai.models.exceptions import UnknownModelPriceError
 from antibody.ai.models.prices import MODEL_PRICES
 
 

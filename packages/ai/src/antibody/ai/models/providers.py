@@ -8,3 +8,6 @@ PROVIDER_PREFIXES: dict[ModelProvider, str] = {
 }
 PRESET_FILE_NAME = "presets.json"
 ENGINEER_MODEL_SETTINGS = ModelSettings(thinking="high")
+MODEL_NAME_SEPARATOR = ":"
+DECISION_MODEL_PREFIX = "typesafe"
+DEFAULT_DECISION_MODEL = "typesafe:jev-latest"

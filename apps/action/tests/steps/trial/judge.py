@@ -2,7 +2,7 @@ from pathlib import Path
 
 from antibody.action.steps.trial.judge import CheckTrialJudge
 from antibody.action.testing.builders import build_group, build_patch
-from antibody.agent.tools.enums import CheckKind
+from antibody.ai.engineer.enums import CheckKind
 from antibody.contracts.patch.enums import GuardrailRung
 from antibody.contracts.patch.schema import Patch
 from antibody.contracts.trial.enums import JudgeMethod

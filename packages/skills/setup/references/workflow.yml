@@ -57,6 +57,7 @@ jobs:
           step: agent
         env:
           ANTIBODY_MODEL_KEY: ${{ secrets.ANTIBODY_MODEL_KEY }}
+          ANTIBODY_DECISION_KEY: ${{ secrets.ANTIBODY_DECISION_KEY }}
           ANTIBODY_API_URL: __ANTIBODY_API_URL__
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -85,6 +86,11 @@ jobs:
           step: trial
         env:
           ANTIBODY_CODING_AGENT_TOKEN: ${{ secrets.ANTIBODY_CODING_AGENT_TOKEN }}
+      - uses: __ANTIBODY_ACTION_REFERENCE__
+        with:
+          step: judge
+        env:
+          ANTIBODY_DECISION_KEY: ${{ secrets.ANTIBODY_DECISION_KEY }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: antibody-trial

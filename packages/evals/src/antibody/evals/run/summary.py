@@ -1,7 +1,7 @@
 from collections import Counter
 
 from antibody.action.steps.agent.outcomes import describe_outcome
-from antibody.agent.outcome.schema import CaseOutcome, PatchReady
+from antibody.ai.loop.schema import CaseOutcome, PatchReady
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.report.enums import GroupOutcomeKind
 from antibody.evals.run.schema import AgentResult, PatchSummary
@@ -10,7 +10,7 @@ from antibody.evals.run.schema import AgentResult, PatchSummary
 def summarize_patches(
     case_files: tuple[CaseFile, ...], outcomes: tuple[CaseOutcome, ...]
 ) -> tuple[PatchSummary, ...]:
-    """Name the paths and the risk tier of every patch the critic approved."""
+    """Name the paths and the risk tier of every patch the reviewer approved."""
     return tuple(
         PatchSummary(
             group_label=case_file.group.label if case_file.group else "",

@@ -42,3 +42,26 @@ def test_the_agent_and_publish_jobs_get_the_api_url_placeholder() -> None:
 
 def test_the_setup_skill_carries_the_same_template() -> None:
     assert SKILL_COPY == TEMPLATE
+
+
+def test_the_decision_key_never_shares_a_step_with_the_coding_agent_token() -> None:
+    steps = read_job("trial").split("      - uses: ")[1:]
+
+    assert any("step: judge" in step and "ANTIBODY_DECISION_KEY" in step for step in steps)
+    assert not any(
+        "ANTIBODY_DECISION_KEY" in step and "ANTIBODY_CODING_AGENT_TOKEN" in step for step in steps
+    )
+
+
+def test_the_trial_step_runs_before_the_judge_step() -> None:
+    trial = read_job("trial")
+
+    assert trial.index("step: trial") < trial.index("step: judge")
+    assert trial.index("step: judge") < trial.index("antibody-trial")
+
+
+def test_only_the_agent_and_trial_jobs_hold_the_decision_key() -> None:
+    for name in ("collect", "publish"):
+        assert "ANTIBODY_DECISION_KEY" not in read_job(name)
+
+    assert "ANTIBODY_DECISION_KEY" in read_job("agent")

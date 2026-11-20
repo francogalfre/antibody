@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from antibody.agent.tools.schema import HarnessEntry, HarnessInventory
+from antibody.ai.engineer.schema import HarnessEntry, HarnessInventory
 from antibody.harness.detect.tools import detect_tools
 from antibody.harness.inventory.scan import scan_harness_files
 

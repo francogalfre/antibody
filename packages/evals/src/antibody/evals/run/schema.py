@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from pydantic import Field
 
-from antibody.agent.preset.schema import RoleAssignments
+from antibody.ai.models.schema import RoleAssignments
 from antibody.contracts.base.model import ContractModel
 from antibody.contracts.configuration.enums import ModelPreset, ModelProvider
 from antibody.contracts.harness.enums import RiskTier

@@ -3,9 +3,9 @@ from datetime import datetime
 from pathlib import Path
 
 from antibody.action.artifact.schema import CollectedFindings
-from antibody.agent.budget.schema import SequentialBudget
-from antibody.agent.outcome.schema import CaseOutcome
-from antibody.agent.preset.schema import RoleAssignments
+from antibody.ai.budget.schema import SequentialBudget
+from antibody.ai.loop.schema import CaseOutcome
+from antibody.ai.models.schema import RoleAssignments
 from antibody.contracts.audit.schema import HarnessAudit
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.configuration.enums import SupportedAgent

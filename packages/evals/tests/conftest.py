@@ -6,8 +6,8 @@ from pydantic import JsonValue
 from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
-from antibody.agent.budget.schema import ModelPrices
-from antibody.agent.preset.schema import ModelAssignment, RoleAssignments
+from antibody.ai.budget.schema import ModelPrices
+from antibody.ai.models.schema import ModelAssignment, RoleAssignments
 from antibody.contracts.finding.enums import FindingOrigin, FindingSource
 from antibody.contracts.finding.schema import Finding
 from antibody.contracts.harness.enums import HarnessFileKind
@@ -61,14 +61,14 @@ def build_model() -> BuildModel:
 
 @pytest.fixture
 def make_roles() -> Callable[[FunctionModel, FunctionModel], RoleAssignments]:
-    def make(engineer: FunctionModel, critic: FunctionModel) -> RoleAssignments:
+    def make(engineer: FunctionModel, reviewer: FunctionModel) -> RoleAssignments:
         engineer_assignment = ModelAssignment(model=engineer, prices=TEST_PRICES)
-        critic_assignment = ModelAssignment(model=critic, prices=TEST_PRICES)
+        critic_assignment = ModelAssignment(model=reviewer, prices=TEST_PRICES)
 
         return RoleAssignments(
             reader=engineer_assignment,
             engineer=engineer_assignment,
-            critic=critic_assignment,
+            reviewer=critic_assignment,
             judge=engineer_assignment,
         )
 

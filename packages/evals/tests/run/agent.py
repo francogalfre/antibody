@@ -3,9 +3,9 @@ from collections.abc import Callable, Sequence
 from pydantic import JsonValue
 from pydantic_ai.models.function import FunctionModel
 
-from antibody.agent.critic.schema import CriticVerdict
-from antibody.agent.preset.schema import RoleAssignments
-from antibody.agent.tools.schema import NoChangeReason, Submission
+from antibody.ai.engineer.schema import NoChangeReason, Submission
+from antibody.ai.models.schema import RoleAssignments
+from antibody.ai.reviewer.schema import ReviewVerdict
 from antibody.contracts.configuration.enums import ModelPreset, ModelProvider
 from antibody.contracts.harness.enums import RiskTier
 from antibody.contracts.patch.enums import GuardrailRung, PatchAction
@@ -24,7 +24,7 @@ type MakeRoles = Callable[[FunctionModel, FunctionModel], RoleAssignments]
 
 
 def verdict_step(*, is_approved: bool) -> Step:
-    verdict = CriticVerdict(is_approved=is_approved, reasons=("reviewed",))
+    verdict = ReviewVerdict(is_approved=is_approved, reasons=("reviewed",))
 
     return (OUTPUT_STEP_NAME, verdict.model_dump(mode="json"))
 
@@ -62,8 +62,8 @@ async def test_report_counts_a_ready_patch_and_a_no_change(
     make_roles: MakeRoles,
 ) -> None:
     engineer = build_model([write_step(), submit_step(), decline_step()])
-    critic = build_model([verdict_step(is_approved=True)])
-    request = AgentRunRequest(keyword_embedder, make_roles(engineer, critic), 1.0, 2)
+    reviewer = build_model([verdict_step(is_approved=True)])
+    request = AgentRunRequest(keyword_embedder, make_roles(engineer, reviewer), 1.0, 2)
 
     result = await run_agent(tiny_fixture, request)
 
@@ -84,8 +84,8 @@ async def test_report_counts_a_patch_dropped_by_the_critic(
     make_roles: MakeRoles,
 ) -> None:
     engineer = build_model([write_step(), submit_step()])
-    critic = build_model([verdict_step(is_approved=False)])
-    request = AgentRunRequest(keyword_embedder, make_roles(engineer, critic), 1.0, 1)
+    reviewer = build_model([verdict_step(is_approved=False)])
+    request = AgentRunRequest(keyword_embedder, make_roles(engineer, reviewer), 1.0, 1)
 
     result = await run_agent(tiny_fixture, request)
 
@@ -102,8 +102,8 @@ async def test_report_counts_a_stopped_budget(
     make_roles: MakeRoles,
 ) -> None:
     engineer = build_model([decline_step()])
-    critic = build_model([verdict_step(is_approved=True)])
-    request = AgentRunRequest(keyword_embedder, make_roles(engineer, critic), 0.0, 2)
+    reviewer = build_model([verdict_step(is_approved=True)])
+    request = AgentRunRequest(keyword_embedder, make_roles(engineer, reviewer), 0.0, 2)
 
     result = await run_agent(tiny_fixture, request)
 
@@ -118,8 +118,8 @@ async def test_table_lists_patch_paths_with_their_tier(
     make_roles: MakeRoles,
 ) -> None:
     engineer = build_model([write_step(), submit_step()])
-    critic = build_model([verdict_step(is_approved=True)])
-    request = AgentRunRequest(keyword_embedder, make_roles(engineer, critic), 1.0, 1)
+    reviewer = build_model([verdict_step(is_approved=True)])
+    request = AgentRunRequest(keyword_embedder, make_roles(engineer, reviewer), 1.0, 1)
     result = await run_agent(tiny_fixture, request)
 
     report = AgentReport(

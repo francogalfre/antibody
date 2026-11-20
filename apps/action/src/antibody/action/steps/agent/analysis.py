@@ -1,7 +1,7 @@
 from antibody.action.steps.agent.limits import REJECTED_TOPIC_REASON
 from antibody.action.steps.agent.schema import Analysis, AnalysisRequest
-from antibody.agent.reader.interpret import interpret_findings
-from antibody.agent.reader.schema import ReaderRequest
+from antibody.ai.reader.agent import interpret_findings
+from antibody.ai.reader.schema import ReaderRequest
 from antibody.contracts.finding.schema import Finding
 from antibody.contracts.group.schema import Group
 from antibody.contracts.report.enums import GroupOutcomeKind

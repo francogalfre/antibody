@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from antibody.agent.tools.enums import CheckKind
+from antibody.ai.engineer.enums import CheckKind
 from antibody.harness.inventory.read import read_regular_text_file
 from antibody.harness.manifest.node import parse_package_manifest
 

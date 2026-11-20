@@ -6,7 +6,7 @@ Fixtures from real public repositories, anonymized, used to measure grouping and
 
 - Store recorded review comments with their harness files and the problems a human expects.
 - Measure how well the grouping finds those problems (precision and recall of finding pairs).
-- Run the engineer and the critic on the top groups with a real model and report groups fixed, dropped, no change needed, budget exceeded, cost and patch paths with risk tiers.
+- Run the engineer and the reviewer on the top groups with a real model and report groups fixed, dropped, no change needed, budget exceeded, cost and patch paths with risk tiers.
 - Keep fixtures reproducible so a change to the prompt, the threshold or the preset can be compared.
 
 ## Never
@@ -66,4 +66,4 @@ Pairs are every two findings of one group. Precision is the share of predicted p
 
 ## Depends on
 
-- `antibody.contracts`, `antibody.sources`, `antibody.harness`, `antibody.agent` and `antibody.action` (it reuses the action's case builders and tools wiring).
+- `antibody.contracts`, `antibody.sources`, `antibody.harness`, `antibody.ai` and `antibody.action` (it reuses the action's case builders and tools wiring).

@@ -21,7 +21,12 @@ async def run_trial_step(context: StepContext) -> TrialBundle:
     if configuration.is_trial_enabled:
         outcome = await run_selected_trial(context, configuration, patch_bundle.report)
 
-    trial_bundle = TrialBundle(results=outcome.results, notes=outcome.notes)
+    trial_bundle = TrialBundle(
+        results=outcome.results,
+        notes=outcome.notes,
+        problem_statement=outcome.problem_statement,
+        undetermined_runs=outcome.undetermined_runs,
+    )
     write_artifact(context.checkout_directory, TRIAL_FILE_NAME, trial_bundle)
 
     return trial_bundle

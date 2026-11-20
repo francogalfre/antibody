@@ -79,7 +79,7 @@ Only the root `pyproject.toml` and `package.json` are read for strictness and ch
 
 - Write files itself. It only answers whether a path may be written, and at which tier.
 - Look up skills in third-party registries. Antibody writes its own repository skills.
-- Import `antibody.agent`, `antibody.sources`, `antibody.memory` or `antibody.github`.
+- Import `antibody.ai`, `antibody.sources`, `antibody.memory` or `antibody.github`.
 
 ## Depends on
 

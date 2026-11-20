@@ -6,8 +6,8 @@ from typing import Annotated
 import typer
 
 from antibody.action.steps.agent.key import export_model_key
-from antibody.agent.preset.select import select_role_assignments
 from antibody.contracts.configuration.enums import ModelPreset, ModelProvider
+from antibody.evals.cli.roles import select_roles_from_environment
 from antibody.evals.fixture.limits import FIXTURES_DIRECTORY
 from antibody.evals.fixture.names import list_fixture_directories
 from antibody.evals.report.render import render_agent_table, render_grouping_table
@@ -41,16 +41,20 @@ def agent(
         float, typer.Option("--budget-in-dollars", min=0.01, help="Dollars each fixture may spend.")
     ],
     model_key: Annotated[str, typer.Option(envvar=MODEL_KEY_VARIABLE, help="Model gateway key.")],
-    model_provider: ModelProvider = ModelProvider.OPENROUTER,
-    model_preset: ModelPreset = ModelPreset.ECONOMY,
+    model_provider: Annotated[
+        ModelProvider, typer.Option(envvar="ANTIBODY_MODEL_PROVIDER")
+    ] = ModelProvider.OPENROUTER,
+    model_preset: Annotated[
+        ModelPreset, typer.Option(envvar="ANTIBODY_MODEL_PRESET")
+    ] = ModelPreset.ECONOMY,
     output: OutputOption = None,
 ) -> None:
-    """Run the engineer and the critic with a real model. This spends money, up to the budget."""
+    """Run the engineer and the reviewer with a real model. This spends money, up to the budget."""
     export_model_key(model_provider, model_key, os.environ)
 
     request = AgentRunRequest(
         embedder=FastEmbedEmbedder(),
-        roles=select_role_assignments(model_provider, model_preset),
+        roles=select_roles_from_environment(model_provider, model_preset),
         budget_in_dollars=budget_in_dollars,
         groups_per_fixture=DEFAULT_GROUPS_PER_FIXTURE,
     )

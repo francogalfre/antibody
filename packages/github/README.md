@@ -18,7 +18,7 @@ The GitHub client. It authenticates, collects raw data and publishes branches an
 
 - Parse comment bodies. That belongs to `antibody.sources`.
 - Decide which paths are writable. That belongs to `antibody.harness`.
-- Be imported by `antibody.agent`. Only this package imports githubkit.
+- Be imported by `antibody.ai`. Only this package imports githubkit.
 - Import any repo package other than `antibody.contracts`.
 
 ## Layout

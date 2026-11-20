@@ -24,7 +24,7 @@ members = [
   "packages/sources",
   "packages/harness",
   "packages/memory",
-  "packages/agent",
+  "packages/ai",
   "packages/trial",
   "packages/evals",
   "apps/action",
@@ -36,7 +36,7 @@ antibody-github = { workspace = true }
 antibody-sources = { workspace = true }
 antibody-harness = { workspace = true }
 antibody-memory = { workspace = true }
-antibody-agent = { workspace = true }
+antibody-ai = { workspace = true }
 antibody-trial = { workspace = true }
 antibody-evals = { workspace = true }
 antibody-action = { workspace = true }
@@ -96,24 +96,24 @@ type = "layers"
 containers = ["antibody"]
 layers = [
   "(action)",
-  "(agent)",
+  "(ai)",
   "(sources) | (harness) | (memory)",
   "(github) | (trial)",
   "contracts",
 ]
 
 [[tool.importlinter.contracts]]
-name = "The agent has no hands"
+name = "The AI package has no hands"
 type = "forbidden"
-source_modules = ["antibody.agent"]
+source_modules = ["antibody.ai"]
 forbidden_modules = ["antibody.github", "githubkit", "subprocess"]
 allow_indirect_imports = false
 
 [[tool.importlinter.contracts]]
-name = "The agent does not know the trial"
+name = "The AI package does not know the trial"
 type = "layers"
 containers = ["antibody"]
 layers = [
   "(trial)",
-  "agent",
+  "ai",
 ]

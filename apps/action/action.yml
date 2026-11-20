@@ -4,7 +4,7 @@ author: Antibody
 
 inputs:
   step:
-    description: The workflow job to run, one of collect, agent, trial or publish.
+    description: The workflow job to run, one of collect, agent, trial, judge or publish.
     required: true
 
 runs:

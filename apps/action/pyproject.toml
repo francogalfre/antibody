@@ -9,7 +9,7 @@ dependencies = [
   "antibody-sources",
   "antibody-harness",
   "antibody-memory",
-  "antibody-agent",
+  "antibody-ai",
   "antibody-trial",
   "httpx==0.28.1",
   "ruamel-yaml==0.19.1",

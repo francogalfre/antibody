@@ -5,7 +5,7 @@ from antibody.action.adapters.limits import (
     SEARCH_FILES_MAX_COUNT,
     SEARCH_HITS_MAX_COUNT,
 )
-from antibody.agent.tools.schema import SearchHit
+from antibody.ai.engineer.schema import SearchHit
 from antibody.harness.allowlist.secret import is_path_secret
 from antibody.harness.inventory.read import read_regular_text_file
 from antibody.harness.inventory.walk import list_relative_file_paths

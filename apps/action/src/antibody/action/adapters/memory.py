@@ -1,4 +1,4 @@
-from antibody.agent.tools.schema import MemoryRevision
+from antibody.ai.engineer.schema import MemoryRevision
 from antibody.contracts.memory.enums import MemorySectionName
 from antibody.contracts.memory.schema import MemoryFile
 from antibody.memory.file.edit import replace_section_lines

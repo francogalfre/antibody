@@ -1,7 +1,7 @@
 import pytest
 
 from antibody.action.adapters.checker import RefusingCheckRunner
-from antibody.agent.tools.enums import CheckKind
+from antibody.ai.engineer.enums import CheckKind
 
 
 @pytest.mark.parametrize("check_kind", list(CheckKind))

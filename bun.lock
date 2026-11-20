@@ -50,8 +50,8 @@
         "tailwindcss": "4.3.5",
       },
     },
-    "packages/agent": {
-      "name": "@antibody/agent",
+    "packages/ai": {
+      "name": "@antibody/ai",
       "version": "0.0.0",
     },
     "packages/configuration": {
@@ -135,7 +135,7 @@
 
     "@antibody/action": ["@antibody/action@workspace:apps/action"],
 
-    "@antibody/agent": ["@antibody/agent@workspace:packages/agent"],
+    "@antibody/ai": ["@antibody/ai@workspace:packages/ai"],
 
     "@antibody/configuration": ["@antibody/configuration@workspace:packages/configuration"],
 

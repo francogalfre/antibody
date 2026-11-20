@@ -8,7 +8,7 @@
 
 <br />
 <div align="center">
-  <img src="branding/monolith.webp" alt="A hooded figure facing a monolith carved with the antibody Y" width="100%">
+  <img src="branding/banner/banner.webp" alt="A giant stone antibody Y rising over a red field of smaller Ys" width="100%">
 
   <p align="center">
     <br />

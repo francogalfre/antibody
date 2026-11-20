@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "uv run antibody serve --environment-directory ../web --port 8000",
     "lint": "uv run ruff check src tests",
     "format": "uv run ruff format src tests",
     "check:format": "uv run ruff format --check src tests",

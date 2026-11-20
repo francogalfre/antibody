@@ -4,16 +4,18 @@ from pathlib import Path
 import typer
 
 from antibody.action.cli.commands import diagnose, run, scan, step
+from antibody.action.cli.serve import serve
 from antibody.action.dotenv.load import load_dotenv_file
 from antibody.github.transport.errors import GitHubRequestError, TransientGitHubError
 
 FAILURE_EXIT_CODE = 1
 STEP_COMMAND_NAME = "step"
+SERVE_COMMAND_NAME = "serve"
 
 
 def load_local_environment(context: typer.Context) -> None:
     """Load the .env file of the current directory for local commands, never for a workflow step."""
-    if context.invoked_subcommand != STEP_COMMAND_NAME:
+    if context.invoked_subcommand not in (STEP_COMMAND_NAME, SERVE_COMMAND_NAME):
         load_dotenv_file(Path.cwd(), os.environ)
 
 
@@ -25,6 +27,7 @@ def build_app() -> typer.Typer:
     app.command("diagnose")(diagnose)
     app.command("run")(run)
     app.command("step")(step)
+    app.command("serve")(serve)
 
     return app
 

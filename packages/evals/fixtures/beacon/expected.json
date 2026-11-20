@@ -1,0 +1,74 @@
+{
+  "problems": [
+    {
+      "label": "Untranslated strings in locale files",
+      "finding_ids": [
+        "finding-060",
+        "finding-074",
+        "finding-075",
+        "finding-076",
+        "finding-077",
+        "finding-078",
+        "finding-133",
+        "finding-134",
+        "finding-135",
+        "finding-136"
+      ]
+    },
+    {
+      "label": "User docs omit prerequisites and limits",
+      "finding_ids": [
+        "finding-068",
+        "finding-071",
+        "finding-072",
+        "finding-073",
+        "finding-087",
+        "finding-088",
+        "finding-094",
+        "finding-106",
+        "finding-137"
+      ]
+    },
+    {
+      "label": "Tests that bypass the code they claim to cover",
+      "finding_ids": [
+        "finding-006",
+        "finding-037",
+        "finding-040",
+        "finding-048",
+        "finding-084",
+        "finding-116",
+        "finding-120",
+        "finding-124",
+        "finding-145"
+      ]
+    },
+    {
+      "label": "Concurrent writes and initialization without serialization",
+      "finding_ids": [
+        "finding-014",
+        "finding-021",
+        "finding-044",
+        "finding-054",
+        "finding-103",
+        "finding-105",
+        "finding-127"
+      ]
+    },
+    {
+      "label": "Incomplete pagination and truncated reads",
+      "finding_ids": ["finding-096", "finding-097", "finding-099", "finding-126"]
+    },
+    {
+      "label": "Failure paths that leave partial state behind",
+      "finding_ids": [
+        "finding-010",
+        "finding-011",
+        "finding-026",
+        "finding-038",
+        "finding-045",
+        "finding-104"
+      ]
+    }
+  ]
+}

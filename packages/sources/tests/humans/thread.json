@@ -1,0 +1,27 @@
+{
+  "id": "PRRT_kwDOAcme05",
+  "isResolved": false,
+  "isOutdated": false,
+  "path": "src/cart/total.py",
+  "line": 41,
+  "comments": {
+    "nodes": [
+      {
+        "id": "PRRC_kwDOAcme05",
+        "author": { "login": "maintainer-one", "__typename": "User" },
+        "authorAssociation": "MEMBER",
+        "body": "We never log inside the pricing module. Please use the injected logger and an event name instead of print.",
+        "createdAt": "2026-11-12T09:30:00Z",
+        "url": "https://github.com/acme/widgets/pull/11#discussion_r1005"
+      },
+      {
+        "id": "PRRC_kwDOAcme06",
+        "author": { "login": "contributor-two", "__typename": "User" },
+        "authorAssociation": "CONTRIBUTOR",
+        "body": "Done, thanks for the catch in this thread.",
+        "createdAt": "2026-11-12T09:40:00Z",
+        "url": "https://github.com/acme/widgets/pull/11#discussion_r1006"
+      }
+    ]
+  }
+}

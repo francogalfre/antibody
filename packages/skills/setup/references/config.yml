@@ -1,0 +1,8 @@
+version: 1
+supported_agents: __ANTIBODY_SUPPORTED_AGENTS__
+frequency_in_days: __ANTIBODY_FREQUENCY_IN_DAYS__
+model_provider: __ANTIBODY_MODEL_PROVIDER__
+model_preset: __ANTIBODY_MODEL_PRESET__
+budget_in_dollars_per_run: __ANTIBODY_BUDGET_IN_DOLLARS__
+is_trial_enabled: __ANTIBODY_TRIAL_ENABLED__
+is_dry_run: false

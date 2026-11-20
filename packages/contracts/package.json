@@ -4,15 +4,18 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./audit": "./zod/audit.ts",
     "./case": "./zod/case.ts",
     "./configuration": "./zod/configuration.ts",
+    "./diagnosis": "./zod/diagnosis.ts",
     "./finding": "./zod/finding.ts",
     "./group": "./zod/group.ts",
     "./harness": "./zod/harness.ts",
     "./memory": "./zod/memory.ts",
     "./patch": "./zod/patch.ts",
     "./report": "./zod/report.ts",
-    "./state": "./zod/state.ts"
+    "./state": "./zod/state.ts",
+    "./trial": "./zod/trial.ts"
   },
   "scripts": {
     "generate": "uv run python -m antibody.contracts.export.run && bun generate.ts && oxfmt --config ../configuration/oxfmt.json --write schema zod",

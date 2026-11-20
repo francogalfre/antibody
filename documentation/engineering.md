@@ -4,13 +4,12 @@ Repo-wide architecture and stack. Code-level rules (naming, docstrings, imports,
 
 ## Current state of the repo
 
-Scaffold only, created on 2026-11-16. What exists:
+Updated on 2026-11-19. Every package and app in the layout below exists and passes the full gate:
 
-- Root tooling: Bun workspaces, Turborepo, Oxlint with the vendored anti-slop plugin, Oxfmt, Lefthook, commitlint, the uv workspace root with Ruff, pyright, pytest and import-linter configured.
-- `packages/configuration`: shared tsconfig, Oxlint, Oxfmt and commitlint config.
-- `tools/oxlint/anti-slop`: the vendored Oxlint plugin.
-- `documentation/`, the agent harness (`.agents/`, `.claude/`), GitHub templates and the CI workflow.
-- One `README.md` per planned app and package that states what it will own. No product code yet.
+- Python: `contracts`, `github`, `sources`, `harness`, `memory`, `agent`, `trial` and `apps/action` (pipeline steps, CLI, diagnosis service, Docker image).
+- TypeScript: `packages/database` (Drizzle, row level security, encrypted keys) and `apps/web` (sign in, diagnosis, setup pull request, run API, dashboard).
+- `packages/skills` (the setup skill) and `packages/evals` (fixtures and measurements).
+- Not done yet: the final logo files, the deploy (GitHub App, database, Vercel, the published Action image) and the uninstall webhook.
 
 [plan.md](./plan.md) lists what gets built next and in which order.
 
@@ -41,17 +40,18 @@ Versions are pinned exactly. Bun refuses packages younger than 7 days (`minimumR
 ```text
 apps/
   action/          GitHub Action (Docker image) and the optional CLI, Python
-  web/             landing, sign in, diagnosis, guided setup and dashboard, Next.js, deployed on Vercel
+  web/             Next.js on Vercel: app/(marketing) and app/(dashboard) route groups with their own components, lib/ by domain, utils/, styles/
 packages/
   contracts/       Pydantic models, exported JSON Schema, generated Zod types
   github/          GitHub client: GraphQL collection, branches, pull requests
   sources/         collectors and parsers: coderabbit, greptile, copilot, humans, ci
   harness/         harness inventory, tool detection, audit and score, write allowlist with risk tiers
   memory/          .antibody/memory.md and .antibody/state.json
-  agent/           Pydantic AI roles: reader, engineer, critic, judge, tools, skills, model presets
+  ai/              Pydantic AI roles, one folder each (reader, engineer, reviewer, judge), plus models, budget, safety, skills and loop
   trial/           sandbox trial: git worktrees, headless coding agent, run checks
   database/        Drizzle schema, migrations and row level security (web phase)
   configuration/   shared tsconfig, Oxlint, Oxfmt, commitlint config
+  ui/              @antibody/ui: shadcn and Animate UI primitives, design tokens, one component per file
   skills/          the setup-antibody skill for coding agents
   evals/           fixtures from real public repos to measure the agent
 tools/
@@ -104,14 +104,14 @@ packages/harness/
 Enforced by import-linter contracts in the root `pyproject.toml`. Higher layers import lower layers, never the reverse:
 
 1. `antibody.action` wires everything.
-2. `antibody.agent`.
+2. `antibody.ai`.
 3. `antibody.sources`, `antibody.harness`, `antibody.memory`, independent of each other.
 4. `antibody.github`, `antibody.trial`.
 5. `antibody.contracts`, which imports nothing from the repo.
 
 Extra rules:
 
-- `antibody.agent` never imports `antibody.github`, `antibody.trial`, `githubkit` or `subprocess`. The agent cannot write to GitHub or run commands. Its `run_check` tool asks the pipeline, which calls `antibody.trial`. See [security.md](./security.md).
+- `antibody.ai` never imports `antibody.github`, `antibody.trial`, `githubkit` or `subprocess`. The agent cannot write to GitHub or run commands. Its `run_check` tool asks the pipeline, and the pipeline never executes repository code in the agent job. See [security.md](./security.md).
 - Only `antibody.trial` imports `subprocess`, and only to run git, the repo's own check commands and the coding agent CLI inside the runner.
 - Only `antibody.github` imports `githubkit`. Only `antibody.sources` parses comment bodies. Only `antibody.harness` decides which paths are writable. One place owns each concept.
 - A module wraps at most one external library. If a feature needs two (an HTTP call and YAML parsing), it is two modules.
@@ -128,7 +128,7 @@ Pydantic models in `packages/contracts` are the single source of truth for every
 
 ## The pipeline
 
-`apps/action/src/antibody/action/pipeline.py` is a short file that calls the packages in order and reads top to bottom: load configuration and memory, collect, group, skip unchanged groups, build case files, run the reader, the engineer and the critic, optionally run the trial, validate the patch, publish, report. Each step is one function call into a package. No logic lives in the pipeline file itself.
+`apps/action/src/antibody/action/pipeline.py` is a short file that calls the packages in order and reads top to bottom: load configuration and memory, collect, group, skip unchanged groups, build case files, run the reader, the engineer and the reviewer, optionally run the trial, validate the patch, publish, report. Each step is one function call into a package. No logic lives in the pipeline file itself.
 
 The run is split into GitHub Actions jobs (`collect`, `agent`, optional `trial`, `publish`) with different permissions. The split is described in [security.md](./security.md).
 
@@ -144,18 +144,34 @@ Do not reopen these. Extend what exists.
 - **2026-11-16. The anti-slop plugin is vendored from yunta, not tulocal.** tulocal's copy imports `.js` files that do not exist and never loaded. yunta's copy imports `.ts` and was verified to report errors on this repo.
 - **2026-11-16. Python tool config lives in the root `pyproject.toml`.** It is required at the root for the uv workspace anyway, and every Python tool discovers it there.
 - **2026-11-16. Python test files are one word and mirror the source.** pytest collects every `*.py` under `tests/` with `--import-mode=importlib`, so two packages can both have `tests/check.py`.
-- **2026-11-16. `apps/web` has no workspace entry yet.** Only its README exists. A workspace is created when the web phase starts (phase 5 in [plan.md](./plan.md)).
+- **2026-11-16. `apps/web` has no workspace entry yet.** Superseded on 2026-11-19: the workspace exists.
 - **2026-11-16. Everything code-related lives in `packages/`.** The setup skill is `packages/skills` and the agent fixtures are `packages/evals`, so the root has no extra top-level folders.
 - **2026-11-16. Docstrings only on functions.** No module, class or package docstrings, so files stay short and the names carry the meaning. Ruff ignores `D100`, `D101`, `D104`, `D105`, `D106` and `D107`. This replaces the three-part module docstring from the first plan.
 - **2026-11-16. Enums live in `enums.py`.** Each feature keeps its enums next to `schema.py`, never inside it.
 - **2026-11-16. No pull requests before the user reviews the code.** An agent finishes the work, runs the checks, and stops. It opens a pull request only after the user has read the code and said yes.
 - **2026-11-18. The product scope is the whole harness, not only instruction files.** Lint, types, boundaries, verification, hooks and CI checks are in scope, ordered by the guardrail ladder in [agent.md](./agent.md). Hooks and CI ship in separate sensitive pull requests. Product code never.
-- **2026-11-18. Roles with different models.** Reader (cheap), engineer (strongest), critic (different family), judge (deterministic first). Programmatic hand-off from the pipeline, agents never call each other. Models come from OpenRouter or Vercel AI Gateway with the user's key.
+- **2026-11-18. Roles with different models.** Reader (cheap), engineer (strongest), reviewer (different family), judge (deterministic first). Programmatic hand-off from the pipeline, agents never call each other. Models come from OpenRouter or Vercel AI Gateway with the user's key.
 - **2026-11-18. The team's coding agent is used only as the agent under test.** Claude Code or Codex run headless in `antibody.trial`, with the user's subscription, tools limited to read and edit. The thinking roles stay on Pydantic AI.
 - **2026-11-18. No third-party skill registries.** Antibody writes its own repository skills from the repo's history. skills.sh lookup is removed.
-- **2026-11-18. Agent skills are Pydantic AI capabilities.** Markdown playbooks in `packages/agent/src/antibody/agent/skills/`, loaded on demand with `defer_loading=True`.
-- **2026-11-18. The engine runs in the user's CI.** Source code never reaches Antibody servers. A managed plan that runs on Antibody infrastructure is a later option.
+- **2026-11-18. Agent skills are Pydantic AI capabilities.** Markdown playbooks in `packages/ai/src/antibody/ai/skills/`, loaded on demand with `defer_loading=True`.
+- **2026-11-18. The engine runs in the user's CI.** Source code never reaches Antibody servers. The one exception is the free diagnosis, which reads harness files, manifests and review comments through the GitHub API on Antibody's diagnosis service and stores none of them. A managed plan that runs on Antibody infrastructure is a later option.
 - **2026-11-18. The repository is the source of truth.** Harness and memory live in the repo. The database is a mirror for the dashboard and can be rebuilt. When they disagree, the repo wins.
 - **2026-11-18. The web app is part of the MVP.** GitHub sign in, repository list with detection, free diagnosis, the "Add Antibody" button that opens the setup pull request, a simple dashboard and API keys. Its workspace is created in the web phase of [plan.md](./plan.md).
 - **2026-11-18. The logo is the antibody Y.** It replaces the chevron of 2026-11-16. The mood is dark and cinematic, with a hooded figure as the recurring character. See [design.md](./design.md).
 - **2026-11-18. Typography shortlist.** Display Geist Serif or Mona Sans, text Hanken Grotesk or Geist Sans, evidence Geist Mono. The final pick is made on a specimen page next to the logo.
+- **2026-11-16. Code spacing.** A blank line separates each logical step inside a function, as shown in `code.md`. Ruff does not enforce it, review does.
+- **2026-11-16. import-linter runs without cache.** The root `lint` script runs `lint-imports --no-cache`, so no `.import_linter_cache` folder is created.
+- **2026-11-16. Worktrees are temporary.** Remove them when the work is done (`git worktree remove`, then `git worktree prune`). Always run the final checks from the main checkout.
+- **2026-11-17. Ruff excludes are anchored to the root.** `extend-exclude` uses `./.agents`, `./.claude` and `./tools`. A bare `tools` would also skip every package folder named `tools`.
+- **2026-11-19. Repository code never runs where a secret lives.** The `agent` job holds the model key and an OIDC token, so it never executes repository code: `run_check` returns a refusal there. Checks run only in the `trial` job, which holds the coding agent token alone. A malicious lint config proposed by a hijacked agent therefore cannot read the key.
+- **2026-11-19. The trial judge is deterministic.** It uses lint or test results only. A run without a deterministic signal is reported as undetermined and never counted as fixed or repeated. The model key never reaches the trial job.
+- **2026-11-19. Antibody never edits its own workflow.** `.github/workflows/antibody.yml` is in the never tier, whatever Antibody created before.
+- **2026-11-19. The Action ships as an image pinned by digest.** The release workflow builds the image from the repository root, pushes it to GHCR and writes the digest into `action.yml` on a tagged release commit. Users pin that commit by full SHA.
+- **2026-11-19. Shared fakes live in `testing` modules inside `src`.** pytest runs with `--import-mode=importlib`, so one package's tests cannot import another package's `tests/`. Fakes other packages reuse live in a `testing/` folder (or a `fake.py` module) of the package that owns the Protocol, and never ship behavior.
+- **2026-11-19. Grouping threshold 0.30.** Chosen from the threshold sweep in `packages/evals/README.md`: 0.25 found almost nothing on real review bodies, 0.35 and above chain everything into one group.
+- **2026-11-19. UI primitives live in `packages/ui`.** `apps/web` imports only `@antibody/ui/<component>` for primitives. shadcn registry files (and Animate UI ones, `@animate-ui/primitives-*`) are adapted on install: one component per one-word file, no comments, no assertions, tokens instead of defaults, `MotionConfig reducedMotion="user"`. Web code is grouped by route group (`(marketing)`, `(dashboard)`) with private `components/` and `lib/`, and server features under `src/lib/<domain>/`.
+- **2026-11-20. No AWS: the root key lives in Vercel.** Everything deploys on Vercel, so saved model keys are wrapped by a root key from the `ANTIBODY_ROOT_KEY` Sensitive variable instead of AWS KMS. Each key still has its own data key bound to its organization and provider. The `KeyWrapper` interface stays, so a managed key service can be added later without migrating rows.
+- **2026-11-19. `antibody.agent` is now `antibody.ai`.** Each role (reader, engineer, reviewer, judge) lives in its own folder with its prompt, schema and agent. Shared code is at the top: `models`, `budget`, `safety`, `skills`, `loop`. The critic is renamed reviewer. The import-linter contracts name `antibody.ai`.
+- **2026-11-19. Jev is for fixed questions only.** The reviewer checklist and the judge question run on the decision model when `ANTIBODY_DECISION_KEY` is set. Rejection reasons and judge explanations are fixed sentences. Never the reader or the engineer, because they write text and Jev is weak on adversarial input, negations and counting.
+- **2026-11-19. The decision key never meets the coding agent.** The `trial` job has two steps: `trial` (coding agent token) and `judge` (decision key). The trial step refuses to run with the decision key in its environment.
+- **2026-11-19. Environment overrides win over the preset.** `ANTIBODY_MODEL_PROVIDER`, `ANTIBODY_MODEL_PRESET`, `ANTIBODY_READER_MODEL`, `ANTIBODY_ENGINEER_MODEL`, `ANTIBODY_REVIEWER_MODEL`, `ANTIBODY_DECISION_MODEL`. Only `apps/action` reads them, from an injected mapping. Local commands load `.env` from the current directory with a small parser of ours, the Action never loads files.

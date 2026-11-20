@@ -1,0 +1,186 @@
+from collections.abc import Callable, Sequence
+from dataclasses import replace
+
+from pydantic import JsonValue
+from pydantic_ai.messages import ModelMessage, ModelRequest, UserPromptPart
+from pydantic_ai.models.function import FunctionModel
+from pydantic_ai.models.test import TestModel
+
+from antibody.ai.engineer.schema import NoChangeReason, Submission
+from antibody.ai.loop.reasons import FORBIDDEN_PATH_DROP_REASON
+from antibody.ai.loop.run import handle_case_file
+from antibody.ai.loop.schema import BudgetExceeded, CaseRunInput, PatchDropped, PatchReady
+from antibody.ai.reviewer.schema import ReviewVerdict
+from antibody.contracts.harness.enums import RiskTier
+from antibody.contracts.patch.enums import GuardrailRung, PatchAction
+from antibody.contracts.patch.schema import PatchFile
+
+type Step = tuple[str, dict[str, JsonValue]]
+type BuildScriptedModel = Callable[[Sequence[Step]], tuple[FunctionModel, list[list[ModelMessage]]]]
+type MakeRunInput = Callable[
+    [FunctionModel | TestModel, FunctionModel | TestModel, float], CaseRunInput
+]
+
+APPROVED: Step = (
+    "output",
+    ReviewVerdict(is_approved=True, reasons=("ok",)).model_dump(mode="json"),
+)
+REJECTED: Step = (
+    "output",
+    ReviewVerdict(is_approved=False, reasons=("rule is not testable",)).model_dump(mode="json"),
+)
+
+
+def write_step() -> Step:
+    change = PatchFile(
+        path="AGENTS.md", action=PatchAction.REPLACE, content="Use hints.", reason="Covers api."
+    )
+
+    return ("write_harness_file", {"change": change.model_dump(mode="json")})
+
+
+def submit_step() -> Step:
+    submission = Submission(
+        title="Require type hints",
+        summary="Extends the rule.",
+        reasoning="Smallest change.",
+        rung=GuardrailRung.SCOPED_INSTRUCTION,
+        evidence_urls=("https://example.test/comment/1",),
+    )
+
+    return ("submit_changes", {"submission": submission.model_dump(mode="json")})
+
+
+def decline_step() -> Step:
+    reason = NoChangeReason(reason="rule already exists")
+
+    return ("decline_changes", {"no_change": reason.model_dump(mode="json")})
+
+
+class ForbiddingAfterStagingPolicy:
+    def __init__(self) -> None:
+        self.paths_checked: list[str] = []
+
+    def classify_path(self, path: str) -> RiskTier:
+        """Allow the first path check, which is the staging, and forbid every later one."""
+        self.paths_checked.append(path)
+
+        return RiskTier.STANDARD if len(self.paths_checked) == 1 else RiskTier.NEVER
+
+
+def collect_user_prompts(messages: list[ModelMessage]) -> list[str]:
+    return [
+        part.content
+        for message in messages
+        if isinstance(message, ModelRequest)
+        for part in message.parts
+        if isinstance(part, UserPromptPart) and isinstance(part.content, str)
+    ]
+
+
+async def test_approved_patch_is_ready(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    engineer, _ = build_scripted_model([write_step(), submit_step()])
+    reviewer, _ = build_scripted_model([APPROVED])
+
+    outcome = await handle_case_file(make_run_input(engineer, reviewer, 1.0))
+
+    assert isinstance(outcome, PatchReady)
+    assert outcome.patch.files[0].path == "AGENTS.md"
+
+
+async def test_no_change_skips_the_critic(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    engineer, _ = build_scripted_model([decline_step()])
+    reviewer, reviewer_received = build_scripted_model([APPROVED])
+
+    outcome = await handle_case_file(make_run_input(engineer, reviewer, 1.0))
+
+    assert outcome.model_dump() == {"reason": "rule already exists"}
+    assert reviewer_received == []
+
+
+async def test_rejected_patch_is_revised_once_then_approved(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    engineer, engineer_received = build_scripted_model([write_step(), submit_step(), submit_step()])
+    reviewer, _ = build_scripted_model([REJECTED, APPROVED])
+
+    outcome = await handle_case_file(make_run_input(engineer, reviewer, 1.0))
+
+    assert isinstance(outcome, PatchReady)
+    assert any(
+        "rule is not testable" in prompt for prompt in collect_user_prompts(engineer_received[-1])
+    )
+
+
+async def test_second_rejection_drops_the_patch(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    engineer, _ = build_scripted_model([write_step(), submit_step(), submit_step()])
+    reviewer, reviewer_received = build_scripted_model([REJECTED])
+
+    outcome = await handle_case_file(make_run_input(engineer, reviewer, 1.0))
+
+    assert outcome == PatchDropped(reasons=("rule is not testable",))
+    assert len(reviewer_received) == 2
+
+
+async def test_zero_budget_stops_before_any_call(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    engineer, engineer_received = build_scripted_model([decline_step()])
+    reviewer, _ = build_scripted_model([APPROVED])
+
+    outcome = await handle_case_file(make_run_input(engineer, reviewer, 0.0))
+
+    assert outcome == BudgetExceeded(spent_in_dollars=0.0, limit_in_dollars=0.0)
+    assert engineer_received == []
+
+
+async def test_token_limit_derived_from_the_budget_stops_the_run(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    engineer, _ = build_scripted_model([write_step(), submit_step()])
+    reviewer, _ = build_scripted_model([APPROVED])
+
+    outcome = await handle_case_file(make_run_input(engineer, reviewer, 0.000000001))
+
+    assert isinstance(outcome, BudgetExceeded)
+    assert outcome.spent_in_dollars == outcome.limit_in_dollars
+
+
+async def test_path_that_turns_forbidden_after_approval_is_dropped(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    engineer, _ = build_scripted_model([write_step(), submit_step()])
+    reviewer, _ = build_scripted_model([APPROVED])
+    run_input = make_run_input(engineer, reviewer, 1.0)
+
+    run_input = replace(
+        run_input,
+        dependencies=replace(run_input.dependencies, path_policy=ForbiddingAfterStagingPolicy()),
+    )
+
+    outcome = await handle_case_file(run_input)
+
+    assert outcome == PatchDropped(reasons=(FORBIDDEN_PATH_DROP_REASON,))
+
+
+async def test_a_forbidden_path_is_dropped_before_the_reviewer_is_asked(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    engineer, _ = build_scripted_model([write_step(), submit_step()])
+    reviewer, reviewer_received = build_scripted_model([APPROVED])
+    run_input = make_run_input(engineer, reviewer, 1.0)
+
+    run_input = replace(
+        run_input,
+        dependencies=replace(run_input.dependencies, path_policy=ForbiddingAfterStagingPolicy()),
+    )
+
+    await handle_case_file(run_input)
+
+    assert reviewer_received == []

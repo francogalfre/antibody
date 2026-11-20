@@ -1,0 +1,59 @@
+SELECTION_PLACEHOLDER = "__SELECTION__"
+
+PULL_REQUESTS_QUERY_TEMPLATE = """
+query($owner: String!, $name: String!, $cursor: String, $pageSize: Int!) {
+  repository(owner: $owner, name: $name) {
+    pullRequests(
+      first: $pageSize, after: $cursor, orderBy: {field: UPDATED_AT, direction: DESC}
+    ) {
+      pageInfo { hasNextPage endCursor }
+      nodes { number url updatedAt __SELECTION__ }
+    }
+  }
+  rateLimit { remaining cost resetAt }
+}
+"""
+
+COMMENT_FIELDS = "id author { login __typename } authorAssociation body createdAt url"
+
+THREADS_SELECTION = f"""
+reviewThreads(first: 50) {{
+  nodes {{
+    id isResolved isOutdated path line
+    comments(first: 20) {{ nodes {{ {COMMENT_FIELDS} }} }}
+  }}
+}}
+"""
+
+REVIEWS_SELECTION = """
+reviews(first: 50) {
+  nodes {
+    id author { login __typename } authorAssociation body state submittedAt url
+  }
+}
+"""
+
+ISSUE_COMMENTS_SELECTION = f"""
+comments(first: 50) {{ nodes {{ {COMMENT_FIELDS} }} }}
+"""
+
+CHECK_RUNS_SELECTION = """
+commits(last: 1) {
+  nodes {
+    commit {
+      checkSuites(first: 10) {
+        nodes {
+          checkRuns(first: 20, filterBy: {conclusions: [FAILURE, TIMED_OUT, STARTUP_FAILURE]}) {
+            nodes {
+              id name conclusion detailsUrl summary text completedAt
+              annotations(first: 20) {
+                nodes { path message title annotationLevel location { start { line } } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+"""

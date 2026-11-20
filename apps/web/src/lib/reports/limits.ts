@@ -1,0 +1,1 @@
+export const MAXIMUM_LABEL_LENGTH = 120;

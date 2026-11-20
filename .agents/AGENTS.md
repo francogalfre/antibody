@@ -9,10 +9,12 @@ All project documentation lives in `documentation/`. There is no other source of
 | `documentation/context.md` | What Antibody is and is not, sources, the run, cost, setup paths, glossary | any product decision |
 | `documentation/engineering.md` | Stack, layout, polyglot monorepo, package boundaries, contracts, locked decisions | creating or moving any file |
 | `documentation/code.md` | Naming, one-word files, docstrings, separated schemas, small functions, imports, types, anti-slop | writing any line of code |
-| `documentation/agent.md` | Antibody's own agent: inputs, fix ladder, write allowlist, memory, critic, skills | touching `packages/agent`, `packages/harness` or `packages/memory` |
+| `documentation/agent.md` | Antibody's own agents: inputs, fix ladder, write allowlist, memory, reviewer, skills | touching `packages/ai`, `packages/harness` or `packages/memory` |
 | `documentation/security.md` | Threat model, the job split, allowlist enforcement, the web app and database | touching workflows, the agent, publish or secrets |
 | `documentation/design.md` | Visual system: palette (red means problem, stone means immunity), typography, components, logo, voice, PR style | any UI, copy, image, README or pull request text |
 | `documentation/workflow.md` | Commands, hooks, branches, commits, pull requests, closing out a change | committing or opening a pull request |
+| `documentation/environment.md` | Every environment variable and the one place it belongs, where the models go, `bun dev` | adding or changing a variable, or running locally |
+| `documentation/deploy.md` | GitHub App, database, root key, Action release, diagnosis service, web app, first run | deploying or releasing |
 | `documentation/plan.md` | Waves, owners, done criteria | starting a new piece of work |
 
 ## Rules that apply to every change

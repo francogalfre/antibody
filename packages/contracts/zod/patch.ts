@@ -2,29 +2,49 @@ import { z } from "zod";
 
 export const patchSchema = z
   .object({
-    group_fingerprint: z.string(),
-    fix_kind: z.enum([
-      "edit_rule",
-      "add_scoped_rule",
-      "install_skill",
-      "write_skill",
-      "tune_reviewer",
-      "delete_rule",
+    mode: z.enum(["initial_vaccine", "improvement"]),
+    group_fingerprint: z.union([z.string(), z.null()]),
+    rung: z.enum([
+      "type_or_structure",
+      "lint_rule",
+      "verification",
+      "hook_or_ci",
+      "repository_skill",
+      "scoped_instruction",
+      "reviewer_configuration",
+      "delete",
     ]),
+    risk_tier: z.enum(["standard", "sensitive", "report_only", "never"]),
     title: z.string().max(72),
-    summary: z.string(),
+    summary: z.string().max(4000),
+    reasoning: z.string().max(4000),
     files: z
       .array(
         z
           .object({
-            path: z.string(),
+            path: z.string().min(1).max(255),
             action: z.enum(["create", "replace", "delete"]),
-            content: z.union([z.string(), z.null()]),
+            content: z.union([z.string().max(50000), z.null()]),
+            reason: z.string().min(1).max(4000),
           })
           .strict(),
       )
-      .min(1),
-    evidence_urls: z.array(z.string()).min(1),
+      .min(1)
+      .max(20),
+    evidence_urls: z.array(z.string()).max(50),
+    audit_check_ids: z.array(z.string()).default([]),
+    check_results: z
+      .array(
+        z
+          .object({
+            command: z.string(),
+            is_passing: z.boolean(),
+            output_excerpt: z.string().max(4000),
+          })
+          .strict(),
+      )
+      .default([]),
+    report_only_notes: z.array(z.string()).max(10).default([]),
   })
   .strict();
 

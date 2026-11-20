@@ -18,15 +18,33 @@ default-groups = ["development"]
 exclude-newer = "2026-11-09T00:00:00Z"
 
 [tool.uv.workspace]
-members = ["packages/contracts"]
+members = [
+  "packages/contracts",
+  "packages/github",
+  "packages/sources",
+  "packages/harness",
+  "packages/memory",
+  "packages/ai",
+  "packages/trial",
+  "packages/evals",
+  "apps/action",
+]
 
 [tool.uv.sources]
 antibody-contracts = { workspace = true }
+antibody-github = { workspace = true }
+antibody-sources = { workspace = true }
+antibody-harness = { workspace = true }
+antibody-memory = { workspace = true }
+antibody-ai = { workspace = true }
+antibody-trial = { workspace = true }
+antibody-evals = { workspace = true }
+antibody-action = { workspace = true }
 
 [tool.ruff]
 target-version = "py313"
 line-length = 100
-extend-exclude = [".agents", ".claude", "tools"]
+extend-exclude = ["./.agents", "./.claude", "./tools"]
 
 [tool.ruff.lint]
 select = [
@@ -52,6 +70,7 @@ known-first-party = ["antibody"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101", "PLR2004", "D103"]
+"packages/trial/src/antibody/trial/command/real.py" = ["S603"]
 
 [tool.pyright]
 pythonVersion = "3.13"
@@ -69,6 +88,7 @@ asyncio_default_fixture_loop_scope = "function"
 
 [tool.importlinter]
 root_package = "antibody"
+include_external_packages = true
 
 [[tool.importlinter.contracts]]
 name = "Pipeline layers"
@@ -76,8 +96,24 @@ type = "layers"
 containers = ["antibody"]
 layers = [
   "(action)",
-  "(agent)",
+  "(ai)",
   "(sources) | (harness) | (memory)",
-  "(github)",
+  "(github) | (trial)",
   "contracts",
+]
+
+[[tool.importlinter.contracts]]
+name = "The AI package has no hands"
+type = "forbidden"
+source_modules = ["antibody.ai"]
+forbidden_modules = ["antibody.github", "githubkit", "subprocess"]
+allow_indirect_imports = false
+
+[[tool.importlinter.contracts]]
+name = "The AI package does not know the trial"
+type = "layers"
+containers = ["antibody"]
+layers = [
+  "(trial)",
+  "ai",
 ]

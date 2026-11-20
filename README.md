@@ -8,7 +8,7 @@
 
 <br />
 <div align="center">
-  <img src="branding/banner.svg" alt="antibody banner" width="100%">
+  <img src="branding/banner/banner.webp" alt="A giant stone antibody Y rising over a red field of smaller Ys" width="100%">
 
   <p align="center">
     <br />
@@ -32,7 +32,7 @@ The harness is everything around the model: types and structure, lint rules, ver
 1. Sign in with GitHub, see your repositories with the tools Antibody detects, and get a free diagnosis.
 2. Press "Add Antibody". A setup pull request adds the workflow and `.antibody/config.yml`, and the first run builds the initial harness.
 3. Every few days the engine runs in your CI. A cheap model reads new comments, local embeddings group what repeats, and a stronger engineer agent picks the smallest fix with your repository checked out.
-4. A critic from another model family reviews the patch. An optional trial runs your own coding agent before and after.
+4. A reviewer from another model family reviews the patch. An optional trial runs your own coding agent before and after.
 5. One pull request per topic, with the original comments linked as evidence. Later runs measure whether the comment stopped.
 
 Your source code never leaves your CI. Models run with your own OpenRouter or Vercel AI Gateway key.

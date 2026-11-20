@@ -1,0 +1,30 @@
+[project]
+name = "antibody-action"
+version = "0.0.0"
+description = "The Antibody GitHub Action, command line and diagnosis service."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "antibody-contracts",
+  "antibody-github",
+  "antibody-sources",
+  "antibody-harness",
+  "antibody-memory",
+  "antibody-ai",
+  "antibody-trial",
+  "httpx==0.28.1",
+  "ruamel-yaml==0.19.1",
+  "starlette==1.10.0",
+  "structlog==26.1.0",
+  "typer==0.28.0",
+  "uvicorn==0.54.0",
+]
+
+[project.scripts]
+antibody = "antibody.action.cli.app:main"
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "antibody.action"

@@ -1,0 +1,104 @@
+from datetime import UTC, datetime
+
+import pytest
+
+from antibody.github.pagination.execute import BudgetedTransport
+from antibody.github.pagination.retry import build_retrying
+from antibody.github.pagination.schema import RetryPolicy
+from antibody.github.testing.fake import FakeClock, FakeGraphQLTransport, FakeSleeper
+from antibody.github.transport.errors import SecondaryRateLimitError
+from antibody.github.transport.schema import JsonObject
+
+NOW = datetime(2026, 11, 12, 10, 0, tzinfo=UTC)
+
+
+def build_response(remaining: int) -> JsonObject:
+    return {"rateLimit": {"remaining": remaining, "cost": 1, "resetAt": "2026-11-12T10:02:00Z"}}
+
+
+def build_budgeted(transport: FakeGraphQLTransport, sleeper: FakeSleeper) -> BudgetedTransport:
+    return BudgetedTransport(
+        transport, build_retrying(RetryPolicy(), sleeper), sleeper, FakeClock(NOW)
+    )
+
+
+async def test_low_budget_waits_until_the_reset_before_the_next_request() -> None:
+    sleeper = FakeSleeper()
+
+    budgeted = build_budgeted(
+        FakeGraphQLTransport([build_response(remaining=0), build_response(remaining=5000)]),
+        sleeper,
+    )
+
+    await budgeted.execute_graphql("query", {})
+    await budgeted.execute_graphql("query", {})
+
+    assert sleeper.durations_in_seconds == [1.0, 120.0]
+
+
+async def test_healthy_budget_never_waits() -> None:
+    sleeper = FakeSleeper()
+
+    budgeted = build_budgeted(
+        FakeGraphQLTransport([build_response(remaining=4000), build_response(remaining=3999)]),
+        sleeper,
+    )
+
+    await budgeted.execute_graphql("query", {})
+    await budgeted.execute_graphql("query", {})
+
+    assert sleeper.durations_in_seconds == [1.0]
+
+
+async def test_response_without_rate_limit_is_accepted() -> None:
+    budgeted = build_budgeted(FakeGraphQLTransport([{}, {}]), FakeSleeper())
+
+    await budgeted.execute_graphql("query", {})
+
+    assert await budgeted.execute_graphql("query", {}) == {}
+
+
+async def test_low_but_not_exhausted_budget_never_waits_for_the_reset() -> None:
+    sleeper = FakeSleeper()
+
+    budgeted = build_budgeted(
+        FakeGraphQLTransport([build_response(remaining=3), build_response(remaining=2)]),
+        sleeper,
+    )
+
+    await budgeted.execute_graphql("query", {})
+    await budgeted.execute_graphql("query", {})
+
+    assert sleeper.durations_in_seconds == [1.0]
+
+
+async def test_secondary_rate_limit_waits_the_retry_after_and_retries() -> None:
+    sleeper = FakeSleeper()
+
+    budgeted = build_budgeted(
+        FakeGraphQLTransport([SecondaryRateLimitError("limited", 60.0), {"ok": True}]), sleeper
+    )
+
+    assert await budgeted.execute_graphql("query", {}) == {"ok": True}
+    assert sleeper.durations_in_seconds == [60.0, 1.0]
+
+
+async def test_secondary_rate_limit_is_raised_after_the_last_retry() -> None:
+    failures = [SecondaryRateLimitError("limited", 60.0)] * 4
+    transport = FakeGraphQLTransport(failures)
+    budgeted = build_budgeted(transport, FakeSleeper())
+
+    with pytest.raises(SecondaryRateLimitError):
+        await budgeted.execute_graphql("query", {})
+
+    assert len(transport.variables_sent) == 4
+
+
+async def test_requests_are_paused_one_second_apart() -> None:
+    sleeper = FakeSleeper()
+    budgeted = build_budgeted(FakeGraphQLTransport([{}, {}, {}]), sleeper)
+
+    for _ in range(3):
+        await budgeted.execute_graphql("query", {})
+
+    assert sleeper.durations_in_seconds == [1.0, 1.0]

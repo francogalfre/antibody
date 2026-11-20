@@ -24,6 +24,10 @@
     "test": {
       "dependsOn": ["^check:types"],
       "outputs": []
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
     }
   }
 }

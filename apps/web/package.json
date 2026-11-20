@@ -1,0 +1,41 @@
+{
+  "name": "@antibody/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "oxlint --config ../../packages/configuration/oxlint.json --deny-warnings src tests",
+    "format": "oxfmt --config ../../packages/configuration/oxfmt.json --write src tests",
+    "check:format": "oxfmt --config ../../packages/configuration/oxfmt.json --check src tests",
+    "check:types": "next typegen && tsc",
+    "test": "bun test ./tests"
+  },
+  "dependencies": {
+    "@antibody/contracts": "workspace:*",
+    "@antibody/database": "workspace:*",
+    "@antibody/ui": "workspace:*",
+    "@fontsource-variable/hanken-grotesk": "5.3.0",
+    "@fontsource-variable/mona-sans": "5.3.0",
+    "@fontsource/geist-mono": "5.3.0",
+    "@octokit/app": "16.1.4",
+    "@octokit/core": "7.0.8",
+    "better-auth": "1.7.21",
+    "drizzle-orm": "0.45.4",
+    "jose": "6.2.17",
+    "next": "16.4.6",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@antibody/configuration": "workspace:*",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/bun": "1.4.4",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.6",
+    "tailwindcss": "4.3.5"
+  }
+}

@@ -1,0 +1,67 @@
+from pydantic_ai import Agent
+from pydantic_ai.capabilities import Caching
+
+from antibody.ai.budget.call import run_with_budget
+from antibody.ai.budget.schema import BudgetedCall
+from antibody.ai.engineer.paths import PROMPT_PATH
+from antibody.ai.engineer.schema import (
+    EngineerDependencies,
+    EngineerRequest,
+    NoChangeNeeded,
+    Proposal,
+)
+from antibody.ai.engineer.tools import ENGINEER_OUTPUTS, ENGINEER_TOOLS
+from antibody.ai.models.enums import AgentRole
+from antibody.ai.models.schema import ModelAssignment
+from antibody.ai.skills.load import load_skill_capabilities
+from antibody.contracts.patch.schema import Patch
+
+
+def build_engineer(
+    engineer: ModelAssignment,
+) -> Agent[EngineerDependencies, Patch | NoChangeNeeded]:
+    """Create the engineer with its typed tools, its playbooks and prompt caching.
+
+    Args:
+        engineer: The model assignment of the engineer.
+
+    Returns:
+        An agent that ends by submitting a patch or declining to change anything.
+    """
+    return Agent(
+        engineer.model,
+        deps_type=EngineerDependencies,
+        output_type=ENGINEER_OUTPUTS,
+        instructions=PROMPT_PATH.read_text(encoding="utf-8"),
+        tools=ENGINEER_TOOLS,
+        capabilities=[Caching(), *load_skill_capabilities()],
+        model_settings=engineer.model_settings,
+        name="antibody_engineer",
+    )
+
+
+async def run_engineer(request: EngineerRequest) -> Proposal:
+    """Run the engineer once and charge its cost to the budget.
+
+    Args:
+        request: The prompt, the message history, the dependencies and the budget.
+
+    Returns:
+        The patch or no-change outcome, with the messages for a later revision.
+
+    Raises:
+        BudgetExhaustedError: When the budget is gone before or during the call.
+        ModelBehaviorError: When the model cannot produce a valid result.
+    """
+    call = BudgetedCall(
+        role=AgentRole.ENGINEER,
+        prompt=request.prompt,
+        prices=request.engineer.prices,
+        budget=request.budget,
+        dependencies=request.dependencies,
+        history=request.history,
+    )
+
+    run = await run_with_budget(build_engineer(request.engineer), call)
+
+    return Proposal(output=run.output, messages=run.all_messages())

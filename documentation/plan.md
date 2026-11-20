@@ -27,9 +27,9 @@ Parallel branches, one subagent each.
 
 ## Phase 3: the agent
 
-Branch `feature/agent`. Owner: one subagent for `packages/agent`.
+Branch `feature/ai`. Owner: one subagent for `packages/ai`.
 
-- Roles: reader, engineer, critic, judge, with presets for OpenRouter and Vercel AI Gateway.
+- Roles: reader, engineer, reviewer, judge, with presets for OpenRouter and Vercel AI Gateway.
 - Engineer tools and the skills as Pydantic AI capabilities, as in [agent.md](./agent.md).
 - Limits: `UsageLimits` and a hard dollar budget per run.
 - Done when every role runs against `TestModel` or `FunctionModel` with no network, and the engineer cannot write outside the allowlist.
@@ -54,7 +54,7 @@ Branches `feature/database` and `feature/web`.
 
 ## Phase 6: measurement and evals
 
-- `packages/evals`: fixtures from real public repositories, the run measuring fixed groups, cost and critic rejections.
+- `packages/evals`: fixtures from real public repositories, the run measuring fixed groups, cost and reviewer rejections.
 - The measure step of the run: did a comment stop coming back. Shown on the dashboard.
 
 ## Phase 7: integration, review, launch

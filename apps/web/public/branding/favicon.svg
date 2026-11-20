@@ -1,0 +1,9 @@
+<svg viewBox="-25 -25 250 255" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="antibody">
+  <rect x="-25" y="-25" width="250" height="255" rx="56" fill="#08080a" />
+  <g stroke="#f3efe8" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M14.3634 10.0013L50.0345 32.5003C65.8121 42.7271 76.1018 55.681 76.1018 75.4528V194.084" />
+  <path d="M184.487 10.0013L148.816 32.5003C133.038 42.7271 122.749 55.681 122.749 75.4528V194.084" />
+  <path d="M10.0013 48.2185L40.1845 67.3085" />
+  <path d="M189.721 48.2185L159.538 67.3085" />
+  </g>
+</svg>

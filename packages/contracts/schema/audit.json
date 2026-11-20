@@ -1,0 +1,138 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "repository": {
+      "pattern": "^[\\w.-]+/[\\w.-]+$",
+      "title": "Repository",
+      "type": "string"
+    },
+    "detected_tools": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "enum": [
+              "coderabbit",
+              "greptile",
+              "copilot",
+              "cursor_bugbot",
+              "eslint",
+              "biome",
+              "oxlint",
+              "prettier",
+              "ruff",
+              "typescript",
+              "pyright",
+              "mypy",
+              "pytest",
+              "vitest",
+              "jest",
+              "lefthook",
+              "husky",
+              "github_actions",
+              "claude_code",
+              "codex",
+              "cursor",
+              "pi"
+            ],
+            "title": "ToolName",
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "reviewer",
+              "linter",
+              "formatter",
+              "type_checker",
+              "test_runner",
+              "git_hooks",
+              "continuous_integration",
+              "coding_agent"
+            ],
+            "title": "ToolCategory",
+            "type": "string"
+          },
+          "evidence_path": {
+            "title": "Evidence Path",
+            "type": "string"
+          }
+        },
+        "required": ["name", "category", "evidence_path"],
+        "title": "DetectedTool",
+        "type": "object"
+      },
+      "title": "Detected Tools",
+      "type": "array"
+    },
+    "harness_paths": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Harness Paths",
+      "type": "array"
+    },
+    "checks": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "types_and_structure",
+              "lint_and_format",
+              "verification",
+              "hooks_and_ci",
+              "skills_and_commands",
+              "instructions",
+              "permissions_and_context",
+              "environment",
+              "reviewers",
+              "memory"
+            ],
+            "title": "HarnessLayer",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "title": "Title",
+            "type": "string"
+          },
+          "is_passing": {
+            "title": "Is Passing",
+            "type": "boolean"
+          },
+          "detail": {
+            "maxLength": 1000,
+            "title": "Detail",
+            "type": "string"
+          },
+          "evidence_paths": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Paths",
+            "type": "array"
+          }
+        },
+        "required": ["id", "layer", "title", "is_passing", "detail"],
+        "title": "AuditCheck",
+        "type": "object"
+      },
+      "title": "Checks",
+      "type": "array"
+    },
+    "score": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Score",
+      "type": "integer"
+    }
+  },
+  "required": ["repository", "detected_tools", "harness_paths", "checks", "score"],
+  "title": "HarnessAudit",
+  "type": "object"
+}

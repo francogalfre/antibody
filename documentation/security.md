@@ -6,7 +6,7 @@ Threat model and the controls that back it. Product context in [context.md](./co
 
 - **LLM key.** Pays for model calls. Leaking it costs money and lets others use the account.
 - **Write token.** The `GITHUB_TOKEN` with `contents: write` and `pull-requests: write`. Leaking it lets an attacker push branches and open pull requests.
-- **Repository contents.** Source, secrets in history, private code. The engine runs in the user's CI, so source code never reaches Antibody servers.
+- **Repository contents.** Source, secrets in history, private code. The engine runs in the user's CI, so source code never reaches Antibody servers. The free diagnosis is the one exception: the diagnosis service reads harness files, manifests and review comments through the GitHub API with a read-only installation token scoped to one repository, and stores none of them.
 - **Stored API keys.** OpenRouter or Vercel AI Gateway keys saved in the web app. A breach would expose every customer at once.
 - **The database.** Problem names, counts, links, run costs and embeddings for every connected repository.
 
@@ -24,15 +24,15 @@ PR comments are untrusted text. No single job combines all three of: reading unt
 
 | job       | reads                    | has LLM key | can write | permissions                                    |
 | --------- | ------------------------ | ----------- | --------- | ---------------------------------------------- |
-| `collect` | comments, CI logs        | no          | no        | `contents: read`, `pull-requests: read`        |
-| `agent`   | collected findings       | yes         | no        | `contents: read`                               |
-| `trial`   | the patch, old PR titles | coding agent token | no | `contents: read`                               |
-| `publish` | the patch artifact only  | no          | yes       | `contents: write`, `pull-requests: write`      |
+| `collect` | comments, CI logs        | no          | no        | `contents: read`, `pull-requests: read`, `checks: read`, `actions: read` |
+| `agent`   | collected findings       | yes         | no        | `contents: read`, `id-token: write`, environment `antibody-agent` |
+| `trial`   | the patch, old PR titles | no (coding agent token in the `trial` step, decision key in the `judge` step, never both) | no | `contents: read`                     |
+| `publish` | the patch artifact only  | no          | yes       | `contents: write`, `pull-requests: write`, `id-token: write` |
 
 - **`collect`** fetches comments and CI failures, drops authors with no relationship to the repo, groups findings with local embeddings, and uploads the result as an artifact. No key, no write.
-- **`agent`** downloads the findings, runs the Pydantic AI agent with the LLM key, and uploads a patch as an artifact. It cannot write to GitHub. It needs only `contents: read`.
-- **`trial`** is optional. It runs the team's coding agent headless on old tasks, with tools limited to reading and editing, never on review comment text. It cannot write to GitHub.
-- **`publish`** has no key and never sees raw comments. It downloads the patch, validates it against the write allowlist, and opens the pull request. Evidence links are built from comment ids, not comment text.
+- **`agent`** downloads the findings, runs the Pydantic AI agent with the LLM key, and uploads a patch as an artifact. It holds the optional decision key next to the model key. It cannot write to GitHub and never executes repository code. Its `id-token` permission exists only to fetch the model key from the Antibody API, which serves it only to the `antibody-agent` environment of the default branch. Users restrict that environment to the default branch.
+- **`trial`** is optional. It runs the team's coding agent headless on old tasks, with tools limited to reading and editing, never on review comment text. It runs the repository checks and judges with their results only. It holds the coding agent token and nothing else, and cannot write to GitHub. A second step of the same job, `judge`, holds the decision key only: it reads `trial.json`, asks the decision model one fixed yes or no question per undetermined run over an escaped excerpt of the coding agent report, and rewrites the counts. It runs no repository code and no text of a model reaches the pull request. The `trial` step refuses to start when `ANTIBODY_DECISION_KEY` is in its environment, and the coding agent only receives its own token.
+- **`publish`** has no key and never sees raw comments. It downloads the patch, validates it against the write allowlist, recomputes the risk tier, and opens the pull request. Evidence links are built from comment ids, not comment text. Every model-written string in the pull request is neutralized: HTML escaped, links outside this repository removed, mentions broken. Its `id-token` permission only posts the run report.
 
 Top-level `permissions: {}` in the workflow, then each job grants itself only what the table lists. Artifacts are the only channel between jobs.
 
@@ -52,7 +52,7 @@ Only `schedule` and `workflow_dispatch`. Never `pull_request_target`, `pull_requ
 
 The agent has no Bash, no free filesystem access and no network write. Its only tools read the case file and propose edits that become a patch.
 
-- import-linter forbids `antibody.agent` from importing `antibody.github`, `githubkit` or `subprocess` (see the root `pyproject.toml`). The contract runs in CI through `lint-imports` from the first Python package on (see [plan.md](./plan.md)).
+- import-linter forbids `antibody.ai` from importing `antibody.github`, `githubkit` or `subprocess` (see the root `pyproject.toml`). The contract runs in CI through `lint-imports` from the first Python package on (see [plan.md](./plan.md)).
 - The agent returns a `Patch`. It never applies it.
 
 ## Write allowlist
@@ -98,7 +98,7 @@ A hard budget in dollars per run, plus per-group token caps, bounds what a hijac
 
 - Sign in with GitHub through Better Auth. Repository access mirrors GitHub: a user sees a repository only while GitHub says they can read it.
 - Tenant isolation by organization with Postgres row level security, tested in CI.
-- API keys use envelope encryption: each key has its own data key, wrapped by a KMS key. Plain keys never reach logs, the frontend (last 4 characters only) or the database.
+- API keys use envelope encryption: each key has its own AES-256-GCM data key, bound to its organization and provider, and the data key is wrapped by a root key that lives only in a Vercel Sensitive environment variable (`ANTIBODY_ROOT_KEY`). A stolen database is useless without that variable. Plain keys never reach logs, the frontend (last 4 characters only) or the database.
 - The Action fetches the key at run time from the Antibody API, authenticated with the GitHub OIDC token of that repository and workflow, uses it and discards it. Users can instead keep the key as a GitHub secret.
 - The Action never holds database credentials. It posts a `RunReport` to the API, authenticated with OIDC, and the API validates it against the contract.
 - Users are told to create keys with a spending limit.

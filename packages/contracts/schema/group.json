@@ -80,6 +80,56 @@
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "interpretation": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "problem": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "title": "Problem",
+                    "type": "string"
+                  },
+                  "severity": {
+                    "enum": ["low", "medium", "high"],
+                    "title": "Severity",
+                    "type": "string"
+                  },
+                  "suggested_layer": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "types_and_structure",
+                          "lint_and_format",
+                          "verification",
+                          "hooks_and_ci",
+                          "skills_and_commands",
+                          "instructions",
+                          "permissions_and_context",
+                          "environment",
+                          "reviewers",
+                          "memory"
+                        ],
+                        "title": "HarnessLayer",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": ["problem", "severity", "suggested_layer"],
+                "title": "Interpretation",
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [

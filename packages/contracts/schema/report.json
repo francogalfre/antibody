@@ -6,6 +6,11 @@
       "title": "Repository",
       "type": "string"
     },
+    "mode": {
+      "enum": ["initial_vaccine", "improvement"],
+      "title": "RunMode",
+      "type": "string"
+    },
     "started_at": {
       "format": "date-time",
       "title": "Started At",
@@ -20,6 +25,152 @@
       "minimum": 0,
       "title": "Findings Count",
       "type": "integer"
+    },
+    "audit": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "repository": {
+              "pattern": "^[\\w.-]+/[\\w.-]+$",
+              "title": "Repository",
+              "type": "string"
+            },
+            "detected_tools": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "enum": [
+                      "coderabbit",
+                      "greptile",
+                      "copilot",
+                      "cursor_bugbot",
+                      "eslint",
+                      "biome",
+                      "oxlint",
+                      "prettier",
+                      "ruff",
+                      "typescript",
+                      "pyright",
+                      "mypy",
+                      "pytest",
+                      "vitest",
+                      "jest",
+                      "lefthook",
+                      "husky",
+                      "github_actions",
+                      "claude_code",
+                      "codex",
+                      "cursor",
+                      "pi"
+                    ],
+                    "title": "ToolName",
+                    "type": "string"
+                  },
+                  "category": {
+                    "enum": [
+                      "reviewer",
+                      "linter",
+                      "formatter",
+                      "type_checker",
+                      "test_runner",
+                      "git_hooks",
+                      "continuous_integration",
+                      "coding_agent"
+                    ],
+                    "title": "ToolCategory",
+                    "type": "string"
+                  },
+                  "evidence_path": {
+                    "title": "Evidence Path",
+                    "type": "string"
+                  }
+                },
+                "required": ["name", "category", "evidence_path"],
+                "title": "DetectedTool",
+                "type": "object"
+              },
+              "title": "Detected Tools",
+              "type": "array"
+            },
+            "harness_paths": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Harness Paths",
+              "type": "array"
+            },
+            "checks": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "layer": {
+                    "enum": [
+                      "types_and_structure",
+                      "lint_and_format",
+                      "verification",
+                      "hooks_and_ci",
+                      "skills_and_commands",
+                      "instructions",
+                      "permissions_and_context",
+                      "environment",
+                      "reviewers",
+                      "memory"
+                    ],
+                    "title": "HarnessLayer",
+                    "type": "string"
+                  },
+                  "title": {
+                    "maxLength": 120,
+                    "title": "Title",
+                    "type": "string"
+                  },
+                  "is_passing": {
+                    "title": "Is Passing",
+                    "type": "boolean"
+                  },
+                  "detail": {
+                    "maxLength": 1000,
+                    "title": "Detail",
+                    "type": "string"
+                  },
+                  "evidence_paths": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "Evidence Paths",
+                    "type": "array"
+                  }
+                },
+                "required": ["id", "layer", "title", "is_passing", "detail"],
+                "title": "AuditCheck",
+                "type": "object"
+              },
+              "title": "Checks",
+              "type": "array"
+            },
+            "score": {
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Score",
+              "type": "integer"
+            }
+          },
+          "required": ["repository", "detected_tools", "harness_paths", "checks", "score"],
+          "title": "HarnessAudit",
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "groups": {
       "items": {
@@ -104,6 +255,56 @@
                   "format": "date-time",
                   "title": "Created At",
                   "type": "string"
+                },
+                "interpretation": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "problem": {
+                          "maxLength": 200,
+                          "minLength": 1,
+                          "title": "Problem",
+                          "type": "string"
+                        },
+                        "severity": {
+                          "enum": ["low", "medium", "high"],
+                          "title": "Severity",
+                          "type": "string"
+                        },
+                        "suggested_layer": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "types_and_structure",
+                                "lint_and_format",
+                                "verification",
+                                "hooks_and_ci",
+                                "skills_and_commands",
+                                "instructions",
+                                "permissions_and_context",
+                                "environment",
+                                "reviewers",
+                                "memory"
+                              ],
+                              "title": "HarnessLayer",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": ["problem", "severity", "suggested_layer"],
+                      "title": "Interpretation",
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
                 }
               },
               "required": [
@@ -143,20 +344,39 @@
       "items": {
         "additionalProperties": false,
         "properties": {
-          "group_fingerprint": {
-            "title": "Group Fingerprint",
+          "mode": {
+            "enum": ["initial_vaccine", "improvement"],
+            "title": "RunMode",
             "type": "string"
           },
-          "fix_kind": {
-            "enum": [
-              "edit_rule",
-              "add_scoped_rule",
-              "install_skill",
-              "write_skill",
-              "tune_reviewer",
-              "delete_rule"
+          "group_fingerprint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "FixKind",
+            "title": "Group Fingerprint"
+          },
+          "rung": {
+            "enum": [
+              "type_or_structure",
+              "lint_rule",
+              "verification",
+              "hook_or_ci",
+              "repository_skill",
+              "scoped_instruction",
+              "reviewer_configuration",
+              "delete"
+            ],
+            "title": "GuardrailRung",
+            "type": "string"
+          },
+          "risk_tier": {
+            "enum": ["standard", "sensitive", "report_only", "never"],
+            "title": "RiskTier",
             "type": "string"
           },
           "title": {
@@ -165,7 +385,13 @@
             "type": "string"
           },
           "summary": {
+            "maxLength": 4000,
             "title": "Summary",
+            "type": "string"
+          },
+          "reasoning": {
+            "maxLength": 4000,
+            "title": "Reasoning",
             "type": "string"
           },
           "files": {
@@ -173,6 +399,8 @@
               "additionalProperties": false,
               "properties": {
                 "path": {
+                  "maxLength": 255,
+                  "minLength": 1,
                   "title": "Path",
                   "type": "string"
                 },
@@ -184,6 +412,7 @@
                 "content": {
                   "anyOf": [
                     {
+                      "maxLength": 50000,
                       "type": "string"
                     },
                     {
@@ -191,12 +420,19 @@
                     }
                   ],
                   "title": "Content"
+                },
+                "reason": {
+                  "maxLength": 4000,
+                  "minLength": 1,
+                  "title": "Reason",
+                  "type": "string"
                 }
               },
-              "required": ["path", "action", "content"],
+              "required": ["path", "action", "content", "reason"],
               "title": "PatchFile",
               "type": "object"
             },
+            "maxItems": 20,
             "minItems": 1,
             "title": "Files",
             "type": "array"
@@ -205,16 +441,270 @@
             "items": {
               "type": "string"
             },
-            "minItems": 1,
+            "maxItems": 50,
             "title": "Evidence Urls",
+            "type": "array"
+          },
+          "audit_check_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Audit Check Ids",
+            "type": "array"
+          },
+          "check_results": {
+            "default": [],
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "command": {
+                  "title": "Command",
+                  "type": "string"
+                },
+                "is_passing": {
+                  "title": "Is Passing",
+                  "type": "boolean"
+                },
+                "output_excerpt": {
+                  "maxLength": 4000,
+                  "title": "Output Excerpt",
+                  "type": "string"
+                }
+              },
+              "required": ["command", "is_passing", "output_excerpt"],
+              "title": "CheckResult",
+              "type": "object"
+            },
+            "title": "Check Results",
+            "type": "array"
+          },
+          "report_only_notes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Report Only Notes",
             "type": "array"
           }
         },
-        "required": ["group_fingerprint", "fix_kind", "title", "summary", "files", "evidence_urls"],
+        "required": [
+          "mode",
+          "group_fingerprint",
+          "rung",
+          "risk_tier",
+          "title",
+          "summary",
+          "reasoning",
+          "files",
+          "evidence_urls"
+        ],
         "title": "Patch",
         "type": "object"
       },
       "title": "Patches",
+      "type": "array"
+    },
+    "outcomes": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "group_fingerprint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Fingerprint"
+          },
+          "kind": {
+            "enum": [
+              "patch_ready",
+              "no_change_needed",
+              "dropped",
+              "budget_exceeded",
+              "skipped_unchanged",
+              "skipped_open_limit"
+            ],
+            "title": "GroupOutcomeKind",
+            "type": "string"
+          },
+          "reasons": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "pull_request_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pull Request Url"
+          }
+        },
+        "required": ["group_fingerprint", "kind"],
+        "title": "GroupOutcome",
+        "type": "object"
+      },
+      "title": "Outcomes",
+      "type": "array"
+    },
+    "trials": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "group_fingerprint": {
+            "title": "Group Fingerprint",
+            "type": "string"
+          },
+          "agent": {
+            "enum": ["claude_code", "codex"],
+            "title": "TrialAgent",
+            "type": "string"
+          },
+          "task_pull_request_number": {
+            "minimum": 1,
+            "title": "Task Pull Request Number",
+            "type": "integer"
+          },
+          "runs_per_side": {
+            "default": 3,
+            "minimum": 1,
+            "title": "Runs Per Side",
+            "type": "integer"
+          },
+          "repeated_without_patch_count": {
+            "minimum": 0,
+            "title": "Repeated Without Patch Count",
+            "type": "integer"
+          },
+          "repeated_with_patch_count": {
+            "minimum": 0,
+            "title": "Repeated With Patch Count",
+            "type": "integer"
+          },
+          "undetermined_without_patch_count": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Undetermined Without Patch Count",
+            "type": "integer"
+          },
+          "undetermined_with_patch_count": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Undetermined With Patch Count",
+            "type": "integer"
+          },
+          "verdicts": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "is_problem_repeated": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Is Problem Repeated"
+                },
+                "method": {
+                  "enum": ["lint_rule", "test", "model", "undetermined"],
+                  "title": "JudgeMethod",
+                  "type": "string"
+                },
+                "explanation": {
+                  "maxLength": 1000,
+                  "title": "Explanation",
+                  "type": "string"
+                }
+              },
+              "required": ["is_problem_repeated", "method", "explanation"],
+              "title": "JudgeVerdict",
+              "type": "object"
+            },
+            "title": "Verdicts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "group_fingerprint",
+          "agent",
+          "task_pull_request_number",
+          "repeated_without_patch_count",
+          "repeated_with_patch_count",
+          "verdicts"
+        ],
+        "title": "TrialResult",
+        "type": "object"
+      },
+      "title": "Trials",
+      "type": "array"
+    },
+    "trial_notes": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Trial Notes",
+      "type": "array"
+    },
+    "measurements": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "group_fingerprint": {
+            "title": "Group Fingerprint",
+            "type": "string"
+          },
+          "effect": {
+            "enum": ["pending", "effective", "ineffective"],
+            "title": "AntibodyEffect",
+            "type": "string"
+          },
+          "findings_before_count": {
+            "minimum": 0,
+            "title": "Findings Before Count",
+            "type": "integer"
+          },
+          "findings_after_count": {
+            "minimum": 0,
+            "title": "Findings After Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path",
+          "group_fingerprint",
+          "effect",
+          "findings_before_count",
+          "findings_after_count"
+        ],
+        "title": "AntibodyMeasurement",
+        "type": "object"
+      },
+      "title": "Measurements",
       "type": "array"
     },
     "skipped_group_fingerprints": {
@@ -232,6 +722,7 @@
   },
   "required": [
     "repository",
+    "mode",
     "started_at",
     "finished_at",
     "findings_count",

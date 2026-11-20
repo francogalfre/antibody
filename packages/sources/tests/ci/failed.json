@@ -1,0 +1,44 @@
+{
+  "number": 12,
+  "url": "https://github.com/acme/widgets/pull/12",
+  "updatedAt": "2026-11-12T10:00:00Z",
+  "checkRuns": [
+    {
+      "id": "CR_kwDOAcme01",
+      "name": "lint",
+      "conclusion": "FAILURE",
+      "detailsUrl": "https://github.com/acme/widgets/actions/runs/1/job/2",
+      "summary": "2 errors",
+      "text": "src/cart/total.py:41:5: E501 line too long (120 > 100 characters)\nFound 2 errors in <module> scope.",
+      "completedAt": "2026-11-12T09:00:00Z",
+      "annotations": {
+        "nodes": [
+          {
+            "path": "src/cart/total.py",
+            "message": "E501 line too long (120 > 100 characters)",
+            "title": "Ruff",
+            "annotationLevel": "FAILURE",
+            "location": { "start": { "line": 41 } }
+          },
+          {
+            "path": ".github",
+            "message": "Skipping cache save due to previous failures",
+            "title": null,
+            "annotationLevel": "NOTICE",
+            "location": { "start": { "line": 3 } }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CR_kwDOAcme02",
+      "name": "build",
+      "conclusion": "TIMED_OUT",
+      "detailsUrl": null,
+      "summary": "The job exceeded the maximum execution time of 30 minutes.",
+      "text": null,
+      "completedAt": "2026-11-12T09:10:00Z",
+      "annotations": { "nodes": [] }
+    }
+  ]
+}

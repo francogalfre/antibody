@@ -9,6 +9,8 @@ Run from the repo root.
 | command                | what it does                                                  |
 | ---------------------- | ------------------------------------------------------------- |
 | `bun install`          | install JS workspaces and the git hooks                       |
+| `bun dev`              | start the web app (3000) and the diagnosis service (8000)    |
+| `bun run db:migrate`   | apply the database migrations with `apps/web/.env`           |
 | `uv sync --all-packages`            | install the Python workspace                                  |
 | `bun run lint`         | Oxlint with warnings as errors, then Ruff through Turborepo   |
 | `bun run format`       | Oxfmt and Ruff format, write in place                         |
@@ -41,6 +43,7 @@ Lefthook runs on every commit and push. Never bypass it with `--no-verify`.
 - Examples: `feature/write-allowlist`, `fix/review-thread-pagination`.
 - Never commit or push to `main`.
 - One branch per feature.
+- Delete every worktree as soon as its work is merged or abandoned: `git worktree remove <path>` then `git worktree prune`.
 - Open a pull request to `main` only after the user has reviewed the code and approved it. Squash merge with the PR title as the commit. Delete the branch after merge.
 
 ## Commits

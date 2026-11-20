@@ -1,0 +1,140 @@
+from datetime import datetime
+
+from antibody.github.collect.schema import (
+    PullRequestFailedChecks,
+    PullRequestIssueComments,
+    PullRequestReviews,
+    PullRequestThreads,
+)
+from antibody.github.labels.schema import LabelRequest
+from antibody.github.publish.schema import (
+    BranchRequest,
+    CommitRequest,
+    OpenedPullRequest,
+    PullRequestRequest,
+)
+from antibody.github.pullrequests.schema import PullRequestSummary
+
+OPENED_NUMBER = 77
+DEFAULT_BRANCH_NAME = "trunk"
+
+
+class FakeGitHubClient:
+    def __init__(
+        self,
+        comments: tuple[PullRequestIssueComments, ...] = (),
+        open_pull_requests: tuple[PullRequestSummary, ...] = (),
+        rejected_pull_requests: tuple[PullRequestSummary, ...] = (),
+        merged_pull_requests: tuple[PullRequestSummary, ...] = (),
+    ) -> None:
+        self.comments = comments
+        self.rejected_pull_requests = rejected_pull_requests
+        self.merged_pull_requests = merged_pull_requests
+        self.open_pull_requests = open_pull_requests
+        self.read_calls: list[str] = []
+        self.write_calls: list[str] = []
+        self.pull_request_requests: list[PullRequestRequest] = []
+        self.commit_requests: list[CommitRequest] = []
+
+    async def collect_review_threads(
+        self, repository: str, since: datetime
+    ) -> tuple[PullRequestThreads, ...]:
+        """Return no threads."""
+        self.read_calls.append(f"threads {repository} {since.isoformat()}")
+
+        return ()
+
+    async def collect_reviews(
+        self, repository: str, since: datetime
+    ) -> tuple[PullRequestReviews, ...]:
+        """Return no reviews."""
+        self.read_calls.append(f"reviews {repository} {since.isoformat()}")
+
+        return ()
+
+    async def collect_issue_comments(
+        self, repository: str, since: datetime
+    ) -> tuple[PullRequestIssueComments, ...]:
+        """Return the scripted comments."""
+        self.read_calls.append(f"comments {repository} {since.isoformat()}")
+
+        return self.comments
+
+    async def collect_failed_annotations(
+        self, repository: str, since: datetime
+    ) -> tuple[PullRequestFailedChecks, ...]:
+        """Return no failed checks."""
+        self.read_calls.append(f"checks {repository} {since.isoformat()}")
+
+        return ()
+
+    async def create_branch(self, request: BranchRequest) -> str | None:
+        """Record the write."""
+        self.write_calls.append("create_branch")
+
+        return request.branch_name
+
+    async def commit_files(self, request: CommitRequest) -> str | None:
+        """Record the write."""
+        self.write_calls.append("commit_files")
+        self.commit_requests.append(request)
+
+        return "a" * 40
+
+    async def open_pull_request(self, request: PullRequestRequest) -> OpenedPullRequest | None:
+        """Record the write."""
+        self.write_calls.append("open_pull_request")
+        self.pull_request_requests.append(request)
+
+        return OpenedPullRequest(
+            number=OPENED_NUMBER,
+            url=f"https://github.com/{request.repository}/pull/{OPENED_NUMBER}",
+        )
+
+    async def list_open_antibody_pull_requests(
+        self, repository: str
+    ) -> tuple[PullRequestSummary, ...]:
+        """Return the scripted open pull requests."""
+        self.read_calls.append(f"open {repository}")
+
+        return self.open_pull_requests
+
+    async def list_rejected_antibody_pull_requests(
+        self, repository: str, since: datetime
+    ) -> tuple[PullRequestSummary, ...]:
+        """Return the scripted rejected pull requests."""
+        self.read_calls.append(f"rejected {repository} {since.isoformat()}")
+
+        return self.rejected_pull_requests
+
+    async def list_merged_antibody_pull_requests(
+        self, repository: str, since: datetime
+    ) -> tuple[PullRequestSummary, ...]:
+        """Return the scripted merged pull requests."""
+        self.read_calls.append(f"merged {repository} {since.isoformat()}")
+
+        return self.merged_pull_requests
+
+    async def add_label(self, request: LabelRequest) -> bool:
+        """Record the write."""
+        self.write_calls.append(f"add_label {request.label_name}")
+
+        return True
+
+    async def read_default_branch(self, repository: str) -> str:
+        """Return a default branch that differs from any workflow reference."""
+        self.read_calls.append(f"branch {repository}")
+
+        return DEFAULT_BRANCH_NAME
+
+    async def list_default_branch_paths(self, repository: str) -> tuple[str, ...]:
+        """Return no paths."""
+        self.read_calls.append(f"paths {repository}")
+
+        return ()
+
+    async def read_file_text(self, repository: str, path: str) -> str | None:
+        """Return no file."""
+        self.read_calls.append(f"file {repository} {path}")
+
+        return None

@@ -1,0 +1,23 @@
+[project]
+name = "antibody-evals"
+version = "0.0.0"
+description = "Fixtures from public repositories and the runner that measures grouping and the agent."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "antibody-contracts",
+  "antibody-sources",
+  "antibody-harness",
+  "antibody-ai",
+  "antibody-action",
+  "typer==0.28.0",
+]
+
+[project.scripts]
+antibody-evals = "antibody.evals.cli.app:main"
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "antibody.evals"

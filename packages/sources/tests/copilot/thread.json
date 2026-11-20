@@ -1,0 +1,19 @@
+{
+  "id": "PRRT_kwDOAcme03",
+  "isResolved": false,
+  "isOutdated": false,
+  "path": "docs/guide.md",
+  "line": 42,
+  "comments": {
+    "nodes": [
+      {
+        "id": "PRRC_kwDOAcme03",
+        "author": { "login": "copilot-pull-request-reviewer", "__typename": "Bot" },
+        "authorAssociation": "CONTRIBUTOR",
+        "body": "Putting the approval reply in the same code block as the Step 2 prompt encourages users to send consent before the assistant describes the run. Use one block for the launch prompt and a separate block for the reply.\n\n```suggestion\nUse two blocks here.\n```",
+        "createdAt": "2026-11-12T09:30:00Z",
+        "url": "https://github.com/acme/widgets/pull/9#discussion_r1003"
+      }
+    ]
+  }
+}

@@ -63,6 +63,15 @@ Branches `feature/database` and `feature/web`.
 - A fresh subagent audits the repository against [code.md](./code.md), [agent.md](./agent.md) and [security.md](./security.md). The lead fixes the findings.
 - Deploy the web app on Vercel, publish the Action, run Antibody on its own repository and on a few public ones.
 
+## Engine v2
+
+Done on 2026-11-24, branch `feature/engine-v2`. The reader only sees what the parsers could not interpret, failure cause hints and the cause to rung table, the revision loop with a deterministic recheck (up to 3 revisions, light engineer), research tools (Context7 and package registries), the `economy` open-weight preset as the default, language packs for every mainstream language, the full set of agent surfaces in the write allowlist, the `.claude/settings.json` content guard and the `structural_rules_configured` audit rule. Described in [agent.md](./agent.md) and [security.md](./security.md).
+
+Next:
+
+1. Real runs on public repositories in several languages with the `economy` preset. Read the pull requests as a user would, measure cost per run and rejection rate.
+2. Deploy, following [deploy.md](./deploy.md).
+
 ## Later
 
 - The managed plan that runs on Antibody infrastructure.

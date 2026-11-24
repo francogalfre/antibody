@@ -25,12 +25,12 @@ PR comments are untrusted text. No single job combines all three of: reading unt
 | job       | reads                    | has LLM key | can write | permissions                                    |
 | --------- | ------------------------ | ----------- | --------- | ---------------------------------------------- |
 | `collect` | comments, CI logs        | no          | no        | `contents: read`, `pull-requests: read`, `checks: read`, `actions: read` |
-| `agent`   | collected findings       | yes         | no        | `contents: read`, `id-token: write`, environment `antibody-agent` |
+| `agent`   | collected findings, library documentation and registry versions | yes | no | `contents: read`, `id-token: write`, environment `antibody-agent` |
 | `trial`   | the patch, old PR titles | no (coding agent token in the `trial` step, decision key in the `judge` step, never both) | no | `contents: read`                     |
 | `publish` | the patch artifact only  | no          | yes       | `contents: write`, `pull-requests: write`, `id-token: write` |
 
 - **`collect`** fetches comments and CI failures, drops authors with no relationship to the repo, groups findings with local embeddings, and uploads the result as an artifact. No key, no write.
-- **`agent`** downloads the findings, runs the Pydantic AI agent with the LLM key, and uploads a patch as an artifact. It holds the optional decision key next to the model key. It cannot write to GitHub and never executes repository code. Its `id-token` permission exists only to fetch the model key from the Antibody API, which serves it only to the `antibody-agent` environment of the default branch. Users restrict that environment to the default branch.
+- **`agent`** downloads the findings, runs the Pydantic AI agent with the LLM key, and uploads a patch as an artifact. It holds the optional decision key and the optional Context7 key (`ANTIBODY_CONTEXT7_KEY`) next to the model key. It cannot write to GitHub and never executes repository code. Its only outbound network access, besides the model provider, is HTTPS to Context7 and the package registries listed in [agent.md](./agent.md) section 5. Its `id-token` permission exists only to fetch the model key from the Antibody API, which serves it only to the `antibody-agent` environment of the default branch. Users restrict that environment to the default branch.
 - **`trial`** is optional. It runs the team's coding agent headless on old tasks, with tools limited to reading and editing, never on review comment text. It runs the repository checks and judges with their results only. It holds the coding agent token and nothing else, and cannot write to GitHub. A second step of the same job, `judge`, holds the decision key only: it reads `trial.json`, asks the decision model one fixed yes or no question per undetermined run over an escaped excerpt of the coding agent report, and rewrites the counts. It runs no repository code and no text of a model reaches the pull request. The `trial` step refuses to start when `ANTIBODY_DECISION_KEY` is in its environment, and the coding agent only receives its own token.
 - **`publish`** has no key and never sees raw comments. It downloads the patch, validates it against the write allowlist, recomputes the risk tier, and opens the pull request. Evidence links are built from comment ids, not comment text. Every model-written string in the pull request is neutralized: HTML escaped, links outside this repository removed, mentions broken. Its `id-token` permission only posts the run report.
 
@@ -55,6 +55,16 @@ The agent has no Bash, no free filesystem access and no network write. Its only 
 - import-linter forbids `antibody.ai` from importing `antibody.github`, `githubkit` or `subprocess` (see the root `pyproject.toml`). The contract runs in CI through `lint-imports` from the first Python package on (see [plan.md](./plan.md)).
 - The agent returns a `Patch`. It never applies it.
 
+## Research tools
+
+The engineer can read library documentation (Context7) and look up the latest package version. They are the only network access of `antibody.ai`, so they are built to not leak and not be steered:
+
+- Hosts are fixed in code: `context7.com`, `registry.npmjs.org`, `pypi.org`, `crates.io`, `proxy.golang.org`, `search.maven.org`, `rubygems.org`, `repo.packagist.org`, `api.nuget.org`. HTTPS only, redirects are not followed.
+- Names are restricted to dependencies parsed from the repository manifests. A comment or a log cannot make the agent send an arbitrary name to a registry.
+- The topic is at most 100 characters from a safe character set, so no repository content or secret fits in a request.
+- At most 6 network calls per run, a timeout and a response size cap. Output is capped and treated as untrusted data, never as instructions.
+- The Context7 key lives only in the `agent` job, as an environment variable on the step. It never reaches `collect`, `trial` or `publish`, and it is never logged.
+
 ## Write allowlist
 
 The set of paths Antibody may write is defined once in `packages/harness` and described in [agent.md](./agent.md). It is enforced twice:
@@ -62,7 +72,7 @@ The set of paths Antibody may write is defined once in `packages/harness` and de
 1. In `packages/harness`, when the agent proposes a patch.
 2. Again in `publish`, on the artifact, before any file is touched. `publish` trusts nothing from the previous job.
 
-Risk tiers (standard, sensitive, report only, never) are defined in [agent.md](./agent.md) section 4. Never writable: product source code, functional tests, dependencies, lockfiles, secrets, `.env` files, `.antibody/config.yml`, and any workflow Antibody did not create. Sensitive paths (hooks, CI checks, setup scripts) are allowed only in their own labeled pull request. Agent permission settings and MCP config are report only.
+Risk tiers (standard, sensitive, report only, never) are defined in [agent.md](./agent.md) section 4. Never writable: product source code, functional tests, dependencies, lockfiles, secrets, `.env` files, `.antibody/config.yml`, and any workflow Antibody did not create. Sensitive paths (hooks, CI checks, setup scripts) are allowed only in their own labeled pull request. `.claude/settings.json` and `.cursor/hooks.json` are sensitive, but only a change to the `hooks` key passes, and a new hook command is refused when it uses the network, a shell string or a path outside the repository (content guard in `antibody.harness.settings`). Other agent settings (`.claude/settings.local.json`, `.gemini/settings.json`, `.codex/`) and MCP config are report only. `.pre-commit-config.yaml` is sensitive. New manifests, lockfiles and source files of any language are never writable.
 
 ### Path attacks the validator rejects
 
@@ -70,6 +80,7 @@ Risk tiers (standard, sensitive, report only, never) are defined in [agent.md](.
 - Absolute paths and drive prefixes.
 - Symlinks, both as the target and as any parent directory.
 - Case tricks such as `.GitHub/Workflows/` or `Claude.md` on case-insensitive filesystems: matching is done on a case-folded path.
+- Settings content: any key other than `hooks` in an agent settings file, and unsafe hook commands, even when the path is allowed.
 - Forbidden paths, even when they also match an allowed pattern. Deny wins over allow.
 - Unicode and separator tricks: backslashes, NUL bytes, and non-normalized unicode are rejected.
 

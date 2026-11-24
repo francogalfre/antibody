@@ -68,3 +68,12 @@ def test_symlinked_parent_is_refused(tmp_path: Path) -> None:
     patch = build_patch((".claude/rules/api.md",), GROUP)
 
     assert check_patch(patch, tmp_path, frozenset()).refusal_reason is not None
+
+
+def test_the_memory_file_travels_with_a_sensitive_patch(tmp_path: Path) -> None:
+    patch = build_patch(("scripts/check.sh", ".antibody/memory.md"), GROUP, RiskTier.SENSITIVE)
+
+    check = check_patch(patch, tmp_path, frozenset())
+
+    assert check.refusal_reason is None
+    assert check.tier is RiskTier.SENSITIVE

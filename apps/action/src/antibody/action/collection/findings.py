@@ -1,4 +1,7 @@
+import asyncio
 from datetime import datetime
+
+import structlog
 
 from antibody.contracts.configuration.schema import AntibodyConfiguration
 from antibody.contracts.finding.schema import Finding
@@ -10,15 +13,19 @@ from antibody.sources.candidate.schema import Candidate
 from antibody.sources.candidate.thread import build_thread_candidates
 from antibody.sources.dispatch.parse import parse_candidates
 
+logger = structlog.get_logger()
+
 
 async def collect_candidates(
     client: GitHubClient, repository: str, since: datetime
 ) -> tuple[Candidate, ...]:
     """Collect every kind of raw feedback since a moment and turn it into candidates."""
-    threads = await client.collect_review_threads(repository, since)
-    reviews = await client.collect_reviews(repository, since)
-    comments = await client.collect_issue_comments(repository, since)
-    annotations = await client.collect_failed_annotations(repository, since)
+    threads, reviews, comments, annotations = await asyncio.gather(
+        client.collect_review_threads(repository, since),
+        client.collect_reviews(repository, since),
+        client.collect_issue_comments(repository, since),
+        client.collect_failed_annotations(repository, since),
+    )
 
     return (
         *build_thread_candidates(threads),
@@ -36,5 +43,8 @@ async def collect_findings(
 ) -> tuple[Finding, ...]:
     """Collect findings since a moment, dropping ignored and unrelated authors."""
     candidates = await collect_candidates(client, repository, since)
+    findings = parse_candidates(candidates, repository, configuration)
 
-    return parse_candidates(candidates, repository, configuration)
+    logger.info("action.collect.done", candidates=len(candidates), findings=len(findings))
+
+    return findings

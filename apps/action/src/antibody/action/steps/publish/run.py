@@ -1,6 +1,8 @@
 from antibody.action.adapters.workflows import list_created_workflow_paths
 from antibody.action.oidc.report import post_run_report
 from antibody.action.oidc.schema import HttpTransport
+from antibody.action.remote.read import read_remote_state
+from antibody.action.remote.write import write_remote_state
 from antibody.action.steps.publish.batch import prepare_all_pull_requests
 from antibody.action.steps.publish.finalize import finalize_report
 from antibody.action.steps.publish.inputs import load_publish_inputs
@@ -35,7 +37,8 @@ async def run_publish_step(
 
     This step holds the write token, no model key, and never reads comment text.
     """
-    inputs = load_publish_inputs(context)
+    stored_state = await read_remote_state(client, context.environment.repository)
+    inputs = load_publish_inputs(context, stored_state)
     report = inputs.bundle.report
     should_write = not (is_dry_run or inputs.configuration.is_dry_run)
 
@@ -48,8 +51,12 @@ async def run_publish_step(
     )
 
     next_state = build_next_state(inputs.state, inputs.bundle, patches, context.now)
-    prepared = prepare_all_pull_requests(inputs, patches, next_state)
+    prepared = prepare_all_pull_requests(inputs, patches)
     opened = await open_all(context, client, prepared) if should_write else prepared
+
+    await write_remote_state(
+        client, context.environment.repository, next_state, is_dry_run=not should_write
+    )
 
     final_report = finalize_report(report, opened, refused, inputs.trials, inputs.trial_notes)
 

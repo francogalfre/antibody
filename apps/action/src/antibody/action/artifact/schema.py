@@ -4,7 +4,7 @@ from antibody.contracts.base.model import ContractModel
 from antibody.contracts.finding.schema import Finding
 from antibody.contracts.patch.schema import Patch
 from antibody.contracts.report.schema import RunReport
-from antibody.contracts.state.schema import MergedPullRequest, RememberedFinding
+from antibody.contracts.state.schema import MergedPullRequest, RememberedFinding, StateFile
 from antibody.contracts.trial.schema import TrialResult
 
 
@@ -15,6 +15,7 @@ class CollectedFindings(ContractModel):
     collected_pull_request_count: int = Field(default=0, ge=0)
     rejected_pull_request_titles: tuple[str, ...] = ()
     merged_pull_requests: tuple[MergedPullRequest, ...] = ()
+    state: StateFile = StateFile()
 
 
 class UnpublishedPatch(ContractModel):

@@ -1,4 +1,5 @@
 import asyncio
+import sys
 from typing import Annotated
 
 import typer
@@ -15,6 +16,8 @@ from antibody.action.scan.run import scan_repository
 from antibody.action.steps.clock import read_current_time
 from antibody.action.steps.dispatch import execute_step
 from antibody.action.steps.enums import StepName
+from antibody.action.steps.publish.identity.connect import connect_for_publish
+from antibody.action.steps.publish.schema import PublishOutcome
 from antibody.action.steps.schema import PipelineTools
 from antibody.sources.grouping.embed import FastEmbedEmbedder
 
@@ -42,17 +45,22 @@ def diagnose(repository: RepositoryOption, token: TokenOption) -> None:
     typer.echo(diagnosis.model_dump_json(indent=2))
 
 
+async def run_locally(*, is_dry_run: bool) -> PublishOutcome:
+    """Run the pipeline with the read token, and the app token for the writes of a real run."""
+    context = build_step_context()
+    transport = HttpxTransport()
+    client = connect_with_token(context.environment.github_token)
+    publish_client = (
+        None if is_dry_run else await connect_for_publish(context, transport, sys.stdout)
+    )
+    tools = PipelineTools(client, transport, FastEmbedEmbedder(), publish_client=publish_client)
+
+    return await run_pipeline(context, tools, is_dry_run=is_dry_run)
+
+
 def run(*, dry_run: Annotated[bool, typer.Option(help="Never write to GitHub.")] = True) -> None:
     """Run the whole pipeline locally. A dry run prints the patches and pull request bodies."""
-    context = build_step_context()
-    client = connect_with_token(context.environment.github_token)
-    outcome = asyncio.run(
-        run_pipeline(
-            context,
-            PipelineTools(client, HttpxTransport(), FastEmbedEmbedder()),
-            is_dry_run=dry_run,
-        )
-    )
+    outcome = asyncio.run(run_locally(is_dry_run=dry_run))
 
     typer.echo(render_outcome(outcome))
 

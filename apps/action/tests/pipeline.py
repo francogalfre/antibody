@@ -29,8 +29,6 @@ from antibody.github.collect.schema import (
     PullRequestAuthorship,
     PullRequestIssueComments,
 )
-from antibody.memory.state.write import write_state_file
-from antibody.memory.storage.local import LocalTextFileSystem
 
 AGENTS_TEXT = "# Rules\n\nNever use any in the api package, it hides type errors.\n"
 PRICES = ModelPrices(1.0, 1.0)
@@ -87,27 +85,28 @@ def build_pull_request(number: int) -> PullRequestIssueComments:
     )
 
 
-def prepare_checkout(directory: Path, *, is_vaccinated: bool) -> None:
+def prepare_checkout(directory: Path) -> None:
     (directory / "AGENTS.md").write_text(AGENTS_TEXT)
     (directory / "package.json").write_text('{"dependencies": {"react": "19.0.0"}}')
     (directory / "src").mkdir()
     (directory / "src" / "main.py").write_text("print('hello')\n")
 
-    write_state_file(LocalTextFileSystem(), directory, StateFile(is_vaccinated=is_vaccinated))
 
-
-async def run_dry(directory: Path, client: FakeGitHubClient, scripts: Scripts) -> None:
+async def run_dry(
+    directory: Path, client: FakeGitHubClient, scripts: Scripts, *, is_vaccinated: bool = True
+) -> None:
+    client.state_text = StateFile(is_vaccinated=is_vaccinated).model_dump_json()
     tools = PipelineTools(client, FakeHttpTransport(), ConstantEmbedder(), scripts.build_services())
 
     await run_pipeline(build_context(directory), tools, is_dry_run=True)
 
 
 async def test_the_initial_vaccine_runs_the_engineer_and_never_the_reader(tmp_path: Path) -> None:
-    prepare_checkout(tmp_path, is_vaccinated=False)
+    prepare_checkout(tmp_path)
     scripts = Scripts()
     client = FakeGitHubClient()
 
-    await run_dry(tmp_path, client, scripts)
+    await run_dry(tmp_path, client, scripts, is_vaccinated=False)
 
     assert scripts.reader.call_count == 0
     assert scripts.engineer.call_count >= 1
@@ -117,7 +116,7 @@ async def test_the_initial_vaccine_runs_the_engineer_and_never_the_reader(tmp_pa
 
 
 async def test_no_findings_means_no_model_call(tmp_path: Path) -> None:
-    prepare_checkout(tmp_path, is_vaccinated=True)
+    prepare_checkout(tmp_path)
     scripts = Scripts()
 
     await run_dry(tmp_path, FakeGitHubClient(), scripts)
@@ -126,7 +125,7 @@ async def test_no_findings_means_no_model_call(tmp_path: Path) -> None:
 
 
 async def test_findings_that_do_not_recur_never_reach_the_engineer(tmp_path: Path) -> None:
-    prepare_checkout(tmp_path, is_vaccinated=True)
+    prepare_checkout(tmp_path)
     scripts = Scripts()
     client = FakeGitHubClient(comments=(build_pull_request(1),))
 
@@ -140,7 +139,7 @@ async def test_findings_that_do_not_recur_never_reach_the_engineer(tmp_path: Pat
 async def test_a_recurring_group_reaches_the_engineer_with_every_new_signal(
     tmp_path: Path,
 ) -> None:
-    prepare_checkout(tmp_path, is_vaccinated=True)
+    prepare_checkout(tmp_path)
     scripts = Scripts()
     client = FakeGitHubClient(
         comments=tuple(build_pull_request(number) for number in (1, 2, 3)),

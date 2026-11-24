@@ -16,4 +16,6 @@ async def run_pipeline(
     await run_trial_step(context)
     await run_judge_step(context)
 
-    return await run_publish_step(context, tools.client, tools.transport, is_dry_run=is_dry_run)
+    publish_client = tools.client if tools.publish_client is None else tools.publish_client
+
+    return await run_publish_step(context, publish_client, tools.transport, is_dry_run=is_dry_run)

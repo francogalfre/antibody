@@ -2,7 +2,6 @@ from antibody.action.steps.publish.prepare import prepare_pull_request
 from antibody.action.steps.publish.schema import PreparedPullRequest, PublishInputs
 from antibody.contracts.harness.enums import RiskTier
 from antibody.contracts.patch.schema import Patch
-from antibody.contracts.state.schema import StateFile
 
 
 def find_memory_patch_index(patches: tuple[Patch, ...]) -> int | None:
@@ -15,7 +14,7 @@ def find_memory_patch_index(patches: tuple[Patch, ...]) -> int | None:
 
 
 def prepare_all_pull_requests(
-    inputs: PublishInputs, patches: tuple[Patch, ...], next_state: StateFile
+    inputs: PublishInputs, patches: tuple[Patch, ...]
 ) -> tuple[PreparedPullRequest, ...]:
     """Prepare one pull request per patch, the first standard one carrying the pending memory."""
     memory_index = find_memory_patch_index(patches)
@@ -24,7 +23,6 @@ def prepare_all_pull_requests(
         prepare_pull_request(
             patch,
             inputs.bundle.report,
-            next_state,
             inputs.trials,
             inputs.bundle.memory_text if index == memory_index else None,
         )

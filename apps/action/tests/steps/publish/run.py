@@ -63,9 +63,10 @@ async def test_real_run_opens_one_labeled_pull_request_with_the_state(tmp_path: 
         "commit_files",
         "open_pull_request",
         "add_label antibody",
+        "write_state",
     ]
     assert request.head_branch == "antibody/stop-any-in-the-api"
-    assert committed_paths == ["AGENTS.md", ".antibody/state.json"]
+    assert committed_paths == ["AGENTS.md"]
     assert COMMENT_BODY not in request.body
     assert outcome.report.outcomes == ()
 
@@ -81,7 +82,7 @@ async def test_forbidden_path_is_refused_even_when_the_patch_claims_standard(
         build_context(tmp_path), client, FakeHttpTransport(), is_dry_run=False
     )
 
-    assert client.write_calls == []
+    assert client.write_calls == ["write_state"]
     assert len(outcome.refused) == 1
     assert outcome.pull_requests == ()
 
@@ -96,7 +97,11 @@ async def test_sensitive_patch_gets_the_sensitive_label(tmp_path: Path) -> None:
     )
 
     assert outcome.pull_requests[0].label_names == ("antibody", "antibody: sensitive")
-    assert client.write_calls[-2:] == ["add_label antibody", "add_label antibody: sensitive"]
+    assert client.write_calls[-3:] == [
+        "add_label antibody",
+        "add_label antibody: sensitive",
+        "write_state",
+    ]
 
 
 async def test_the_default_branch_comes_from_the_api_not_from_the_workflow_reference(

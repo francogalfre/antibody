@@ -58,7 +58,7 @@ def test_vercel_names_resolve_to_a_chat_model() -> None:
     model = infer_model(roles.reviewer.model, provider_factory=build_test_provider)
 
     assert isinstance(model, OpenAIChatModel)
-    assert "z-ai/glm-5.3" in repr(model)
+    assert "zai/glm-5.3" in repr(model)
 
 
 def test_engineer_thinks_hard_and_the_other_roles_use_defaults() -> None:
@@ -112,6 +112,18 @@ def test_model_families_group_vendors_that_share_a_model_line() -> None:
     assert extract_model_family("z-ai/glm-5.3") == "glm"
     assert extract_model_family("moonshotai/kimi-k2.7-code") == "kimi"
     assert extract_model_family("x-ai/grok-4.3") == "grok"
+    assert extract_model_family("spacexai/grok-4.3") == "grok"
+    assert extract_model_family("zai/glm-5.3") == "glm"
+    assert extract_model_family("alibaba/qwen3.8-flash") == "qwen"
     assert extract_model_family("deepseek/deepseek-v4-pro") == "deepseek"
     assert extract_model_family("qwen/qwen3.8-flash") == "qwen"
     assert extract_model_family("minimax/minimax-m2") == "minimax"
+
+
+def test_vercel_presets_use_the_gateway_vendor_ids() -> None:
+    roles = select_role_assignments(
+        ModelProvider.VERCEL_AI_GATEWAY, ModelPreset.MAX, ModelOverrides()
+    )
+
+    assert roles.reviewer.model == "vercel:spacexai/grok-4.3"
+    assert roles.reader.model == "vercel:alibaba/qwen3.8-flash"

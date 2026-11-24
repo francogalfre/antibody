@@ -6,6 +6,7 @@ from pydantic_ai.usage import RunUsage
 from antibody.ai.engineer.schema import EngineerDependencies, Submission
 from antibody.ai.engineer.stage import stage_file
 from antibody.ai.engineer.submit import submit_changes
+from antibody.ai.engineer.testing.texts import SAMPLE_REASONING, SAMPLE_SUMMARY
 from antibody.contracts.patch.enums import GuardrailRung, PatchAction
 from antibody.contracts.patch.schema import PatchFile
 
@@ -13,8 +14,8 @@ from antibody.contracts.patch.schema import PatchFile
 def build_submission(evidence_url: str) -> Submission:
     return Submission(
         title="Require type hints",
-        summary="Extends the rule.",
-        reasoning="Smallest change.",
+        summary=SAMPLE_SUMMARY,
+        reasoning=SAMPLE_REASONING,
         rung=GuardrailRung.SCOPED_INSTRUCTION,
         evidence_urls=(evidence_url,),
     )

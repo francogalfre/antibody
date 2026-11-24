@@ -66,13 +66,60 @@ def test_images_are_removed() -> None:
     assert "[link removed]" in cleaned
 
 
-def test_angle_brackets_and_ampersands_are_escaped() -> None:
+def test_angle_brackets_and_entities_are_escaped_outside_code() -> None:
     cleaned = neutralize_text("<script>alert(1)</script> &#64;octocat <!-- x -->", REPOSITORY)
 
     assert "<" not in cleaned
     assert ">" not in cleaned
     assert "&lt;script&gt;" in cleaned
     assert "&amp;#64;" in cleaned
+
+
+def test_a_plain_ampersand_is_left_alone() -> None:
+    assert neutralize_text("R&D and a && b", REPOSITORY) == "R&D and a && b"
+
+
+def test_code_spans_keep_ampersands_and_tags_as_written() -> None:
+    cleaned = neutralize_text("run `bun run lint && bun run typecheck` or `<div>`", REPOSITORY)
+
+    assert cleaned == "run `bun run lint && bun run typecheck` or `<div>`"
+    assert "&amp;" not in cleaned
+
+
+def test_an_unbalanced_backtick_cannot_hide_a_tag() -> None:
+    cleaned = neutralize_text("`unclosed <img src=x onerror=y>", REPOSITORY)
+
+    assert "<" not in cleaned
+    assert "`" not in cleaned
+
+
+def test_a_backslash_before_a_backtick_cannot_make_markdown_and_the_writer_disagree() -> None:
+    assert neutralize_text("\\`<img src=x>\\`", REPOSITORY) == "`<img src=x>`"
+    assert "<" not in neutralize_text("\\`<img src=x>", REPOSITORY)
+
+
+def test_issue_references_do_not_link() -> None:
+    cleaned = neutralize_text("fixes #123 and acme/widgets#4", REPOSITORY)
+
+    assert "#123" not in cleaned
+    assert "#4" not in cleaned
+
+
+def test_issue_references_inside_code_are_kept() -> None:
+    assert neutralize_text("`#123`", REPOSITORY) == "`#123`"
+
+
+def test_leading_markdown_cannot_open_a_heading_or_quote() -> None:
+    assert neutralize_text("## Risk\nnone", REPOSITORY).startswith("\\#")
+    assert neutralize_text("> quote", REPOSITORY).startswith("&gt;")
+    assert neutralize_text("- item", REPOSITORY).startswith("\\-")
+
+
+def test_a_code_fence_cannot_swallow_the_page() -> None:
+    cleaned = neutralize_text("```\nrest of the page", REPOSITORY)
+
+    assert "`" not in cleaned
+    assert "\n" not in cleaned
 
 
 def test_an_autolink_in_angle_brackets_is_neutralized() -> None:
@@ -100,8 +147,8 @@ def test_bidirectional_and_zero_width_characters_are_stripped(code: int) -> None
     assert cleaned == "safetext"
 
 
-def test_newlines_survive_and_control_characters_do_not() -> None:
-    assert neutralize_text("a\nb\x00c\x1b", REPOSITORY) == "a\nbc"
+def test_text_becomes_one_line_without_control_characters() -> None:
+    assert neutralize_text("a\nb\x00c\x1b", REPOSITORY) == "a bc"
 
 
 def test_a_backtick_in_a_path_cannot_close_the_code_span() -> None:

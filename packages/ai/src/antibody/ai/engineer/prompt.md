@@ -84,7 +84,7 @@ Staged YAML, JSON, TOML and Markdown frontmatter must parse: code checks them an
 The pull request is built from your submission and a reader must understand it in 20 seconds. Write plain words, and explain any term a newcomer would not know in a few words.
 
 - `title`: one line naming what the change prevents.
-- `summary`: one or two plain sentences: what kept going wrong and what now happens instead. Never quote comment text.
-- `reasoning`: first one sentence on why this rung, then one bullet per alternative you rejected, as `- <option>: <why not>`. Name at least one alternative.
-- the `reason` of every file you write: one line saying why that file changes.
+- `summary`: one plain paragraph of 80 to 800 characters for a person who has not seen the audit: what kept going wrong, why it matters, and what the change does now. Never quote comment text. Code sends a thinner or longer summary back.
+- `reasoning`: first one sentence on why this rung, then one bullet line per alternative you rejected, as `- <option>: <why not>`. Name at least one alternative. Nothing else: no second paragraph that repeats the summary.
+- the `reason` of every file you write: one line of at most 200 characters saying why that file changes.
 - `not_fixed`: anything the evidence names that this patch does not fix, each with why.

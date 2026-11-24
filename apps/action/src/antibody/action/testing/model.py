@@ -14,6 +14,7 @@ from pydantic_ai.messages import (
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from antibody.ai.engineer.schema import Submission
+from antibody.ai.engineer.testing.texts import SAMPLE_REASONING, SAMPLE_SUMMARY
 from antibody.ai.reviewer.schema import ReviewVerdict
 from antibody.contracts.patch.enums import GuardrailRung, PatchAction
 from antibody.contracts.patch.schema import PatchFile
@@ -138,8 +139,8 @@ def build_submission(prompt: str) -> dict[str, JsonValue]:
     check_ids = () if urls else tuple(AUDIT_CHECK_PATTERN.findall(audit_text)[:1])
     submission = Submission(
         title="Stop any in the api package",
-        summary="Adds one scoped rule.",
-        reasoning="A scoped rule is the smallest change.",
+        summary=SAMPLE_SUMMARY,
+        reasoning=SAMPLE_REASONING,
         rung=GuardrailRung.SCOPED_INSTRUCTION,
         evidence_urls=tuple(urls),
         audit_check_ids=check_ids,

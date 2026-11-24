@@ -1,6 +1,8 @@
 # Explain the change for the pull request
 
-Your `title`, `summary` and `reasoning` become the pull request. A person must understand it in 20 seconds, and the details must be there for the one who wants them. Write in the language of the repository, English by default. Plain words, short sentences.
+Your `title`, `summary`, `reasoning` and the `reason` of each file become the pull request. A person must understand it in 20 seconds, and the details must be there for the one who wants them. Write in the language of the repository, English by default. Plain words, short sentences.
+
+The code builds the rest from data: what Antibody read, the linked comments, the counts, the file list, the tests and the risk. Do not repeat any of that in your text.
 
 ## title
 
@@ -8,14 +10,20 @@ What the change prevents, one line, at most 72 characters. Example: `Stop any in
 
 ## summary
 
-1. One sentence that says what happened and what changes. Example: "This comment appeared in 5 pull requests in 3 weeks. The linter now catches it before review."
-2. What we saw: the problem in your own words. The code attaches the linked comments from the evidence urls. Do not copy comment text.
-3. What changes: one line per file with the reason.
-4. Risk: say it when a file is sensitive, and why it is safe.
+One plain paragraph, 80 to 800 characters, for a person who has not seen the audit or the comments. Say what kept going wrong, why it matters, and what the change does now. Example: "Reviewers asked five times to stop using `any` in the API package, and the instruction file already said so. A lint rule now fails the check when `any` appears there, so the mistake is caught before review." Never copy comment text. Explain a term a newcomer would not know in a few words.
 
 ## reasoning
 
-The alternatives you considered and why this rung won. Name the rungs you skipped: "A type option would not catch this because the code is valid. A scoped instruction already exists and the comments kept coming."
+Two parts and nothing else:
+
+1. One sentence on why this rung won.
+2. One bullet line per alternative you rejected, as `- <option>: <why not>`. Name at least one. Name the rungs you skipped.
+
+Do not write a second paragraph that repeats the summary.
+
+## file reasons
+
+The `reason` of every file is one line, at most 200 characters.
 
 ## Evidence
 

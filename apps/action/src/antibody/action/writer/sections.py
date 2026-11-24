@@ -1,4 +1,4 @@
-from antibody.action.writer.evidence import count_sources
+from antibody.action.writer.evidence import count_sources, render_evidence
 from antibody.action.writer.limits import (
     NO_LEFTOVER_TEXT,
     NOT_RUN_TEXT,
@@ -6,36 +6,36 @@ from antibody.action.writer.limits import (
     SENSITIVE_RISK_TEXT,
     STANDARD_RISK_TEXT,
 )
-from antibody.action.writer.names import CAUSE_DESCRIPTIONS, RUNG_DESCRIPTIONS
 from antibody.action.writer.neutralize import neutralize_text, render_code_span
+from antibody.action.writer.plural import count_noun
 from antibody.action.writer.schema import BodyInput
 from antibody.contracts.harness.enums import RiskTier
 from antibody.contracts.patch.schema import PatchFile
 from antibody.trial.compare.count import describe_trial_result
 
 
-def render_recurrence(body_input: BodyInput) -> str:
-    """Say what recurred, from counts only."""
+def render_sentence(body_input: BodyInput) -> str:
+    """Say what recurred and what now happens, in one sentence, from counts only."""
     group = body_input.group
 
     if group is None:
-        gaps = len(body_input.patch.audit_check_ids)
+        gaps = count_noun(len(body_input.patch.audit_check_ids), "gap")
 
-        return f"Antibody audited the harness of this repository and found {gaps} gaps to close."
+        return f"Antibody audited the harness of this repository and found {gaps} to close."
 
     count = group.pull_request_count
 
     return (
-        f"This problem appeared in {count} pull requests: {count_sources(group)}. "
-        "The harness now catches it before review."
+        f"This problem appeared in {count_noun(count, 'pull request')} ({count_sources(group)}) "
+        "and the harness now catches it before review."
     )
 
 
-def render_sentence(body_input: BodyInput) -> str:
-    """Say in plain words what recurred and what now happens."""
+def render_seen(body_input: BodyInput) -> str:
+    """Give the engineer's plain summary, then the evidence behind it."""
     summary = neutralize_text(body_input.patch.summary, body_input.repository)
 
-    return f"{render_recurrence(body_input)}\n\n{summary}"
+    return f"{summary}\n\n{render_evidence(body_input)}"
 
 
 def count_lines(file: PatchFile) -> int:
@@ -48,21 +48,9 @@ def render_changes(body_input: BodyInput) -> str:
     repository = body_input.repository
 
     return "\n".join(
-        f"- {render_code_span(file.path)} ({file.action.value}, {count_lines(file)} lines): "
-        f"{neutralize_text(file.reason, repository)}"
+        f"- {render_code_span(file.path)} ({file.action.value}, "
+        f"{count_noun(count_lines(file), 'line')}): {neutralize_text(file.reason, repository)}"
         for file in body_input.patch.files
-    )
-
-
-def render_why(body_input: BodyInput) -> str:
-    """Name the rung and the cause in plain words, then the alternatives the engineer weighed."""
-    patch = body_input.patch
-    reasoning = neutralize_text(patch.reasoning, body_input.repository)
-
-    return (
-        f"- Chosen fix: {RUNG_DESCRIPTIONS[patch.rung]}.\n"
-        f"- Why agents kept getting this wrong: {CAUSE_DESCRIPTIONS[patch.failure_cause]}\n\n"
-        f"{reasoning}"
     )
 
 

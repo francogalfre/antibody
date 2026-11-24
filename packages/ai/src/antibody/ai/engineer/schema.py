@@ -9,8 +9,10 @@ from antibody.ai.budget.schema import SequentialBudget
 from antibody.ai.engineer.enums import CheckKind
 from antibody.ai.engineer.limits import NO_CHANGE_REASON_MAX_CHARACTERS
 from antibody.ai.models.schema import ModelAssignment
+from antibody.ai.research.schema import DocumentationClient, RegistryClient, ResearchUsage
 from antibody.contracts.base.model import ContractModel
 from antibody.contracts.case.schema import CaseFile
+from antibody.contracts.group.enums import FailureCause
 from antibody.contracts.harness.enums import HarnessFileKind, RiskTier
 from antibody.contracts.memory.enums import MemorySectionName
 from antibody.contracts.patch.enums import GuardrailRung
@@ -96,6 +98,7 @@ class Submission(ContractModel):
     summary: str = Field(min_length=1, max_length=SUMMARY_MAX_LENGTH)
     reasoning: str = Field(min_length=1, max_length=REASONING_MAX_LENGTH)
     rung: GuardrailRung
+    failure_cause: FailureCause = FailureCause.UNDETERMINED
     evidence_urls: tuple[str, ...] = Field(max_length=EVIDENCE_URLS_MAX_COUNT)
     audit_check_ids: tuple[str, ...] = ()
 
@@ -163,6 +166,10 @@ class EngineerDependencies:
     repository_reader: RepositoryReader
     check_runner: CheckRunner
     staged: StagedChanges = field(default_factory=StagedChanges)
+    dependency_names: frozenset[str] = frozenset()
+    documentation_client: DocumentationClient | None = None
+    registry_client: RegistryClient | None = None
+    research_usage: ResearchUsage = field(default_factory=ResearchUsage)
 
 
 @dataclass(frozen=True)

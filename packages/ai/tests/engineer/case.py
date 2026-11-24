@@ -1,0 +1,59 @@
+from collections.abc import Callable
+
+from antibody.ai.engineer.case import render_case_file, render_case_prefix
+from antibody.ai.reviewer.render import render_review_prefix, render_review_request
+from antibody.ai.safety.evidence import render_group
+from antibody.contracts.case.schema import CaseFile
+from antibody.contracts.finding.schema import Finding
+from antibody.contracts.group.schema import Group, HarnessCoverage
+from antibody.contracts.patch.schema import Patch
+
+
+def build_other_case(case_file: CaseFile, finding: Finding) -> CaseFile:
+    group = Group(
+        id="group-2",
+        fingerprint="fingerprint-2",
+        label="other problem",
+        findings=(finding,),
+        pull_request_count=5,
+    )
+
+    return case_file.model_copy(update={"group": group})
+
+
+def test_the_engineer_prefix_is_identical_across_two_cases(
+    case_file: CaseFile, make_finding: Callable[[str], Finding]
+) -> None:
+    other = build_other_case(case_file, make_finding("finding-2"))
+
+    first, second = render_case_file(case_file), render_case_file(other)
+
+    assert first != second
+    assert render_case_prefix(case_file) == render_case_prefix(other)
+    assert first.startswith(render_case_prefix(case_file))
+    assert second.startswith(render_case_prefix(other))
+
+
+def test_the_reviewer_prefix_is_identical_across_two_cases(
+    case_file: CaseFile, allowed_patch: Patch, make_finding: Callable[[str], Finding]
+) -> None:
+    other = build_other_case(case_file, make_finding("finding-2"))
+
+    first = render_review_request(case_file, allowed_patch)
+    second = render_review_request(other, allowed_patch)
+
+    assert first != second
+    assert render_review_prefix(case_file) == render_review_prefix(other)
+    assert first.startswith(render_review_prefix(case_file))
+    assert second.startswith(render_review_prefix(other))
+
+
+def test_the_group_shows_harness_coverage_and_the_agent_share(case_file: CaseFile) -> None:
+    assert case_file.group is not None
+    coverage = HarnessCoverage(path="AGENTS.md", similarity=0.82, is_enforced=False)
+    covered = case_file.group.model_copy(update={"harness_coverage": (coverage,)})
+
+    text = "\n".join(render_group(covered))
+
+    assert "AGENTS.md (similarity 0.82, prose only)" in text
+    assert "Findings authored by coding agents: 0 of 1" in text

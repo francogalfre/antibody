@@ -11,6 +11,7 @@ from antibody.ai.models.enums import AgentRole
 class ModelPrices:
     input_dollars_per_million_tokens: float
     output_dollars_per_million_tokens: float
+    cached_input_dollars_per_million_tokens: float | None = None
 
     def __post_init__(self) -> None:
         """Reject prices that are negative or all zero.
@@ -19,9 +20,17 @@ class ModelPrices:
             InvalidPricesError: When a price is negative or the highest price is zero.
         """
         prices = (self.input_dollars_per_million_tokens, self.output_dollars_per_million_tokens)
+        cached_price = self.cached_input_dollars_per_million_tokens
 
-        if min(prices) < 0 or max(prices) == 0:
+        if min(prices) < 0 or max(prices) == 0 or (cached_price is not None and cached_price < 0):
             raise InvalidPricesError
+
+
+@dataclass(frozen=True)
+class TokenCounts:
+    input_tokens: int
+    cached_input_tokens: int
+    output_tokens: int
 
 
 @dataclass

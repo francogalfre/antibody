@@ -57,6 +57,7 @@ def build_patch(dependencies: EngineerDependencies, submission: Submission) -> P
         mode=case_file.mode,
         group_fingerprint=case_file.group.fingerprint if case_file.group else None,
         rung=submission.rung,
+        failure_cause=submission.failure_cause,
         risk_tier=find_highest_tier(staged),
         title=submission.title,
         summary=submission.summary,

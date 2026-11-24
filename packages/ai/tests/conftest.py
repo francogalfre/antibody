@@ -20,6 +20,8 @@ from antibody.ai.engineer.schema import (
 )
 from antibody.ai.loop.schema import CaseRunInput
 from antibody.ai.models.schema import ModelAssignment, RoleAssignments
+from antibody.ai.research.fake import FakeDocumentationClient, FakeRegistryClient
+from antibody.ai.research.schema import ResearchUsage
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.configuration.enums import SupportedAgent
 from antibody.contracts.finding.enums import FindingOrigin, FindingSource
@@ -208,6 +210,17 @@ def dependencies(case_file: CaseFile) -> EngineerDependencies:
 @pytest.fixture
 def refusing_dependencies(dependencies: EngineerDependencies) -> EngineerDependencies:
     return replace(dependencies, check_runner=RefusingCheckRunner())
+
+
+@pytest.fixture
+def research_dependencies(dependencies: EngineerDependencies) -> EngineerDependencies:
+    return replace(
+        dependencies,
+        dependency_names=frozenset({"react", "@scope/pkg"}),
+        documentation_client=FakeDocumentationClient("Use hooks at the top level."),
+        registry_client=FakeRegistryClient("19.2.0"),
+        research_usage=ResearchUsage(),
+    )
 
 
 def build_patch(path: str, risk_tier: RiskTier = RiskTier.STANDARD) -> Patch:

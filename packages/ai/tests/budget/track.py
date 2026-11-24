@@ -1,7 +1,7 @@
 import pytest
 
 from antibody.ai.budget.exceptions import BudgetExhaustedError, InvalidPricesError
-from antibody.ai.budget.schema import ModelPrices, SequentialBudget
+from antibody.ai.budget.schema import ModelPrices, SequentialBudget, TokenCounts
 from antibody.ai.budget.track import (
     calculate_cost_in_dollars,
     ensure_budget_remains,
@@ -15,7 +15,23 @@ PRICES = ModelPrices(2.0, 10.0)
 
 
 def test_cost_uses_separate_input_and_output_prices() -> None:
-    assert calculate_cost_in_dollars(1_000_000, 500_000, PRICES) == pytest.approx(7.0)
+    assert calculate_cost_in_dollars(TokenCounts(1_000_000, 0, 500_000), PRICES) == pytest.approx(
+        7.0
+    )
+
+
+def test_cached_input_tokens_are_charged_at_the_cached_price() -> None:
+    prices = ModelPrices(2.0, 10.0, 0.5)
+
+    cost = calculate_cost_in_dollars(TokenCounts(1_000_000, 800_000, 0), prices)
+
+    assert cost == pytest.approx(0.2 * 2.0 + 0.8 * 0.5)
+
+
+def test_cached_tokens_cost_the_input_price_when_no_cached_price_is_known() -> None:
+    cost = calculate_cost_in_dollars(TokenCounts(1_000_000, 800_000, 0), PRICES)
+
+    assert cost == pytest.approx(2.0)
 
 
 def test_spending_reduces_the_remaining_budget() -> None:

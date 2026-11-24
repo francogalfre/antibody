@@ -6,11 +6,14 @@ from pydantic_ai.messages import ModelMessage, ModelRequest, UserPromptPart
 from pydantic_ai.models.function import FunctionModel
 from pydantic_ai.models.test import TestModel
 
+from antibody.ai.cause.messages import IGNORED_INSTRUCTION_REASON
 from antibody.ai.engineer.schema import NoChangeReason, Submission
+from antibody.ai.loop.limits import MAXIMUM_REVISIONS_PER_CASE
 from antibody.ai.loop.reasons import FORBIDDEN_PATH_DROP_REASON
 from antibody.ai.loop.run import handle_case_file
 from antibody.ai.loop.schema import BudgetExceeded, CaseRunInput, PatchDropped, PatchReady
 from antibody.ai.reviewer.schema import ReviewVerdict
+from antibody.contracts.group.enums import FailureCause
 from antibody.contracts.harness.enums import RiskTier
 from antibody.contracts.patch.enums import GuardrailRung, PatchAction
 from antibody.contracts.patch.schema import PatchFile
@@ -31,20 +34,23 @@ REJECTED: Step = (
 )
 
 
-def write_step() -> Step:
-    change = PatchFile(
-        path="AGENTS.md", action=PatchAction.REPLACE, content="Use hints.", reason="Covers api."
-    )
+def write_step(path: str = "AGENTS.md", content: str = "Use hints.") -> Step:
+    change = PatchFile(path=path, action=PatchAction.REPLACE, content=content, reason="Covers api.")
 
     return ("write_harness_file", {"change": change.model_dump(mode="json")})
 
 
-def submit_step() -> Step:
+def submit_step(
+    title: str = "Require type hints",
+    rung: GuardrailRung = GuardrailRung.SCOPED_INSTRUCTION,
+    failure_cause: FailureCause = FailureCause.MISSING_CONVENTION,
+) -> Step:
     submission = Submission(
-        title="Require type hints",
+        title=title,
         summary="Extends the rule.",
         reasoning="Smallest change.",
-        rung=GuardrailRung.SCOPED_INSTRUCTION,
+        rung=rung,
+        failure_cause=failure_cause,
         evidence_urls=("https://example.test/comment/1",),
     )
 
@@ -102,10 +108,12 @@ async def test_no_change_skips_the_critic(
     assert reviewer_received == []
 
 
-async def test_rejected_patch_is_revised_once_then_approved(
+async def test_rejected_patch_is_revised_then_approved(
     build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
 ) -> None:
-    engineer, engineer_received = build_scripted_model([write_step(), submit_step(), submit_step()])
+    engineer, engineer_received = build_scripted_model(
+        [write_step(), submit_step("First"), submit_step("Second")]
+    )
     reviewer, _ = build_scripted_model([REJECTED, APPROVED])
 
     outcome = await handle_case_file(make_run_input(engineer, reviewer, 1.0))
@@ -116,7 +124,20 @@ async def test_rejected_patch_is_revised_once_then_approved(
     )
 
 
-async def test_second_rejection_drops_the_patch(
+async def test_loop_stops_after_three_revisions(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    titles = ["One", "Two", "Three", "Four", "Five"]
+    engineer, _ = build_scripted_model([write_step(), *[submit_step(title) for title in titles]])
+    reviewer, reviewer_received = build_scripted_model([REJECTED])
+
+    outcome = await handle_case_file(make_run_input(engineer, reviewer, 1.0))
+
+    assert outcome == PatchDropped(reasons=("rule is not testable",))
+    assert len(reviewer_received) == MAXIMUM_REVISIONS_PER_CASE + 1
+
+
+async def test_loop_stops_when_a_revision_repeats_the_proposal(
     build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
 ) -> None:
     engineer, _ = build_scripted_model([write_step(), submit_step(), submit_step()])
@@ -125,7 +146,102 @@ async def test_second_rejection_drops_the_patch(
     outcome = await handle_case_file(make_run_input(engineer, reviewer, 1.0))
 
     assert outcome == PatchDropped(reasons=("rule is not testable",))
-    assert len(reviewer_received) == 2
+    assert len(reviewer_received) == 1
+
+
+async def test_a_rung_that_contradicts_the_failure_cause_is_sent_back_before_the_reviewer(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    ignored = FailureCause.IGNORED_INSTRUCTION
+    engineer, engineer_received = build_scripted_model(
+        [
+            write_step(),
+            submit_step("Prose", GuardrailRung.SCOPED_INSTRUCTION, ignored),
+            submit_step("Check", GuardrailRung.VERIFICATION, ignored),
+        ]
+    )
+    reviewer, reviewer_received = build_scripted_model([APPROVED])
+
+    outcome = await handle_case_file(make_run_input(engineer, reviewer, 1.0))
+
+    assert isinstance(outcome, PatchReady)
+    assert len(reviewer_received) == 1
+    assert any(
+        IGNORED_INSTRUCTION_REASON in prompt
+        for prompt in collect_user_prompts(engineer_received[-1])
+    )
+
+
+async def test_a_product_code_cause_never_ships_a_patch(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    product = FailureCause.PRODUCT_CODE
+    engineer, _ = build_scripted_model([write_step(), submit_step("Prose", failure_cause=product)])
+    reviewer, reviewer_received = build_scripted_model([APPROVED])
+
+    outcome = await handle_case_file(make_run_input(engineer, reviewer, 1.0))
+
+    assert isinstance(outcome, PatchDropped)
+    assert reviewer_received == []
+
+
+async def test_a_yaml_file_that_does_not_parse_goes_back_to_the_engineer(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    path = ".claude/rules/api.yml"
+    engineer, engineer_received = build_scripted_model(
+        [
+            write_step(path, "paths: [unclosed"),
+            submit_step("Broken"),
+            write_step(path, "paths: [api]"),
+            submit_step("Fixed"),
+        ]
+    )
+    reviewer, reviewer_received = build_scripted_model([APPROVED])
+
+    outcome = await handle_case_file(make_run_input(engineer, reviewer, 1.0))
+
+    assert isinstance(outcome, PatchReady)
+    assert len(reviewer_received) == 1
+    assert any(
+        f"{path} is not valid yaml" in prompt
+        for prompt in collect_user_prompts(engineer_received[-1])
+    )
+    assert "unclosed" not in "".join(collect_user_prompts(engineer_received[-1]))
+
+
+async def test_revisions_of_a_light_rung_use_the_light_engineer(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    main, main_received = build_scripted_model([write_step(), submit_step("First")])
+    light, light_received = build_scripted_model([submit_step("Second")])
+    reviewer, _ = build_scripted_model([REJECTED, APPROVED])
+    run_input = make_run_input(main, reviewer, 1.0)
+    roles = replace(run_input.roles, light_engineer=replace(run_input.roles.engineer, model=light))
+
+    outcome = await handle_case_file(replace(run_input, roles=roles))
+
+    assert isinstance(outcome, PatchReady)
+    assert len(main_received) == 2
+    assert len(light_received) == 1
+
+
+async def test_revisions_of_a_strong_rung_keep_the_main_engineer(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    lint = GuardrailRung.LINT_RULE
+    main, main_received = build_scripted_model(
+        [write_step(), submit_step("First", lint), submit_step("Second", lint)]
+    )
+    light, light_received = build_scripted_model([submit_step("Light")])
+    reviewer, _ = build_scripted_model([REJECTED, APPROVED])
+    run_input = make_run_input(main, reviewer, 1.0)
+    roles = replace(run_input.roles, light_engineer=replace(run_input.roles.engineer, model=light))
+
+    await handle_case_file(replace(run_input, roles=roles))
+
+    assert len(main_received) == 3
+    assert light_received == []
 
 
 async def test_zero_budget_stops_before_any_call(

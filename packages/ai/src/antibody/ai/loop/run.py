@@ -5,19 +5,16 @@ from antibody.ai.engineer.case import render_case_file
 from antibody.ai.engineer.schema import EngineerRequest, Proposal
 from antibody.ai.loop.feedback import render_revision_feedback
 from antibody.ai.loop.limits import MAXIMUM_REVISIONS_PER_CASE
-from antibody.ai.loop.reasons import (
-    FORBIDDEN_PATH_DROP_REASON,
-    MODEL_BEHAVIOR_REASON,
-    TIER_MISMATCH_DROP_REASON,
-)
-from antibody.ai.loop.recheck import are_all_paths_publishable, is_patch_tier_correct
+from antibody.ai.loop.progress import is_proposal_unchanged
+from antibody.ai.loop.reasons import MODEL_BEHAVIOR_REASON
+from antibody.ai.loop.recheck import recheck_patch
+from antibody.ai.loop.route import select_engineer_assignment
 from antibody.ai.loop.schema import (
     BudgetExceeded,
     CaseOutcome,
     CaseRunInput,
     NoChangeNeeded,
     PatchDropped,
-    PatchReady,
 )
 from antibody.ai.reviewer.agent import review_patch
 from antibody.ai.reviewer.schema import ReviewRequest, ReviewVerdict
@@ -36,27 +33,6 @@ def describe_exhausted_budget(budget: SequentialBudget) -> BudgetExceeded:
     return BudgetExceeded(
         spent_in_dollars=budget.spent_in_dollars, limit_in_dollars=budget.limit_in_dollars
     )
-
-
-def recheck_patch(run_input: CaseRunInput, patch: Patch) -> CaseOutcome:
-    """Check a patch against the allowlist and its tier once more.
-
-    Args:
-        run_input: The case run wiring.
-        patch: The patch to check.
-
-    Returns:
-        The ready patch, or a drop when a path or the tier is not valid.
-    """
-    path_policy = run_input.dependencies.path_policy
-
-    if not are_all_paths_publishable(path_policy, patch):
-        return PatchDropped(reasons=(FORBIDDEN_PATH_DROP_REASON,))
-
-    if not is_patch_tier_correct(path_policy, patch):
-        return PatchDropped(reasons=(TIER_MISMATCH_DROP_REASON,))
-
-    return PatchReady(patch=patch)
 
 
 async def review_proposal(run_input: CaseRunInput, patch: Patch) -> ReviewVerdict:
@@ -124,14 +100,17 @@ async def request_proposal(
             prompt=prompt,
             history=proposal.messages if proposal else (),
             dependencies=run_input.dependencies,
-            engineer=run_input.roles.engineer,
+            engineer=select_engineer_assignment(run_input.roles, proposal),
             budget=run_input.budget,
         )
     )
 
 
 async def decide_case(run_input: CaseRunInput) -> CaseOutcome:
-    """Propose, review and revise at most once.
+    """Propose, check, review and revise until the patch is ready or no progress is made.
+
+    Stops on approval, after the maximum revisions, when a revision repeats the last
+    proposal, or when the budget is gone.
 
     Args:
         run_input: The case run wiring.
@@ -149,7 +128,12 @@ async def decide_case(run_input: CaseRunInput) -> CaseOutcome:
             break
 
         feedback = render_revision_feedback(outcome.reasons)
-        proposal = await request_proposal(run_input, feedback, proposal)
+        revised = await request_proposal(run_input, feedback, proposal)
+
+        if is_proposal_unchanged(proposal, revised):
+            break
+
+        proposal = revised
         outcome = await judge_proposal(run_input, proposal)
 
     return outcome

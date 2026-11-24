@@ -13,3 +13,9 @@ OUTPUT_TOKENS_LIMIT_PER_ROLE: dict[AgentRole, int] = {
     AgentRole.REVIEWER: 2_000,
     AgentRole.JUDGE: 1_000,
 }
+TOOL_CALL_LIMIT_PER_ROLE: dict[AgentRole, int] = {
+    AgentRole.READER: 0,
+    AgentRole.ENGINEER: 40,
+    AgentRole.REVIEWER: 0,
+    AgentRole.JUDGE: 0,
+}

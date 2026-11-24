@@ -39,9 +39,11 @@ async def run_agent_step(
 
     plan = plan_case_files(context, inputs, analysis)
     tools = build_case_tools(context, inputs, services, budget)
-    outcomes = await decide_case_files(plan.case_files, tools)
+    try:
+        outcomes = await decide_case_files(plan.case_files, tools)
 
-    log_spend_summary(budget)
+    finally:
+        log_spend_summary(budget)
 
     finished_at = read_current_time()
     bundle = build_patch_bundle(

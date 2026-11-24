@@ -20,6 +20,15 @@
     "apps/action": {
       "name": "@antibody/action",
       "version": "0.0.0",
+      "dependencies": {
+        "@antibody/ai": "workspace:*",
+        "@antibody/contracts": "workspace:*",
+        "@antibody/github": "workspace:*",
+        "@antibody/harness": "workspace:*",
+        "@antibody/memory": "workspace:*",
+        "@antibody/sources": "workspace:*",
+        "@antibody/trial": "workspace:*",
+      },
     },
     "apps/web": {
       "name": "@antibody/web",
@@ -52,6 +61,9 @@
     "packages/ai": {
       "name": "@antibody/ai",
       "version": "0.0.0",
+      "dependencies": {
+        "@antibody/contracts": "workspace:*",
+      },
     },
     "packages/configuration": {
       "name": "@antibody/configuration",
@@ -88,6 +100,13 @@
     "packages/evals": {
       "name": "@antibody/evals",
       "version": "0.0.0",
+      "dependencies": {
+        "@antibody/action": "workspace:*",
+        "@antibody/ai": "workspace:*",
+        "@antibody/contracts": "workspace:*",
+        "@antibody/harness": "workspace:*",
+        "@antibody/sources": "workspace:*",
+      },
     },
     "packages/github": {
       "name": "@antibody/github",
@@ -96,18 +115,31 @@
     "packages/harness": {
       "name": "@antibody/harness",
       "version": "0.0.0",
+      "dependencies": {
+        "@antibody/contracts": "workspace:*",
+      },
     },
     "packages/memory": {
       "name": "@antibody/memory",
       "version": "0.0.0",
+      "dependencies": {
+        "@antibody/contracts": "workspace:*",
+      },
     },
     "packages/sources": {
       "name": "@antibody/sources",
       "version": "0.0.0",
+      "dependencies": {
+        "@antibody/contracts": "workspace:*",
+        "@antibody/github": "workspace:*",
+      },
     },
     "packages/trial": {
       "name": "@antibody/trial",
       "version": "0.0.0",
+      "dependencies": {
+        "@antibody/contracts": "workspace:*",
+      },
     },
     "packages/ui": {
       "name": "@antibody/ui",

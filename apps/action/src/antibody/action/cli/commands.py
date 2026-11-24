@@ -15,6 +15,7 @@ from antibody.action.scan.run import scan_repository
 from antibody.action.steps.clock import read_current_time
 from antibody.action.steps.dispatch import execute_step
 from antibody.action.steps.enums import StepName
+from antibody.action.steps.schema import PipelineTools
 from antibody.sources.grouping.embed import FastEmbedEmbedder
 
 RepositoryOption = Annotated[str, typer.Option(help="Repository as owner/name.")]
@@ -46,7 +47,11 @@ def run(*, dry_run: Annotated[bool, typer.Option(help="Never write to GitHub.")]
     context = build_step_context()
     client = connect_with_token(context.environment.github_token)
     outcome = asyncio.run(
-        run_pipeline(context, client, HttpxTransport(), FastEmbedEmbedder(), is_dry_run=dry_run)
+        run_pipeline(
+            context,
+            PipelineTools(client, HttpxTransport(), FastEmbedEmbedder()),
+            is_dry_run=dry_run,
+        )
     )
 
     typer.echo(render_outcome(outcome))

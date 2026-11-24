@@ -21,7 +21,7 @@ The GitHub Action (Docker image) and the optional Typer CLI. It wires the packag
 
 ## Environment
 
-Optional overrides read by `overrides/` from the step environment (never from files): `ANTIBODY_MODEL_PROVIDER`, `ANTIBODY_MODEL_PRESET`, `ANTIBODY_READER_MODEL`, `ANTIBODY_ENGINEER_MODEL`, `ANTIBODY_REVIEWER_MODEL` and `ANTIBODY_DECISION_MODEL` (default `typesafe:jev-latest`). Model names are `provider:name`. Keys: `ANTIBODY_MODEL_KEY` and `ANTIBODY_DECISION_KEY`. `antibody run`, `scan`, `diagnose` and `antibody-evals` also load a `.env` file from the current directory first, without overriding variables that are already set. `antibody step` never does.
+Optional overrides read by `overrides/` from the step environment (never from files): `ANTIBODY_MODEL_PROVIDER`, `ANTIBODY_MODEL_PRESET`, `ANTIBODY_READER_MODEL`, `ANTIBODY_ENGINEER_MODEL`, `ANTIBODY_LIGHT_ENGINEER_MODEL`, `ANTIBODY_REVIEWER_MODEL` and `ANTIBODY_DECISION_MODEL` (default `typesafe:jev-latest`). Model names are `provider:name`. The preset is `economy` unless configured. Keys: `ANTIBODY_MODEL_KEY`, `ANTIBODY_DECISION_KEY` and the optional `ANTIBODY_CONTEXT7_KEY` (library documentation for the engineer, agent job only). `antibody run`, `scan`, `diagnose` and `antibody-evals` also load a `.env` file from the current directory first, without overriding variables that are already set. `antibody step` never does.
 
 ## Diagnosis service
 

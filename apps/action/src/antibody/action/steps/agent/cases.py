@@ -1,4 +1,6 @@
-from antibody.action.steps.agent.limits import SENSITIVE_LAYERS
+from itertools import islice
+
+from antibody.action.steps.agent.limits import MAXIMUM_REPOSITORY_PATHS, SENSITIVE_LAYERS
 from antibody.action.steps.agent.schema import CaseBase
 from antibody.contracts.audit.schema import HarnessAudit
 from antibody.contracts.case.schema import CaseFile
@@ -7,6 +9,8 @@ from antibody.contracts.patch.enums import RunMode
 from antibody.harness.audit.build import build_harness_audit
 from antibody.harness.audit.schema import AuditInput
 from antibody.harness.detect.tools import detect_tools
+from antibody.harness.inventory.walk import list_relative_file_paths
+from antibody.harness.language.detect import detect_languages_from_paths
 
 
 def build_improvement_case(base: CaseBase, group: Group) -> CaseFile:
@@ -36,13 +40,19 @@ def build_vaccine_case(base: CaseBase, audit: HarnessAudit) -> CaseFile:
 
 
 def audit_checkout(base: CaseBase) -> HarnessAudit:
-    """Audit the checkout against the harness layers."""
+    """Audit the checkout against the harness layers, knowing its languages and files."""
+    repository_paths = tuple(
+        islice(list_relative_file_paths(base.checkout_directory), MAXIMUM_REPOSITORY_PATHS)
+    )
+
     return build_harness_audit(
         AuditInput(
             repository=base.repository,
             checkout_directory=base.checkout_directory,
             harness_files=base.harness_files,
             detected_tools=detect_tools(base.checkout_directory),
+            languages=detect_languages_from_paths(repository_paths),
+            repository_paths=repository_paths,
         )
     )
 

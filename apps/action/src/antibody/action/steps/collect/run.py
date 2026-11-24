@@ -1,6 +1,7 @@
 from antibody.action.artifact.paths import FINDINGS_FILE_NAME
 from antibody.action.artifact.schema import CollectedFindings
 from antibody.action.artifact.write import write_artifact
+from antibody.action.collection.authorship import mark_findings_by_authorship
 from antibody.action.collection.findings import collect_findings
 from antibody.action.collection.window import find_window_start
 from antibody.action.configuration.load import load_configuration
@@ -28,7 +29,8 @@ async def run_collect_step(context: StepContext, client: GitHubClient) -> Collec
     state = read_state_file(context.file_system, context.checkout_directory)
     since = find_window_start(state, configuration, context.now)
 
-    findings = await collect_findings(client, repository, since, configuration)
+    collected_findings = await collect_findings(client, repository, since, configuration)
+    findings = await mark_findings_by_authorship(client, repository, since, collected_findings)
     open_pull_requests = await client.list_open_antibody_pull_requests(repository)
     rejected_pull_requests = await client.list_rejected_antibody_pull_requests(repository, since)
     merged_pull_requests = await client.list_merged_antibody_pull_requests(repository, since)

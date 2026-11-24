@@ -15,7 +15,7 @@ export const configurationSchema = z
       .array(z.enum(["coderabbit", "greptile", "copilot", "bot", "human", "ci"]))
       .default(["coderabbit", "greptile", "copilot", "bot", "human", "ci"]),
     ignored_authors: z.array(z.string()).default([]),
-    model_preset: z.enum(["economy", "balanced", "max"]).default("balanced"),
+    model_preset: z.enum(["economy", "balanced", "max"]).default("economy"),
     model_provider: z.enum(["openrouter", "vercel_ai_gateway"]).default("openrouter"),
     budget_in_dollars_per_run: z.number().gt(0).lte(100).default(1),
     is_trial_enabled: z.boolean().default(false),

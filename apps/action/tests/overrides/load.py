@@ -21,6 +21,7 @@ def test_every_variable_is_read() -> None:
             "ANTIBODY_MODEL_PRESET": "max",
             "ANTIBODY_READER_MODEL": "vercel:anthropic/claude-haiku-5.5",
             "ANTIBODY_ENGINEER_MODEL": "vercel:anthropic/claude-opus-5.5",
+            "ANTIBODY_LIGHT_ENGINEER_MODEL": "vercel:anthropic/claude-haiku-5.5",
             "ANTIBODY_REVIEWER_MODEL": "vercel:openai/gpt-6-sol",
             "ANTIBODY_DECISION_MODEL": "typesafe:jev-preview",
         }
@@ -29,6 +30,7 @@ def test_every_variable_is_read() -> None:
     assert overrides.model_provider is ModelProvider.VERCEL_AI_GATEWAY
     assert overrides.model_preset is ModelPreset.MAX
     assert overrides.engineer_model == "vercel:anthropic/claude-opus-5.5"
+    assert overrides.light_engineer_model == "vercel:anthropic/claude-haiku-5.5"
     assert overrides.decision_model == "typesafe:jev-preview"
 
 
@@ -58,3 +60,13 @@ def test_the_decision_model_is_used_only_when_a_decision_key_is_set() -> None:
 
     assert build_model_overrides(overrides, "").decision is None
     assert build_model_overrides(overrides, "placeholder").decision == "typesafe:jev-latest"
+
+
+def test_the_light_engineer_override_reaches_the_role_overrides() -> None:
+    overrides = load_environment_overrides(
+        {"ANTIBODY_LIGHT_ENGINEER_MODEL": "openrouter:anthropic/claude-haiku-5.5"}
+    )
+
+    assert build_model_overrides(overrides, "").light_engineer == (
+        "openrouter:anthropic/claude-haiku-5.5"
+    )

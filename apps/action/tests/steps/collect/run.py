@@ -6,7 +6,13 @@ from antibody.action.artifact.schema import CollectedFindings
 from antibody.action.steps.collect.run import run_collect_step
 from antibody.action.testing.builders import NOW, build_context
 from antibody.action.testing.client import FakeGitHubClient
-from antibody.github.collect.schema import Actor, Comment, Connection, PullRequestIssueComments
+from antibody.github.collect.schema import (
+    Actor,
+    Comment,
+    Connection,
+    PullRequestAuthorship,
+    PullRequestIssueComments,
+)
 from antibody.github.pullrequests.schema import PullRequestSummary
 
 COMMENT = Comment(
@@ -79,3 +85,21 @@ async def test_collect_reads_one_kind_after_the_other_never_together(tmp_path: P
 
     kinds = [call.split()[0] for call in client.read_calls]
     assert kinds[:4] == ["threads", "reviews", "comments", "checks"]
+
+
+async def test_collect_flags_findings_of_agent_authored_pull_requests(tmp_path: Path) -> None:
+    pull_request = PullRequestIssueComments(
+        number=1,
+        url="https://github.com/acme/widgets/pull/1",
+        updated_at=NOW,
+        comments=Connection[Comment](nodes=(COMMENT,)),
+    )
+    authorship = PullRequestAuthorship(
+        pull_request_number=1, author_login="copilot-swe-agent", commit_messages=()
+    )
+    client = FakeGitHubClient(comments=(pull_request,), authorships=(authorship,))
+
+    collected = await run_collect_step(build_context(tmp_path), client)
+
+    assert [finding.is_agent_authored for finding in collected.findings] == [True]
+    assert client.read_calls[4].startswith("authorship")

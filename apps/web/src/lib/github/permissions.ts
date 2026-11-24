@@ -9,6 +9,11 @@ export const DIAGNOSIS_PERMISSIONS = {
   metadata: "read",
 } as const;
 
+export const PUBLISH_PERMISSIONS = {
+  contents: "write",
+  pull_requests: "write",
+} as const;
+
 export const SETUP_PERMISSIONS = {
   contents: "write",
   pull_requests: "write",

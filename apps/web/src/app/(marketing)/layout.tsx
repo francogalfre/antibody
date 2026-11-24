@@ -1,7 +1,4 @@
-import Link from "next/link";
-
-import { Footer } from "@/app/(marketing)/components/footer";
-import { Header } from "@/components/layout/header";
+import { Navbar } from "@/app/(marketing)/components/navbar";
 import { readSession } from "@/lib/auth/session";
 
 import type { ReactNode } from "react";
@@ -14,19 +11,9 @@ export default async function MarketingLayout({ children }: MarketingLayoutPrope
   const session = await readSession();
 
   return (
-    <>
-      <Header>
-        {session ? (
-          <Link
-            href="/repositories"
-            className="text-[15px] text-bone no-underline hover:text-bone-bright"
-          >
-            Repositories
-          </Link>
-        ) : null}
-      </Header>
+    <div className="relative">
+      <Navbar isSignedIn={session !== null} />
       {children}
-      <Footer />
-    </>
+    </div>
   );
 }

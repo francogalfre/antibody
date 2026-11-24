@@ -1,5 +1,6 @@
 from githubkit import GitHub, TokenAuthStrategy
-from githubkit.exception import GitHubException
+from githubkit.exception import GitHubException, RequestFailed
+from githubkit.utils import UNSET
 from githubkit_schemas.latest.types import ReposOwnerRepoGitTreesPostBodyPropTreeItemsType
 
 from antibody.github.publish.schema import (
@@ -10,6 +11,7 @@ from antibody.github.publish.schema import (
     PullRequestRequest,
     TreeRequest,
 )
+from antibody.github.transport.limits import NOT_FOUND_STATUS_CODE
 from antibody.github.transport.repository import split_repository
 from antibody.github.transport.schema import JsonObject
 from antibody.github.transport.translate import translate_failure
@@ -75,6 +77,23 @@ class GitHubKitTransport:
 
         return response.parsed_data.object_.sha
 
+    async def find_branch_head_sha(self, repository: str, branch_name: str) -> str | None:
+        """Return the commit sha a branch points at, or None when the branch does not exist."""
+        owner, name = split_repository(repository)
+
+        try:
+            response = await self._client.rest.git.async_get_ref(
+                owner, name, f"heads/{branch_name}"
+            )
+
+        except RequestFailed as error:
+            if error.response.status_code == NOT_FOUND_STATUS_CODE:
+                return None
+
+            raise translate_failure(error) from error
+
+        return response.parsed_data.object_.sha
+
     async def read_commit_tree_sha(self, repository: str, commit_sha: str) -> str:
         """Return the tree sha of a commit."""
         owner, name = split_repository(repository)
@@ -118,7 +137,10 @@ class GitHubKitTransport:
 
         try:
             response = await self._client.rest.git.async_create_tree(
-                owner, name, tree=entries, base_tree=request.base_tree_sha
+                owner,
+                name,
+                tree=entries,
+                base_tree=UNSET if request.base_tree_sha is None else request.base_tree_sha,
             )
 
         except GitHubException as error:
@@ -136,7 +158,7 @@ class GitHubKitTransport:
                 name,
                 message=creation.message,
                 tree=creation.tree_sha,
-                parents=[creation.parent_sha],
+                parents=[] if creation.parent_sha is None else [creation.parent_sha],
             )
 
         except GitHubException as error:

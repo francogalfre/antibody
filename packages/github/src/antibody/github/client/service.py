@@ -34,6 +34,9 @@ from antibody.github.pullrequests.list import (
     list_rejected_antibody_pull_requests,
 )
 from antibody.github.pullrequests.schema import PullRequestSummary
+from antibody.github.state.read import read_state_text
+from antibody.github.state.schema import StateWrite
+from antibody.github.state.write import write_state_text
 from antibody.github.transport.schema import TransportBundle
 
 
@@ -127,3 +130,11 @@ class TransportGitHubClient:
     async def read_file_text(self, repository: str, path: str) -> str | None:
         """Read a text file from the default branch."""
         return await read_repository_file(self._files, repository, path)
+
+    async def read_state_text(self, repository: str) -> str | None:
+        """Read the state file from the state branch, or None when it does not exist."""
+        return await read_state_text(self._files, repository)
+
+    async def write_state_text(self, request: StateWrite) -> str | None:
+        """Commit the state file to the state branch, creating the orphan branch when missing."""
+        return await write_state_text(self._rest, request)

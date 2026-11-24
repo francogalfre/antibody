@@ -87,6 +87,23 @@ def authenticate(settings: GitHubSettings) -> GitHubClient:
     return build_client(settings.github_token)
 
 
+async def request_installation_token(settings: GitHubAppSettings, repository: str) -> SecretStr:
+    """Mint an installation token for one repository.
+
+    Args:
+        settings: The GitHub App id and private key.
+        repository: The repository as `owner/name`.
+
+    Returns:
+        The token, limited to contents and pull requests write on that repository.
+    """
+    transport = GitHubKitAppTransport.from_credentials(
+        settings.github_app_id, settings.github_app_private_key.get_secret_value()
+    )
+
+    return await issue_installation_token(transport, repository)
+
+
 async def authenticate_as_app(settings: GitHubAppSettings, repository: str) -> GitHubClient:
     """Build a client authenticated with an installation token for one repository.
 
@@ -97,10 +114,6 @@ async def authenticate_as_app(settings: GitHubAppSettings, repository: str) -> G
     Returns:
         A client limited to the repository the installation token covers.
     """
-    transport = GitHubKitAppTransport.from_credentials(
-        settings.github_app_id, settings.github_app_private_key.get_secret_value()
-    )
-
-    token = await issue_installation_token(transport, repository)
+    token = await request_installation_token(settings, repository)
 
     return build_client(token)

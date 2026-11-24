@@ -6,9 +6,9 @@ from antibody.github.collect.schema import (
 )
 from antibody.sources.candidate.limits import LOG_EXCERPT_MAXIMUM_LENGTH_IN_CHARACTERS
 from antibody.sources.candidate.schema import Candidate
+from antibody.sources.ci.noise import is_environment_noise, should_keep_annotation
 
 CHECK_ASSOCIATION = "NONE"
-FAILURE_ANNOTATION_LEVEL = "FAILURE"
 
 
 def build_log_excerpt(check_run: CheckRun) -> str:
@@ -40,6 +40,23 @@ def build_annotation_body(annotation: CheckAnnotation, check_run: CheckRun) -> s
     return f"{title}{annotation.message}{suffix}"
 
 
+def describe_summary(check_run: CheckRun) -> tuple[tuple[str, str | None, int | None], ...]:
+    """Describe a check run from its summary when no annotation is usable.
+
+    Args:
+        check_run: A failed check run.
+
+    Returns:
+        One entry from the summary or log excerpt, or none when it is environment noise.
+    """
+    summary = check_run.summary or build_log_excerpt(check_run)
+
+    if not summary or is_environment_noise(summary, None):
+        return ()
+
+    return ((summary, None, None),)
+
+
 def list_failure_descriptions(
     check_run: CheckRun,
 ) -> tuple[tuple[str, str | None, int | None], ...]:
@@ -49,17 +66,17 @@ def list_failure_descriptions(
         check_run: A failed check run.
 
     Returns:
-        One entry per failure-level annotation, or a single entry from the summary when
-        there are none. Notices and warnings are not failures.
+        One entry per kept annotation, or a single entry from the summary when none is
+        usable. Environment noise is dropped.
     """
     annotations = tuple(
         annotation
         for annotation in check_run.annotations.nodes
-        if annotation.annotation_level == FAILURE_ANNOTATION_LEVEL
+        if should_keep_annotation(annotation, check_run)
     )
 
     if not annotations:
-        return ((check_run.summary or build_log_excerpt(check_run), None, None),)
+        return describe_summary(check_run)
 
     return tuple(
         (

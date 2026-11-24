@@ -5,7 +5,7 @@ STRICT_TYPES = AuditRule(
     id="strict_types",
     layer=HarnessLayer.TYPES_AND_STRUCTURE,
     title="Type checking is strict",
-    weight=14,
+    weight=12,
 )
 ENFORCED_BOUNDARIES = AuditRule(
     id="enforced_boundaries",
@@ -23,7 +23,13 @@ FORMATTER_CONFIGURED = AuditRule(
     id="formatter_configured",
     layer=HarnessLayer.LINT_AND_FORMAT,
     title="A formatter is configured",
-    weight=6,
+    weight=5,
+)
+STRUCTURAL_RULES_CONFIGURED = AuditRule(
+    id="structural_rules_configured",
+    layer=HarnessLayer.LINT_AND_FORMAT,
+    title="A structural rule engine is configured",
+    weight=3,
 )
 ONE_CHECK_COMMAND = AuditRule(
     id="one_check_command",
@@ -97,6 +103,7 @@ RULES = (
     ENFORCED_BOUNDARIES,
     LINTER_CONFIGURED,
     FORMATTER_CONFIGURED,
+    STRUCTURAL_RULES_CONFIGURED,
     ONE_CHECK_COMMAND,
     TEST_RUNNER_CONFIGURED,
     GIT_HOOKS_RUN_CHECKS,

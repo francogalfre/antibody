@@ -7,6 +7,7 @@ from antibody.contracts.base.model import ContractModel
 from antibody.contracts.base.patterns import REPOSITORY_PATTERN
 from antibody.contracts.harness.enums import HarnessLayer
 from antibody.contracts.harness.schema import HarnessFile
+from antibody.contracts.language.enums import Language
 from antibody.contracts.tool.schema import DetectedTool
 
 
@@ -15,6 +16,8 @@ class AuditInput(ContractModel):
     checkout_directory: Path
     harness_files: tuple[HarnessFile, ...]
     detected_tools: tuple[DetectedTool, ...]
+    languages: frozenset[Language] = frozenset()
+    repository_paths: tuple[str, ...] = ()
 
 
 class AuditRule(ContractModel):

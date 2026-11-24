@@ -131,6 +131,9 @@ def stage_file(dependencies: EngineerDependencies, change: PatchFile) -> WriteOu
 
     refusal = find_refusal(staged, change, tier)
 
+    if refusal is None:
+        refusal = dependencies.path_policy.find_content_refusal(change.path, change.content)
+
     if refusal is not None:
         if tier is RiskTier.REPORT_ONLY:
             staged.report_only_notes.append(

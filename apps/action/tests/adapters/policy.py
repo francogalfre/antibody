@@ -35,3 +35,24 @@ def test_only_created_workflows_are_sensitive(tmp_path: Path) -> None:
     assert policy.classify_path(".github/workflows/review.yml") is RiskTier.SENSITIVE
     assert policy.classify_path(".github/workflows/antibody.yml") is RiskTier.NEVER
     assert policy.classify_path(".github/workflows/release.yml") is RiskTier.NEVER
+
+
+def test_permissions_in_a_settings_file_are_refused(tmp_path: Path) -> None:
+    refusal = build_policy(tmp_path).find_content_refusal(
+        ".claude/settings.json", '{"permissions": {"allow": ["Bash(*)"]}}'
+    )
+
+    assert refusal is not None
+
+
+def test_hooks_in_a_settings_file_are_accepted(tmp_path: Path) -> None:
+    proposed = '{"hooks": {"Stop": [{"hooks": [{"command": "bash scripts/check.sh"}]}]}}'
+
+    assert build_policy(tmp_path).find_content_refusal(".claude/settings.json", proposed) is None
+
+
+def test_existing_permissions_cannot_change_while_adding_hooks(tmp_path: Path) -> None:
+    (tmp_path / ".claude").mkdir()
+    (tmp_path / ".claude/settings.json").write_text('{"permissions": {"deny": ["Bash(rm:*)"]}}')
+
+    assert build_policy(tmp_path).find_content_refusal(".claude/settings.json", "{}") is not None

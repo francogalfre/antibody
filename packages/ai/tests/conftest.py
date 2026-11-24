@@ -58,6 +58,10 @@ class FakePathPolicy:
 
         return RiskTier.NEVER
 
+    def find_content_refusal(self, _path: str, _proposed_text: str | None) -> str | None:
+        """Accept every content."""
+        return None
+
 
 class FakeMemoryStore:
     def read_section(self, section: MemorySectionName) -> tuple[str, ...]:

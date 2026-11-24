@@ -22,6 +22,25 @@ def are_all_paths_publishable(path_policy: PathPolicy, patch: Patch) -> bool:
     return all(path_policy.classify_path(file.path) in PUBLISHABLE_TIERS for file in patch.files)
 
 
+def find_content_refusal(path_policy: PathPolicy, patch: Patch) -> str | None:
+    """Find the first file whose proposed content the policy refuses.
+
+    Args:
+        path_policy: The injected write allowlist.
+        patch: The approved patch.
+
+    Returns:
+        A fixed refusal sentence, or None when every file content is allowed.
+    """
+    for file in patch.files:
+        refusal = path_policy.find_content_refusal(file.path, file.content)
+
+        if refusal is not None:
+            return refusal
+
+    return None
+
+
 def is_patch_tier_correct(path_policy: PathPolicy, patch: Patch) -> bool:
     """Check that the patch risk tier is the highest tier of its files.
 
@@ -55,6 +74,11 @@ def recheck_patch(run_input: CaseRunInput, patch: Patch) -> CaseOutcome:
 
     if not are_all_paths_publishable(path_policy, patch):
         return PatchDropped(reasons=(FORBIDDEN_PATH_DROP_REASON,))
+
+    content_refusal = find_content_refusal(path_policy, patch)
+
+    if content_refusal is not None:
+        return PatchDropped(reasons=(content_refusal,))
 
     if not is_patch_tier_correct(path_policy, patch):
         return PatchDropped(reasons=(TIER_MISMATCH_DROP_REASON,))

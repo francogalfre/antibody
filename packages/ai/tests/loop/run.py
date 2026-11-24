@@ -73,6 +73,10 @@ class ForbiddingAfterStagingPolicy:
 
         return RiskTier.STANDARD if len(self.paths_checked) == 1 else RiskTier.NEVER
 
+    def find_content_refusal(self, _path: str, _proposed_text: str | None) -> str | None:
+        """Accept every content."""
+        return None
+
 
 def collect_user_prompts(messages: list[ModelMessage]) -> list[str]:
     return [

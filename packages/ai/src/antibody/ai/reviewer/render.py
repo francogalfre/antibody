@@ -34,6 +34,33 @@ def render_evidence(case_file: CaseFile) -> list[str]:
     return [*group_lines, *audit_lines]
 
 
+def render_review_prefix(case_file: CaseFile) -> str:
+    """Render the part of the review message that is the same for every case of a repository.
+
+    It comes first so provider prompt caching reuses it across cases.
+
+    Args:
+        case_file: The case file holding the harness files and the memory.
+
+    Returns:
+        The existing harness files and the repository memory.
+    """
+    harness_blocks = [
+        render_untrusted_block("harness_file", file.path, file.content)
+        for file in case_file.harness_files
+    ]
+
+    return "\n".join(
+        [
+            "Existing harness files:",
+            *harness_blocks,
+            "",
+            "Repository memory:",
+            *render_memory(case_file),
+        ]
+    )
+
+
 def render_review_request(case_file: CaseFile, patch: Patch) -> str:
     """Render the user message for the reviewer.
 
@@ -42,24 +69,15 @@ def render_review_request(case_file: CaseFile, patch: Patch) -> str:
         patch: The proposed patch.
 
     Returns:
-        Text with the evidence, the existing harness files, the memory and the patch.
+        The stable prefix first, then the evidence and the patch of this case.
     """
-    harness_blocks = [
-        render_untrusted_block("harness_file", file.path, file.content)
-        for file in case_file.harness_files
-    ]
-
     patch_json = escape_untrusted_text(patch.model_dump_json(indent=2))
 
     return "\n".join(
         [
+            render_review_prefix(case_file),
+            "",
             *render_evidence(case_file),
-            "",
-            "Existing harness files:",
-            *harness_blocks,
-            "",
-            "Repository memory:",
-            *render_memory(case_file),
             "",
             f"<proposed_patch>\n{patch_json}\n</proposed_patch>",
         ]

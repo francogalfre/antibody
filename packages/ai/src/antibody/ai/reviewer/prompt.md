@@ -12,5 +12,7 @@ Approve only when every check passes:
 6. It copies no text verbatim from a comment.
 7. Every rule is specific and testable: someone can tell whether it was followed. Every lint rule has an error message that says how to fix the problem.
 8. It cites evidence that exists in the input.
+9. Its rung fits its `failure_cause`: an ignored instruction needs a type, lint rule, verification or hook, never another text rule; a misplaced instruction needs a scoped instruction and the far copy deleted; conflicting instructions need a deletion; a product code cause needs no patch.
+10. It fits the repository's languages and tool versions: it uses the linter already installed and no feature that version lacks.
 
 Return `is_approved` and short reasons. When you reject, each reason names the failed check and says what to change. When you approve, give one reason.

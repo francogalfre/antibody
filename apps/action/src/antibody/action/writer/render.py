@@ -5,6 +5,7 @@ from antibody.action.writer.sections import (
     render_changes,
     render_evidence,
     render_footer,
+    render_not_fixed,
     render_risk,
     render_sentence,
     render_tests,
@@ -29,10 +30,13 @@ def render_reasoning(patch: Patch, repository: str) -> str:
 def render_pull_request_body(body_input: BodyInput) -> str:
     """Render the pull request body from structured data, with no model involved."""
     patch = body_input.patch
+    not_fixed = render_not_fixed(body_input)
+    not_fixed_sections = [f"## Not fixed and why\n\n{not_fixed}"] if not_fixed else []
     sections = [
         render_sentence(body_input),
         f"## What we saw\n\n{render_evidence(body_input)}",
         f"## What changes\n\n{render_changes(body_input)}",
+        *not_fixed_sections,
         render_reasoning(patch, body_input.repository),
         f"## How we tested it\n\n{render_tests(body_input)}",
         f"## Risk\n\n{render_risk(body_input)}",

@@ -2,6 +2,7 @@ from antibody.action.testing.builders import COMMENT_BODY, build_group, build_pa
 from antibody.action.writer.render import build_pull_request_title, render_pull_request_body
 from antibody.action.writer.schema import BodyInput
 from antibody.contracts.harness.enums import RiskTier
+from antibody.contracts.patch.schema import CheckResult, Patch
 
 GROUP = build_group((1, 2, 3))
 
@@ -45,6 +46,47 @@ def test_body_lists_changes_cost_and_plain_instructions() -> None:
     assert "revert the merge commit" in body
     assert "/antibody" not in body
     assert "close the pull request without merging" in body
+
+
+def render_patch(patch: Patch) -> str:
+    return render_pull_request_body(
+        BodyInput(
+            repository="acme/widgets", patch=patch, group=GROUP, cost_in_dollars=0.0, trial=None
+        )
+    )
+
+
+def test_a_patch_without_check_results_says_it_was_not_run_in_the_agent_job() -> None:
+    body = render()
+
+    assert "Not run in the agent job" in body
+    assert "has not been executed yet" in body
+    assert "No check ran" not in body
+
+
+def test_a_patch_with_check_results_does_not_claim_it_was_not_run() -> None:
+    patch = build_patch(("AGENTS.md",), GROUP).model_copy(
+        update={"check_results": (CheckResult(command="lint", is_passing=True, output_excerpt=""),)}
+    )
+
+    body = render_patch(patch)
+
+    assert "- `lint`: passed" in body
+    assert "Not run in the agent job" not in body
+
+
+def test_notes_become_a_not_fixed_section() -> None:
+    patch = build_patch(("AGENTS.md",), GROUP).model_copy(
+        update={"report_only_notes": ("formatter_configured: needs a new dependency.",)}
+    )
+
+    body = render_patch(patch)
+
+    assert "## Not fixed and why\n\n- formatter_configured: needs a new dependency." in body
+
+
+def test_no_notes_means_no_not_fixed_section() -> None:
+    assert "Not fixed and why" not in render()
 
 
 def test_sensitive_patch_explains_the_risk() -> None:

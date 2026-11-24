@@ -1,5 +1,10 @@
 from antibody.action.writer.evidence import count_sources, render_evidence_links
-from antibody.action.writer.limits import REVERT_TEXT, SENSITIVE_RISK_TEXT, STANDARD_RISK_TEXT
+from antibody.action.writer.limits import (
+    NOT_RUN_TEXT,
+    REVERT_TEXT,
+    SENSITIVE_RISK_TEXT,
+    STANDARD_RISK_TEXT,
+)
 from antibody.action.writer.neutralize import neutralize_text, render_code_span
 from antibody.action.writer.schema import BodyInput
 from antibody.contracts.harness.enums import RiskTier
@@ -50,7 +55,22 @@ def render_tests(body_input: BodyInput) -> str:
     if body_input.trial is not None:
         lines.append(f"- {describe_trial_result(body_input.trial)}")
 
-    return "\n".join(lines) or "No check ran on this change."
+    if not body_input.patch.check_results:
+        lines.insert(0, NOT_RUN_TEXT)
+
+    return "\n".join(lines)
+
+
+def render_not_fixed(body_input: BodyInput) -> str | None:
+    """List what this change leaves unfixed and why, or None when nothing is left."""
+    notes = body_input.patch.report_only_notes
+
+    if not notes:
+        return None
+
+    repository = body_input.repository
+
+    return "\n".join(f"- {neutralize_text(note, repository)}" for note in notes)
 
 
 def render_risk(body_input: BodyInput) -> str:

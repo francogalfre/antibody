@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from pydantic_ai import Agent
 from pydantic_ai.capabilities import Caching
 
@@ -5,6 +7,7 @@ from antibody.ai.budget.call import run_with_budget
 from antibody.ai.budget.schema import BudgetedCall
 from antibody.ai.engineer.paths import PROMPT_PATH
 from antibody.ai.engineer.schema import (
+    EngineerActivity,
     EngineerDependencies,
     EngineerRequest,
     NoChangeNeeded,
@@ -52,14 +55,18 @@ async def run_engineer(request: EngineerRequest) -> Proposal:
     Raises:
         BudgetExhaustedError: When the budget is gone before or during the call.
         ModelBehaviorError: When the model cannot produce a valid result.
+        RunTimeExpiredError: When the wall-clock limit passes between two requests.
     """
     call = BudgetedCall(
         role=AgentRole.ENGINEER,
         prompt=request.prompt,
         prices=request.engineer.prices,
         budget=request.budget,
-        dependencies=request.dependencies,
+        dependencies=replace(request.dependencies, activity=EngineerActivity()),
         history=request.history,
+        output_tokens_limit=request.engineer.max_output_tokens,
+        is_revision=request.is_revision,
+        deadline=request.deadline,
     )
 
     run = await run_with_budget(build_engineer(request.engineer), call)

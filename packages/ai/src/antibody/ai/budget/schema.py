@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from pydantic_ai.messages import ModelMessage
 
 from antibody.ai.budget.exceptions import InvalidPricesError
+from antibody.ai.clock.schema import RunDeadline
 from antibody.ai.models.enums import AgentRole
 
 
@@ -55,7 +56,6 @@ class RoleSpend:
 @dataclass
 class SequentialBudget:
     limit_in_dollars: float
-    reserved_for_review_in_dollars: float = 0.0
     spent_in_dollars: float = 0.0
     spend_by_role: dict[AgentRole, RoleSpend] = field(default_factory=dict[AgentRole, RoleSpend])
 
@@ -69,3 +69,6 @@ class BudgetedCall[DependenciesT]:
     dependencies: DependenciesT
     history: Sequence[ModelMessage] = ()
     estimated_cost_in_dollars: float = 0.0
+    output_tokens_limit: int | None = None
+    is_revision: bool = False
+    deadline: RunDeadline | None = None

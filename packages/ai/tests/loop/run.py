@@ -25,6 +25,7 @@ from antibody.ai.loop.reasons import (
 from antibody.ai.loop.run import handle_case_file
 from antibody.ai.loop.schema import BudgetExceeded, CaseRunInput, PatchDropped, PatchReady
 from antibody.ai.models.enums import AgentRole
+from antibody.ai.reviewer.messages import REVIEW_RETRY_NUDGE
 from antibody.ai.reviewer.schema import ReviewVerdict
 from antibody.contracts.group.enums import FailureCause
 from antibody.contracts.harness.enums import RiskTier
@@ -357,27 +358,13 @@ async def test_an_unaffordable_review_drops_the_finished_patch_and_keeps_it_for_
     engineer, _ = build_scripted_model([write_step(), submit_step()])
     reviewer, reviewer_received = build_scripted_model([APPROVED])
     run_input = make_run_input(engineer, reviewer, 1.0)
-    budget = SequentialBudget(limit_in_dollars=0.001, reserved_for_review_in_dollars=0.0003)
+    budget = SequentialBudget(limit_in_dollars=0.001)
 
     outcome = await handle_case_file(replace(run_input, budget=budget))
 
     assert isinstance(outcome, PatchDropped)
     assert outcome.reasons == (BUDGET_BEFORE_REVIEW_REASON,)
     assert outcome.unpublished_patch is not None
-    assert reviewer_received == []
-
-
-async def test_the_engineer_stops_at_the_reserve_so_the_review_can_still_run(
-    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
-) -> None:
-    engineer, _ = build_scripted_model([write_step(), submit_step()])
-    reviewer, reviewer_received = build_scripted_model([APPROVED])
-    run_input = make_run_input(engineer, reviewer, 1.0)
-    budget = SequentialBudget(limit_in_dollars=0.001, reserved_for_review_in_dollars=0.0008)
-
-    outcome = await handle_case_file(replace(run_input, budget=budget))
-
-    assert isinstance(outcome, BudgetExceeded)
     assert reviewer_received == []
 
 
@@ -392,3 +379,20 @@ async def test_a_review_that_cannot_be_parsed_drops_the_patch_without_crashing(
     assert isinstance(outcome, PatchDropped)
     assert outcome.reasons == (MODEL_BEHAVIOR_REASON,)
     assert outcome.unpublished_patch is not None
+
+
+async def test_an_unparsable_review_is_asked_again_once_with_a_nudge(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    engineer, _ = build_scripted_model([write_step(), submit_step()])
+    reviewer, reviewer_received = build_scripted_model([UNPARSABLE, UNPARSABLE, APPROVED])
+
+    outcome = await handle_case_file(make_run_input(engineer, reviewer, 1.0))
+
+    assert isinstance(outcome, PatchReady)
+    assert not any(
+        REVIEW_RETRY_NUDGE in prompt for prompt in collect_user_prompts(reviewer_received[0])
+    )
+    assert any(
+        REVIEW_RETRY_NUDGE in prompt for prompt in collect_user_prompts(reviewer_received[-1])
+    )

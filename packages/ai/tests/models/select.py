@@ -1,6 +1,6 @@
 import pytest
 from openai import AsyncOpenAI
-from pydantic_ai.models import infer_model
+from pydantic_ai.models import ModelRequestParameters, infer_model
 from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.models.openrouter import OpenRouterModel
 from pydantic_ai.providers import Provider
@@ -61,11 +61,38 @@ def test_vercel_names_resolve_to_a_chat_model() -> None:
     assert "zai/glm-5.3" in repr(model)
 
 
-def test_engineer_thinks_hard_and_the_other_roles_use_defaults() -> None:
+def test_economy_engineer_thinks_low_and_is_capped_and_the_other_roles_use_defaults() -> None:
     roles = select_role_assignments(ModelProvider.OPENROUTER, ModelPreset.ECONOMY, ModelOverrides())
 
-    assert roles.engineer.model_settings == {"thinking": "high"}
+    assert roles.engineer.model_settings == {"thinking": "low"}
+    assert roles.engineer.max_output_tokens == 4_000
     assert roles.reader.model_settings is None
+
+
+def test_max_engineer_keeps_thinking_high() -> None:
+    roles = select_role_assignments(ModelProvider.OPENROUTER, ModelPreset.MAX, ModelOverrides())
+
+    assert roles.engineer.model_settings == {"thinking": "high"}
+
+
+def test_the_reviewer_reasoning_is_off_and_openrouter_sends_effort_none() -> None:
+    roles = select_role_assignments(ModelProvider.OPENROUTER, ModelPreset.ECONOMY, ModelOverrides())
+
+    assert isinstance(roles.reviewer.model, str)
+    model = infer_model(roles.reviewer.model, provider_factory=build_test_provider)
+    settings, _ = model.prepare_request(roles.reviewer.model_settings, ModelRequestParameters())
+
+    assert roles.reviewer.model_settings == {"thinking": False}
+    assert settings is not None
+    assert settings.get("extra_body") == {"reasoning": {"effort": "none"}}
+
+
+def test_economy_reviewer_is_deepseek_on_both_gateways() -> None:
+    for model_provider in ModelProvider:
+        roles = select_role_assignments(model_provider, ModelPreset.ECONOMY, ModelOverrides())
+
+        assert isinstance(roles.reviewer.model, str)
+        assert roles.reviewer.model.endswith(":deepseek/deepseek-v4.1-flash")
 
 
 def test_every_preset_model_has_a_price() -> None:

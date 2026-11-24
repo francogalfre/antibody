@@ -20,3 +20,16 @@ MEMORY_WHOLE_WRITE_REASON = (
     "The memory file is never written whole. Use update_memory to edit one section at a time."
 )
 EMPTY_QUERY_REASON = "The query is empty."
+ALREADY_STAGED_REASON = (
+    "This path is already staged in this pass. Do not write it again: "
+    "submit the changes, or decline."
+)
+MEMORY_UPDATES_EXHAUSTED_REASON = (
+    "The memory was updated as often as one pass allows. Do not call update_memory again: "
+    "submit the changes."
+)
+CHECK_ALREADY_ASKED_REASON = (
+    "A check was already asked for in this pass. Do not call run_check again: "
+    "say in the summary that the change was not checked."
+)
+ALREADY_READ_REASON = "This file was already read in this pass. See the earlier reply."

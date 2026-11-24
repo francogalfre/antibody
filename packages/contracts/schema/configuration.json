@@ -38,7 +38,7 @@
       "type": "integer"
     },
     "groups_per_run": {
-      "default": 3,
+      "default": 1,
       "minimum": 1,
       "title": "Groups Per Run",
       "type": "integer"
@@ -85,6 +85,13 @@
       "maximum": 100,
       "title": "Budget In Dollars Per Run",
       "type": "number"
+    },
+    "maximum_run_minutes": {
+      "default": 12,
+      "maximum": 120,
+      "minimum": 1,
+      "title": "Maximum Run Minutes",
+      "type": "integer"
     },
     "is_trial_enabled": {
       "default": false,

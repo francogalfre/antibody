@@ -6,4 +6,15 @@ MEMORY_EMPTIED_DROP_REASON = (
     "The patch deletes or empties memory sections that have lines. "
     "Edit memory one section at a time and keep what is there."
 )
-UNREVISABLE_REASONS = frozenset({BUDGET_BEFORE_REVIEW_REASON, MODEL_BEHAVIOR_REASON})
+TIME_EXPIRED_REASON = "The time limit of the run passed before the engineer finished."
+TIME_EXPIRED_UNREVIEWED_REASON = (
+    "The time limit of the run passed before the review. The patch was not reviewed."
+)
+UNREVISABLE_REASONS = frozenset(
+    {
+        BUDGET_BEFORE_REVIEW_REASON,
+        MODEL_BEHAVIOR_REASON,
+        TIME_EXPIRED_REASON,
+        TIME_EXPIRED_UNREVIEWED_REASON,
+    }
+)

@@ -3,6 +3,7 @@ import pytest
 from antibody.ai.budget.create import create_run_budget
 from antibody.ai.budget.estimate import estimate_review_cost_in_dollars
 from antibody.ai.budget.exceptions import BudgetExhaustedError, InvalidPricesError
+from antibody.ai.budget.limits import REVISION_REQUEST_LIMIT, REVISION_TOOL_CALLS_LIMIT
 from antibody.ai.budget.schema import ModelPrices, SequentialBudget, TokenCounts
 from antibody.ai.budget.track import (
     calculate_cost_in_dollars,
@@ -42,7 +43,7 @@ def test_spending_reduces_the_remaining_budget() -> None:
 
     record_spend(budget, 0.25)
 
-    assert remaining_budget_in_dollars(budget, AgentRole.ENGINEER) == pytest.approx(0.75)
+    assert remaining_budget_in_dollars(budget) == pytest.approx(0.75)
 
 
 def test_spending_past_the_limit_stops_the_run() -> None:
@@ -50,7 +51,7 @@ def test_spending_past_the_limit_stops_the_run() -> None:
     record_spend(budget, 1.5)
 
     with pytest.raises(BudgetExhaustedError):
-        ensure_budget_remains(budget, AgentRole.ENGINEER)
+        ensure_budget_remains(budget)
 
 
 def test_each_role_has_its_own_request_limit() -> None:
@@ -76,14 +77,13 @@ def test_zero_or_negative_prices_are_rejected(prices: tuple[float, float]) -> No
         ModelPrices(*prices)
 
 
-def test_the_engineer_cannot_spend_the_review_reserve() -> None:
+def test_a_run_budget_has_no_reserve_held_back() -> None:
     budget = create_run_budget(1.0)
     record_spend(budget, 0.7)
 
-    with pytest.raises(BudgetExhaustedError):
-        ensure_budget_remains(budget, AgentRole.ENGINEER)
+    ensure_budget_remains(budget)
 
-    assert remaining_budget_in_dollars(budget, AgentRole.REVIEWER) == pytest.approx(0.3)
+    assert remaining_budget_in_dollars(budget) == pytest.approx(0.3)
 
 
 def test_a_review_that_costs_more_than_what_remains_is_refused_before_it_runs() -> None:
@@ -92,9 +92,7 @@ def test_a_review_that_costs_more_than_what_remains_is_refused_before_it_runs() 
     prompt = "x" * 4_000_000
 
     with pytest.raises(BudgetExhaustedError):
-        ensure_budget_remains(
-            budget, AgentRole.REVIEWER, estimate_review_cost_in_dollars(prompt, PRICES)
-        )
+        ensure_budget_remains(budget, estimate_review_cost_in_dollars(prompt, PRICES))
 
 
 def test_the_reviewer_is_not_stopped_after_a_request_that_crossed_the_limit() -> None:
@@ -103,3 +101,13 @@ def test_the_reviewer_is_not_stopped_after_a_request_that_crossed_the_limit() ->
 
     assert should_stop_after_request(budget, AgentRole.ENGINEER)
     assert not should_stop_after_request(budget, AgentRole.REVIEWER)
+
+
+def test_a_revision_pass_gets_fewer_requests_and_tool_calls() -> None:
+    first_pass = build_usage_limits(AgentRole.ENGINEER)
+    revision = build_usage_limits(AgentRole.ENGINEER, is_revision=True)
+
+    assert revision.request_limit == REVISION_REQUEST_LIMIT
+    assert revision.tool_calls_limit == REVISION_TOOL_CALLS_LIMIT
+    assert first_pass.request_limit is not None
+    assert revision.request_limit < first_pass.request_limit

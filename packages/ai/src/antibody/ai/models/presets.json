@@ -5,7 +5,7 @@
       "economy": {
         "reader": "deepseek/deepseek-v4.1-flash",
         "engineer": "z-ai/glm-5.3",
-        "reviewer": "qwen/qwen3.8-flash",
+        "reviewer": "deepseek/deepseek-v4.1-flash",
         "judge": "deepseek/deepseek-v4.1-flash",
         "light_engineer": "deepseek/deepseek-v4.1-flash"
       },
@@ -28,7 +28,7 @@
       "economy": {
         "reader": "deepseek/deepseek-v4.1-flash",
         "engineer": "zai/glm-5.3",
-        "reviewer": "alibaba/qwen3.8-flash",
+        "reviewer": "deepseek/deepseek-v4.1-flash",
         "judge": "deepseek/deepseek-v4.1-flash",
         "light_engineer": "deepseek/deepseek-v4.1-flash"
       },

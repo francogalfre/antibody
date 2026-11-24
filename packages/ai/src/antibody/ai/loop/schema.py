@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from antibody.ai.budget.schema import SequentialBudget
+from antibody.ai.clock.schema import RunDeadline
 from antibody.ai.engineer.schema import EngineerDependencies, NoChangeNeeded
 from antibody.ai.models.schema import RoleAssignments
 from antibody.contracts.base.model import ContractModel
@@ -29,3 +30,4 @@ class CaseRunInput:
     dependencies: EngineerDependencies
     roles: RoleAssignments
     budget: SequentialBudget
+    deadline: RunDeadline

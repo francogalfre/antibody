@@ -3,7 +3,8 @@ from typing import Annotated
 from pydantic import Field
 from pydantic_ai import RunContext
 
-from antibody.ai.engineer.limits import MEMORY_LINES_MAX_COUNT
+from antibody.ai.engineer.limits import MEMORY_LINES_MAX_COUNT, MEMORY_UPDATES_MAX_COUNT
+from antibody.ai.engineer.messages import MEMORY_UPDATES_EXHAUSTED_REASON
 from antibody.ai.engineer.paths import MEMORY_PATH
 from antibody.ai.engineer.schema import (
     EngineerDependencies,
@@ -53,6 +54,13 @@ def update_memory(
     Returns:
         Whether the edit was staged, or why the memory store refused it.
     """
+    activity = run_context.deps.activity
+
+    if activity.memory_update_count >= MEMORY_UPDATES_MAX_COUNT:
+        return MemoryUpdateOutcome(is_staged=False, refusal_reason=MEMORY_UPDATES_EXHAUSTED_REASON)
+
+    activity.memory_update_count += 1
+
     revision = run_context.deps.memory_store.revise_section(section, lines)
 
     if revision.content is None:

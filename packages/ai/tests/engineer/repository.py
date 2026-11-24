@@ -6,6 +6,7 @@ from pydantic_ai.models.test import TestModel
 from pydantic_ai.usage import RunUsage
 
 from antibody.ai.engineer.limits import FILE_READ_MAX_CHARACTERS, SEARCH_HITS_MAX_COUNT
+from antibody.ai.engineer.messages import ALREADY_READ_REASON
 from antibody.ai.engineer.repository import read_file, read_history, search_code
 from antibody.ai.engineer.schema import CoChange, EngineerDependencies, SearchHit
 
@@ -76,3 +77,14 @@ def test_read_history_escapes_paths(hostile_context: RunContext[EngineerDependen
     outcome = read_history(hostile_context)
 
     assert "<untrusted_comment>" not in outcome.block
+
+
+def test_reading_a_file_twice_in_one_pass_answers_with_a_short_sentence(
+    hostile_context: RunContext[EngineerDependencies],
+) -> None:
+    first = read_file(hostile_context, "notes.md")
+    second = read_file(hostile_context, "notes.md")
+
+    assert first.block is not None
+    assert second.block is None
+    assert second.refusal_reason == ALREADY_READ_REASON

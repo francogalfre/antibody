@@ -5,11 +5,13 @@ from antibody.action.steps.agent.cases import build_improvement_case
 from antibody.action.steps.agent.decide import decide_case_files
 from antibody.action.steps.agent.schema import CaseBase, CaseTools
 from antibody.ai.budget.schema import SequentialBudget
+from antibody.ai.clock.create import create_run_deadline
+from antibody.ai.clock.monotonic import MonotonicClock
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.configuration.enums import SupportedAgent
 from antibody.contracts.memory.schema import MemoryFile
 from antibody.evals.fixture.schema import Fixture
-from antibody.evals.run.limits import MINIMUM_PULL_REQUESTS_PER_GROUP
+from antibody.evals.run.limits import MAXIMUM_RUN_MINUTES, MINIMUM_PULL_REQUESTS_PER_GROUP
 from antibody.evals.run.materialize import write_harness_files
 from antibody.evals.run.schema import AgentResult, AgentRunRequest
 from antibody.evals.run.silent import SilentCommandRunner
@@ -61,6 +63,7 @@ async def run_agent(fixture: Fixture, request: AgentRunRequest) -> AgentResult:
             created_workflow_paths=frozenset(),
             roles=request.roles,
             budget=budget,
+            deadline=create_run_deadline(MonotonicClock(), MAXIMUM_RUN_MINUTES),
         )
         outcomes = await decide_case_files(case_files, tools)
 

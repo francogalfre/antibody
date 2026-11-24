@@ -22,7 +22,12 @@ async def decide_case_file(case_file: CaseFile, tools: CaseTools) -> CaseOutcome
     )
 
     return await handle_case_file(
-        CaseRunInput(dependencies=dependencies, roles=tools.roles, budget=tools.budget)
+        CaseRunInput(
+            dependencies=dependencies,
+            roles=tools.roles,
+            budget=tools.budget,
+            deadline=tools.deadline,
+        )
     )
 
 

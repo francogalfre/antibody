@@ -6,3 +6,7 @@ SMALLEST_CHANGE_REASON = "The patch is larger than the fix needs: reduce it."
 CONSISTENT_REASON = "The patch repeats or contradicts the existing harness or the memory."
 CAUSE_REASON = "The rung of the patch does not fit why agents keep failing: change the rung."
 TESTABLE_REASON = "At least one rule is vague: make every rule specific and testable."
+REVIEW_RETRY_NUDGE = (
+    "Your last reply was not a valid verdict. Answer again with the verdict fields only, "
+    "with no extra reasoning."
+)

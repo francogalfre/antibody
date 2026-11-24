@@ -14,6 +14,8 @@ from antibody.action.steps.clock import read_current_time
 from antibody.action.steps.schema import StepContext
 from antibody.ai.budget.create import create_run_budget
 from antibody.ai.budget.log import log_spend_summary
+from antibody.ai.clock.create import create_run_deadline
+from antibody.ai.clock.monotonic import MonotonicClock
 from antibody.sources.grouping.schema import Embedder
 
 
@@ -28,6 +30,7 @@ async def run_agent_step(
     This step holds the model key and no write token. Tests pass the services, a run builds them.
     """
     inputs = load_agent_inputs(context)
+    deadline = create_run_deadline(MonotonicClock(), inputs.configuration.maximum_run_minutes)
     repository = context.environment.repository
 
     services = services or build_agent_services(context, inputs.configuration, transport)
@@ -38,7 +41,7 @@ async def run_agent_step(
     )
 
     plan = plan_case_files(context, inputs, analysis)
-    tools = build_case_tools(context, inputs, services, budget)
+    tools = build_case_tools(context, inputs, services, budget, deadline)
     try:
         outcomes = await decide_case_files(plan.case_files, tools)
 

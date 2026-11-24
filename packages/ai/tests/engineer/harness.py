@@ -7,7 +7,7 @@ from pydantic_ai.usage import RunUsage
 from antibody.ai.engineer.case import render_case_prefix
 from antibody.ai.engineer.harness import list_harness, write_harness_file
 from antibody.ai.engineer.limits import HARNESS_ENTRIES_MAX_COUNT, PREFIX_HARNESS_PATHS_MAX_COUNT
-from antibody.ai.engineer.messages import MEMORY_WHOLE_WRITE_REASON
+from antibody.ai.engineer.messages import ALREADY_STAGED_REASON, MEMORY_WHOLE_WRITE_REASON
 from antibody.ai.engineer.paths import MEMORY_PATH
 from antibody.ai.engineer.schema import EngineerDependencies, HarnessEntry, HarnessInventory
 from antibody.contracts.case.schema import CaseFile
@@ -79,3 +79,24 @@ def test_other_harness_files_are_still_written(dependencies: EngineerDependencie
     outcome = write_harness_file(run_context, build_write("AGENTS.md"))
 
     assert outcome.is_staged
+
+
+def test_a_second_write_to_the_same_path_is_refused(dependencies: EngineerDependencies) -> None:
+    run_context = RunContext(deps=dependencies, model=TestModel(), usage=RunUsage())
+
+    first = write_harness_file(run_context, build_write("AGENTS.md"))
+    second = write_harness_file(run_context, build_write("AGENTS.md"))
+
+    assert first.is_staged
+    assert not second.is_staged
+    assert second.refusal_reason == ALREADY_STAGED_REASON
+
+
+def test_a_refused_write_does_not_use_up_the_path(dependencies: EngineerDependencies) -> None:
+    run_context = RunContext(deps=dependencies, model=TestModel(), usage=RunUsage())
+
+    refused = write_harness_file(run_context, build_write(".env"))
+    allowed = write_harness_file(run_context, build_write("AGENTS.md"))
+
+    assert not refused.is_staged
+    assert allowed.is_staged

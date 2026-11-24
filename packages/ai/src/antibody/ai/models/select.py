@@ -6,6 +6,7 @@ from antibody.ai.models.parse import parse_model_name
 from antibody.ai.models.price import look_up_model_prices
 from antibody.ai.models.providers import (
     ENGINEER_MODEL_SETTINGS,
+    ENGINEER_OUTPUT_TOKENS_LIMIT,
     MODEL_NAME_SEPARATOR,
     PROVIDER_PREFIXES,
     REVIEWER_MODEL_SETTINGS,
@@ -15,13 +16,14 @@ from antibody.contracts.configuration.enums import ModelPreset, ModelProvider
 
 
 def build_model_assignment(
-    model_name: str, model_settings: ModelSettings | None
+    model_name: str, model_settings: ModelSettings | None, max_output_tokens: int | None = None
 ) -> ModelAssignment:
     """Pair a Pydantic AI model name with its prices.
 
     Args:
         model_name: Name in provider:identifier form.
         model_settings: Settings the role needs, such as high reasoning.
+        max_output_tokens: Cap on the output tokens of one request, or None for the role default.
 
     Returns:
         The assignment.
@@ -33,7 +35,10 @@ def build_model_assignment(
     identifier = parse_model_name(model_name).identifier
 
     return ModelAssignment(
-        model=model_name, prices=look_up_model_prices(identifier), model_settings=model_settings
+        model=model_name,
+        prices=look_up_model_prices(identifier),
+        model_settings=model_settings,
+        max_output_tokens=max_output_tokens,
     )
 
 
@@ -123,7 +128,11 @@ def select_role_assignments(
 
     return RoleAssignments(
         reader=build_model_assignment(names.reader, None),
-        engineer=build_model_assignment(names.engineer, ENGINEER_MODEL_SETTINGS),
+        engineer=build_model_assignment(
+            names.engineer,
+            ENGINEER_MODEL_SETTINGS[model_preset],
+            ENGINEER_OUTPUT_TOKENS_LIMIT[model_preset],
+        ),
         reviewer=build_model_assignment(names.reviewer, REVIEWER_MODEL_SETTINGS),
         judge=build_model_assignment(names.judge, None),
         decision=build_decision_assignment(overrides.decision),

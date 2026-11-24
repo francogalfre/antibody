@@ -6,6 +6,7 @@ from pydantic import Field
 from pydantic_ai.messages import ModelMessage
 
 from antibody.ai.budget.schema import SequentialBudget
+from antibody.ai.clock.schema import RunDeadline
 from antibody.ai.engineer.enums import CheckKind
 from antibody.ai.engineer.limits import NO_CHANGE_REASON_MAX_CHARACTERS
 from antibody.ai.models.schema import ModelAssignment
@@ -169,6 +170,14 @@ class StagedChanges:
     report_only_notes: list[str] = field(default_factory=list[str])
 
 
+@dataclass
+class EngineerActivity:
+    written_paths: set[str] = field(default_factory=set[str])
+    read_paths: set[str] = field(default_factory=set[str])
+    memory_update_count: int = 0
+    check_call_count: int = 0
+
+
 @dataclass(frozen=True)
 class EngineerDependencies:
     case_file: CaseFile
@@ -178,6 +187,7 @@ class EngineerDependencies:
     repository_reader: RepositoryReader
     check_runner: CheckRunner
     staged: StagedChanges = field(default_factory=StagedChanges)
+    activity: EngineerActivity = field(default_factory=EngineerActivity)
     dependency_names: frozenset[str] = frozenset()
     documentation_client: DocumentationClient | None = None
     registry_client: RegistryClient | None = None
@@ -191,6 +201,8 @@ class EngineerRequest:
     dependencies: EngineerDependencies
     engineer: ModelAssignment
     budget: SequentialBudget
+    deadline: RunDeadline
+    is_revision: bool = False
 
 
 @dataclass(frozen=True)

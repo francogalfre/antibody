@@ -1,12 +1,22 @@
-from antibody.ai.budget.exceptions import BudgetExhaustedError, ModelBehaviorError
+from antibody.ai.budget.exceptions import (
+    BudgetExhaustedError,
+    ModelBehaviorError,
+    RunTimeExpiredError,
+)
 from antibody.ai.budget.schema import SequentialBudget
+from antibody.ai.clock.create import has_time_expired
 from antibody.ai.engineer.agent import run_engineer
 from antibody.ai.engineer.case import render_case_file
 from antibody.ai.engineer.schema import EngineerRequest, Proposal
 from antibody.ai.loop.feedback import render_revision_feedback
 from antibody.ai.loop.limits import MAXIMUM_REVISIONS_PER_CASE
 from antibody.ai.loop.progress import is_outcome_revisable, is_proposal_unchanged
-from antibody.ai.loop.reasons import BUDGET_BEFORE_REVIEW_REASON, MODEL_BEHAVIOR_REASON
+from antibody.ai.loop.reasons import (
+    BUDGET_BEFORE_REVIEW_REASON,
+    MODEL_BEHAVIOR_REASON,
+    TIME_EXPIRED_REASON,
+    TIME_EXPIRED_UNREVIEWED_REASON,
+)
 from antibody.ai.loop.recheck import recheck_patch
 from antibody.ai.loop.route import select_engineer_assignment
 from antibody.ai.loop.schema import (
@@ -56,6 +66,29 @@ async def review_proposal(run_input: CaseRunInput, patch: Patch) -> ReviewVerdic
     )
 
 
+async def review_or_drop(run_input: CaseRunInput, patch: Patch) -> ReviewVerdict | PatchDropped:
+    """Ask the reviewer when time and budget allow, otherwise describe why the patch is dropped.
+
+    Args:
+        run_input: The case run wiring.
+        patch: The patch that passed the deterministic checks.
+
+    Returns:
+        The verdict, or the drop that keeps the patch for inspection.
+    """
+    if has_time_expired(run_input.deadline):
+        return PatchDropped(reasons=(TIME_EXPIRED_UNREVIEWED_REASON,), unpublished_patch=patch)
+
+    try:
+        return await review_proposal(run_input, patch)
+
+    except BudgetExhaustedError:
+        return PatchDropped(reasons=(BUDGET_BEFORE_REVIEW_REASON,), unpublished_patch=patch)
+
+    except ModelBehaviorError:
+        return PatchDropped(reasons=(MODEL_BEHAVIOR_REASON,), unpublished_patch=patch)
+
+
 async def judge_proposal(run_input: CaseRunInput, proposal: Proposal) -> CaseOutcome:
     """Check a proposal with code first, then have the reviewer review it.
 
@@ -74,16 +107,10 @@ async def judge_proposal(run_input: CaseRunInput, proposal: Proposal) -> CaseOut
     if isinstance(checked, PatchDropped):
         return checked
 
-    try:
-        verdict = await review_proposal(run_input, proposal.output)
+    verdict = await review_or_drop(run_input, proposal.output)
 
-    except BudgetExhaustedError:
-        return PatchDropped(
-            reasons=(BUDGET_BEFORE_REVIEW_REASON,), unpublished_patch=proposal.output
-        )
-
-    except ModelBehaviorError:
-        return PatchDropped(reasons=(MODEL_BEHAVIOR_REASON,), unpublished_patch=proposal.output)
+    if isinstance(verdict, PatchDropped):
+        return verdict
 
     if not verdict.is_approved:
         return PatchDropped(reasons=verdict.reasons, unpublished_patch=proposal.output)
@@ -111,6 +138,8 @@ async def request_proposal(
             dependencies=run_input.dependencies,
             engineer=select_engineer_assignment(run_input.roles, proposal),
             budget=run_input.budget,
+            deadline=run_input.deadline,
+            is_revision=proposal is not None,
         )
     )
 
@@ -119,7 +148,7 @@ async def decide_case(run_input: CaseRunInput) -> CaseOutcome:
     """Propose, check, review and revise until the patch is ready or no progress is made.
 
     Stops on approval, after the maximum revisions, when a revision repeats the last
-    proposal, or when the budget is gone.
+    proposal, when the budget is gone or when the time limit of the run has passed.
 
     Args:
         run_input: The case run wiring.
@@ -133,7 +162,7 @@ async def decide_case(run_input: CaseRunInput) -> CaseOutcome:
     outcome = await judge_proposal(run_input, proposal)
 
     for _ in range(MAXIMUM_REVISIONS_PER_CASE):
-        if not is_outcome_revisable(outcome):
+        if not is_outcome_revisable(outcome) or has_time_expired(run_input.deadline):
             break
 
         feedback = render_revision_feedback(outcome.reasons)
@@ -141,7 +170,7 @@ async def decide_case(run_input: CaseRunInput) -> CaseOutcome:
         try:
             revised = await request_proposal(run_input, feedback, proposal)
 
-        except BudgetExhaustedError:
+        except (BudgetExhaustedError, RunTimeExpiredError):
             break
 
         if is_proposal_unchanged(proposal, revised):
@@ -170,3 +199,6 @@ async def handle_case_file(run_input: CaseRunInput) -> CaseOutcome:
 
     except ModelBehaviorError:
         return PatchDropped(reasons=(MODEL_BEHAVIOR_REASON,))
+
+    except RunTimeExpiredError:
+        return PatchDropped(reasons=(TIME_EXPIRED_REASON,))

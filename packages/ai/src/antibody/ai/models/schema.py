@@ -47,6 +47,7 @@ class ModelAssignment:
     model: Model | str
     prices: ModelPrices
     model_settings: ModelSettings | None = None
+    max_output_tokens: int | None = None
 
 
 @dataclass(frozen=True)

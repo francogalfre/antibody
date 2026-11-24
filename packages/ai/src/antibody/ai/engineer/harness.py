@@ -3,7 +3,7 @@ from pathlib import PurePosixPath
 from pydantic_ai import RunContext
 
 from antibody.ai.engineer.limits import HARNESS_ENTRIES_MAX_COUNT
-from antibody.ai.engineer.messages import MEMORY_WHOLE_WRITE_REASON
+from antibody.ai.engineer.messages import ALREADY_STAGED_REASON, MEMORY_WHOLE_WRITE_REASON
 from antibody.ai.engineer.paths import MEMORY_PATH
 from antibody.ai.engineer.schema import EngineerDependencies, HarnessListing, WriteOutcome
 from antibody.ai.engineer.stage import stage_file
@@ -40,7 +40,8 @@ def write_harness_file(
 
     Returns:
         Whether the change was staged and its risk tier, or the reason it was refused. The
-        memory file is always refused here, memory is edited with update_memory.
+        memory file is always refused here, memory is edited with update_memory. A path
+        already staged in this pass is refused too.
     """
     if PurePosixPath(change.path) == PurePosixPath(MEMORY_PATH):
         return WriteOutcome(
@@ -50,4 +51,16 @@ def write_harness_file(
             refusal_reason=MEMORY_WHOLE_WRITE_REASON,
         )
 
-    return stage_file(run_context.deps, change)
+    activity = run_context.deps.activity
+
+    if change.path in activity.written_paths:
+        return WriteOutcome(
+            path=change.path, is_staged=False, risk_tier=None, refusal_reason=ALREADY_STAGED_REASON
+        )
+
+    outcome = stage_file(run_context.deps, change)
+
+    if outcome.is_staged:
+        activity.written_paths.add(change.path)
+
+    return outcome

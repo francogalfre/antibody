@@ -55,6 +55,7 @@ class RoleSpend:
 @dataclass
 class SequentialBudget:
     limit_in_dollars: float
+    reserved_for_review_in_dollars: float = 0.0
     spent_in_dollars: float = 0.0
     spend_by_role: dict[AgentRole, RoleSpend] = field(default_factory=dict[AgentRole, RoleSpend])
 
@@ -67,3 +68,4 @@ class BudgetedCall[DependenciesT]:
     budget: SequentialBudget
     dependencies: DependenciesT
     history: Sequence[ModelMessage] = ()
+    estimated_cost_in_dollars: float = 0.0

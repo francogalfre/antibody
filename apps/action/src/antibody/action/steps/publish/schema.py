@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel, ConfigDict
 
-from antibody.action.artifact.schema import PatchBundle
+from antibody.action.artifact.schema import PatchBundle, UnpublishedPatch
 from antibody.contracts.configuration.schema import AntibodyConfiguration
 from antibody.contracts.harness.enums import RiskTier
 from antibody.contracts.patch.schema import Patch
@@ -44,6 +44,7 @@ class PublishOutcome(BaseModel):
     pull_requests: tuple[PreparedPullRequest, ...]
     refused: tuple[RefusedPatch, ...]
     report: RunReport
+    unpublished: tuple[UnpublishedPatch, ...] = ()
 
 
 @dataclass(frozen=True)

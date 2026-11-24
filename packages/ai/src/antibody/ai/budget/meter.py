@@ -12,7 +12,7 @@ from antibody.ai.budget.exceptions import BudgetExhaustedError
 from antibody.ai.budget.log import log_model_request, log_tool_call
 from antibody.ai.budget.schema import ModelPrices, SequentialBudget
 from antibody.ai.budget.spend import record_role_request
-from antibody.ai.budget.track import is_budget_exhausted
+from antibody.ai.budget.track import should_stop_after_request
 from antibody.ai.models.enums import AgentRole
 
 
@@ -40,7 +40,7 @@ class SpendMeter[DependenciesT](AbstractCapability[DependenciesT]):
         record_role_request(self.budget, charge)
         log_model_request(charge, self.budget)
 
-        if is_budget_exhausted(self.budget):
+        if should_stop_after_request(self.budget, self.role):
             raise BudgetExhaustedError
 
         return response

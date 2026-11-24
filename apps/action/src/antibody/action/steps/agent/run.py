@@ -12,8 +12,8 @@ from antibody.action.steps.agent.services import build_agent_services
 from antibody.action.steps.agent.wiring import build_case_tools
 from antibody.action.steps.clock import read_current_time
 from antibody.action.steps.schema import StepContext
+from antibody.ai.budget.create import create_run_budget
 from antibody.ai.budget.log import log_spend_summary
-from antibody.ai.budget.schema import SequentialBudget
 from antibody.sources.grouping.schema import Embedder
 
 
@@ -32,7 +32,7 @@ async def run_agent_step(
 
     services = services or build_agent_services(context, inputs.configuration, transport)
     roles = services.roles
-    budget = SequentialBudget(limit_in_dollars=inputs.configuration.budget_in_dollars_per_run)
+    budget = create_run_budget(inputs.configuration.budget_in_dollars_per_run)
     analysis = await analyze_findings(
         AnalysisRequest(inputs, repository, context.now, roles, budget, embedder)
     )

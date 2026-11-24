@@ -2,6 +2,7 @@ from pydantic_ai import Agent
 from pydantic_ai.models.decision import DecisionModelSettings
 
 from antibody.ai.budget.call import run_with_budget
+from antibody.ai.budget.estimate import estimate_review_cost_in_dollars
 from antibody.ai.budget.schema import BudgetedCall
 from antibody.ai.models.enums import AgentRole
 from antibody.ai.models.schema import ModelAssignment
@@ -46,12 +47,15 @@ async def review_with_decision_model(
         BudgetExhaustedError: When the budget is gone before or during the review.
         ModelBehaviorError: When the decision model cannot produce a valid answer.
     """
+    prompt = render_review_request(request.case_file, request.patch)
+
     call = BudgetedCall(
         role=AgentRole.REVIEWER,
-        prompt=render_review_request(request.case_file, request.patch),
+        prompt=prompt,
         prices=decision.prices,
         budget=request.budget,
         dependencies=None,
+        estimated_cost_in_dollars=estimate_review_cost_in_dollars(prompt, decision.prices),
     )
 
     run = await run_with_budget(build_decision_reviewer(decision), call)

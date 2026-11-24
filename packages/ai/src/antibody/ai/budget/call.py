@@ -29,7 +29,7 @@ async def run_with_budget[DependenciesT, OutputT](
         BudgetExhaustedError: When the budget is gone before or during the call.
         ModelBehaviorError: When the model cannot produce a valid result.
     """
-    ensure_budget_remains(call.budget)
+    ensure_budget_remains(call.budget, call.role, call.estimated_cost_in_dollars)
 
     limits = build_usage_limits(call.role)
     meter = SpendMeter[DependenciesT](call.role, call.prices, call.budget)

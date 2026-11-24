@@ -8,6 +8,7 @@ from antibody.ai.models.providers import (
     ENGINEER_MODEL_SETTINGS,
     MODEL_NAME_SEPARATOR,
     PROVIDER_PREFIXES,
+    REVIEWER_MODEL_SETTINGS,
 )
 from antibody.ai.models.schema import ModelAssignment, ModelOverrides, RoleAssignments, RoleModels
 from antibody.contracts.configuration.enums import ModelPreset, ModelProvider
@@ -123,7 +124,7 @@ def select_role_assignments(
     return RoleAssignments(
         reader=build_model_assignment(names.reader, None),
         engineer=build_model_assignment(names.engineer, ENGINEER_MODEL_SETTINGS),
-        reviewer=build_model_assignment(names.reviewer, None),
+        reviewer=build_model_assignment(names.reviewer, REVIEWER_MODEL_SETTINGS),
         judge=build_model_assignment(names.judge, None),
         decision=build_decision_assignment(overrides.decision),
         light_engineer=build_model_assignment(names.light_engineer, None),

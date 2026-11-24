@@ -13,10 +13,15 @@ from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pydantic_ai.models.test import TestModel
 
 from antibody.ai.budget.limits import TOOL_CALL_LIMIT_PER_ROLE
+from antibody.ai.budget.schema import SequentialBudget
 from antibody.ai.cause.messages import IGNORED_INSTRUCTION_REASON
 from antibody.ai.engineer.schema import NoChangeReason, Submission
 from antibody.ai.loop.limits import MAXIMUM_REVISIONS_PER_CASE
-from antibody.ai.loop.reasons import FORBIDDEN_PATH_DROP_REASON
+from antibody.ai.loop.reasons import (
+    BUDGET_BEFORE_REVIEW_REASON,
+    FORBIDDEN_PATH_DROP_REASON,
+    MODEL_BEHAVIOR_REASON,
+)
 from antibody.ai.loop.run import handle_case_file
 from antibody.ai.loop.schema import BudgetExceeded, CaseRunInput, PatchDropped, PatchReady
 from antibody.ai.models.enums import AgentRole
@@ -145,7 +150,9 @@ async def test_loop_stops_after_three_revisions(
 
     outcome = await handle_case_file(make_run_input(engineer, reviewer, 1.0))
 
-    assert outcome == PatchDropped(reasons=("rule is not testable",))
+    assert isinstance(outcome, PatchDropped)
+    assert outcome.reasons == ("rule is not testable",)
+    assert outcome.unpublished_patch is not None
     assert len(reviewer_received) == MAXIMUM_REVISIONS_PER_CASE + 1
 
 
@@ -157,7 +164,9 @@ async def test_loop_stops_when_a_revision_repeats_the_proposal(
 
     outcome = await handle_case_file(make_run_input(engineer, reviewer, 1.0))
 
-    assert outcome == PatchDropped(reasons=("rule is not testable",))
+    assert isinstance(outcome, PatchDropped)
+    assert outcome.reasons == ("rule is not testable",)
+    assert outcome.unpublished_patch is not None
     assert len(reviewer_received) == 1
 
 
@@ -256,6 +265,9 @@ async def test_revisions_of_a_strong_rung_keep_the_main_engineer(
     assert light_received == []
 
 
+UNPARSABLE: Step = ("output", {"unexpected": "value"})
+
+
 async def test_zero_budget_stops_before_any_call(
     build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
 ) -> None:
@@ -337,3 +349,46 @@ async def test_a_flood_of_tool_calls_in_one_response_ends_the_case(
     assert isinstance(outcome, PatchDropped)
     assert len(received) == 1
     assert tool_counts[0] > 0
+
+
+async def test_an_unaffordable_review_drops_the_finished_patch_and_keeps_it_for_inspection(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    engineer, _ = build_scripted_model([write_step(), submit_step()])
+    reviewer, reviewer_received = build_scripted_model([APPROVED])
+    run_input = make_run_input(engineer, reviewer, 1.0)
+    budget = SequentialBudget(limit_in_dollars=0.001, reserved_for_review_in_dollars=0.0003)
+
+    outcome = await handle_case_file(replace(run_input, budget=budget))
+
+    assert isinstance(outcome, PatchDropped)
+    assert outcome.reasons == (BUDGET_BEFORE_REVIEW_REASON,)
+    assert outcome.unpublished_patch is not None
+    assert reviewer_received == []
+
+
+async def test_the_engineer_stops_at_the_reserve_so_the_review_can_still_run(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    engineer, _ = build_scripted_model([write_step(), submit_step()])
+    reviewer, reviewer_received = build_scripted_model([APPROVED])
+    run_input = make_run_input(engineer, reviewer, 1.0)
+    budget = SequentialBudget(limit_in_dollars=0.001, reserved_for_review_in_dollars=0.0008)
+
+    outcome = await handle_case_file(replace(run_input, budget=budget))
+
+    assert isinstance(outcome, BudgetExceeded)
+    assert reviewer_received == []
+
+
+async def test_a_review_that_cannot_be_parsed_drops_the_patch_without_crashing(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    engineer, _ = build_scripted_model([write_step(), submit_step()])
+    reviewer, _ = build_scripted_model([UNPARSABLE] * 5)
+
+    outcome = await handle_case_file(make_run_input(engineer, reviewer, 1.0))
+
+    assert isinstance(outcome, PatchDropped)
+    assert outcome.reasons == (MODEL_BEHAVIOR_REASON,)
+    assert outcome.unpublished_patch is not None

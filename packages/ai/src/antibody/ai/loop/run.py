@@ -5,8 +5,8 @@ from antibody.ai.engineer.case import render_case_file
 from antibody.ai.engineer.schema import EngineerRequest, Proposal
 from antibody.ai.loop.feedback import render_revision_feedback
 from antibody.ai.loop.limits import MAXIMUM_REVISIONS_PER_CASE
-from antibody.ai.loop.progress import is_proposal_unchanged
-from antibody.ai.loop.reasons import MODEL_BEHAVIOR_REASON
+from antibody.ai.loop.progress import is_outcome_revisable, is_proposal_unchanged
+from antibody.ai.loop.reasons import BUDGET_BEFORE_REVIEW_REASON, MODEL_BEHAVIOR_REASON
 from antibody.ai.loop.recheck import recheck_patch
 from antibody.ai.loop.route import select_engineer_assignment
 from antibody.ai.loop.schema import (
@@ -74,10 +74,19 @@ async def judge_proposal(run_input: CaseRunInput, proposal: Proposal) -> CaseOut
     if isinstance(checked, PatchDropped):
         return checked
 
-    verdict = await review_proposal(run_input, proposal.output)
+    try:
+        verdict = await review_proposal(run_input, proposal.output)
+
+    except BudgetExhaustedError:
+        return PatchDropped(
+            reasons=(BUDGET_BEFORE_REVIEW_REASON,), unpublished_patch=proposal.output
+        )
+
+    except ModelBehaviorError:
+        return PatchDropped(reasons=(MODEL_BEHAVIOR_REASON,), unpublished_patch=proposal.output)
 
     if not verdict.is_approved:
-        return PatchDropped(reasons=verdict.reasons)
+        return PatchDropped(reasons=verdict.reasons, unpublished_patch=proposal.output)
 
     return checked
 
@@ -124,11 +133,16 @@ async def decide_case(run_input: CaseRunInput) -> CaseOutcome:
     outcome = await judge_proposal(run_input, proposal)
 
     for _ in range(MAXIMUM_REVISIONS_PER_CASE):
-        if not isinstance(outcome, PatchDropped):
+        if not is_outcome_revisable(outcome):
             break
 
         feedback = render_revision_feedback(outcome.reasons)
-        revised = await request_proposal(run_input, feedback, proposal)
+
+        try:
+            revised = await request_proposal(run_input, feedback, proposal)
+
+        except BudgetExhaustedError:
+            break
 
         if is_proposal_unchanged(proposal, revised):
             break

@@ -1,6 +1,7 @@
 from antibody.ai.budget.exceptions import BudgetExhaustedError
 from antibody.ai.budget.limits import TOKENS_PER_PRICE_UNIT
 from antibody.ai.budget.schema import ModelPrices, SequentialBudget, TokenCounts
+from antibody.ai.models.enums import AgentRole
 
 
 def calculate_cost_in_dollars(counts: TokenCounts, prices: ModelPrices) -> float:
@@ -34,38 +35,78 @@ def record_spend(budget: SequentialBudget, cost_in_dollars: float) -> None:
     budget.spent_in_dollars += cost_in_dollars
 
 
-def remaining_budget_in_dollars(budget: SequentialBudget) -> float:
-    """Tell how many dollars the run may still spend.
+def spendable_limit_in_dollars(budget: SequentialBudget, role: AgentRole) -> float:
+    """Tell how many dollars in total a role may spend, leaving the review reserve to the reviewer.
 
     Args:
         budget: The run budget.
+        role: The role about to spend.
+
+    Returns:
+        The whole limit for the reviewer, the limit minus the review reserve for every other role.
+    """
+    if role is AgentRole.REVIEWER:
+        return budget.limit_in_dollars
+
+    return budget.limit_in_dollars - budget.reserved_for_review_in_dollars
+
+
+def remaining_budget_in_dollars(budget: SequentialBudget, role: AgentRole) -> float:
+    """Tell how many dollars a role may still spend.
+
+    Args:
+        budget: The run budget.
+        role: The role about to spend.
 
     Returns:
         The remaining dollars, never below zero.
     """
-    return max(budget.limit_in_dollars - budget.spent_in_dollars, 0.0)
+    return max(spendable_limit_in_dollars(budget, role) - budget.spent_in_dollars, 0.0)
 
 
-def is_budget_exhausted(budget: SequentialBudget) -> bool:
-    """Tell whether the run has used its whole budget.
+def is_budget_exhausted(budget: SequentialBudget, role: AgentRole) -> bool:
+    """Tell whether a role has used everything it may spend.
 
     Args:
         budget: The run budget.
+        role: The role about to spend.
 
     Returns:
-        True when nothing remains to spend.
+        True when nothing remains for that role.
     """
-    return remaining_budget_in_dollars(budget) <= 0.0
+    return remaining_budget_in_dollars(budget, role) <= 0.0
 
 
-def ensure_budget_remains(budget: SequentialBudget) -> None:
-    """Stop the run before a call when the budget is gone.
+def should_stop_after_request(budget: SequentialBudget, role: AgentRole) -> bool:
+    """Tell whether a role must stop after a request that was just charged.
+
+    The reviewer never stops after the fact: its response is paid for and valid, and the check
+    before the call already refused a review that could not be afforded.
 
     Args:
         budget: The run budget.
+        role: The role that just made a request.
+
+    Returns:
+        True when the role has nothing left and is not the reviewer.
+    """
+    return role is not AgentRole.REVIEWER and is_budget_exhausted(budget, role)
+
+
+def ensure_budget_remains(
+    budget: SequentialBudget, role: AgentRole, estimated_cost_in_dollars: float = 0.0
+) -> None:
+    """Stop the run before a call when the role cannot afford it.
+
+    Args:
+        budget: The run budget.
+        role: The role about to spend.
+        estimated_cost_in_dollars: What the call is expected to cost.
 
     Raises:
-        BudgetExhaustedError: When nothing remains to spend.
+        BudgetExhaustedError: When nothing remains, or less than the estimated cost remains.
     """
-    if is_budget_exhausted(budget):
+    remaining = remaining_budget_in_dollars(budget, role)
+
+    if remaining <= 0.0 or remaining < estimated_cost_in_dollars:
         raise BudgetExhaustedError

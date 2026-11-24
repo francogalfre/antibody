@@ -7,10 +7,13 @@ REQUEST_LIMIT_PER_ROLE: dict[AgentRole, int] = {
     AgentRole.JUDGE: 3,
 }
 TOKENS_PER_PRICE_UNIT = 1_000_000
+REVIEW_RESERVE_FRACTION = 0.3
+CHARACTERS_PER_TOKEN = 4
+ESTIMATED_REVIEW_OUTPUT_TOKENS = 1_500
 OUTPUT_TOKENS_LIMIT_PER_ROLE: dict[AgentRole, int] = {
     AgentRole.READER: 4_000,
     AgentRole.ENGINEER: 8_000,
-    AgentRole.REVIEWER: 2_000,
+    AgentRole.REVIEWER: 8_000,
     AgentRole.JUDGE: 1_000,
 }
 TOOL_CALL_LIMIT_PER_ROLE: dict[AgentRole, int] = {

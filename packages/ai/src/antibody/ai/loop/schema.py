@@ -13,6 +13,7 @@ class PatchReady(ContractModel):
 
 class PatchDropped(ContractModel):
     reasons: tuple[str, ...]
+    unpublished_patch: Patch | None = None
 
 
 class BudgetExceeded(ContractModel):

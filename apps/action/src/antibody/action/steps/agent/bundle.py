@@ -1,5 +1,9 @@
 from antibody.action.artifact.schema import PatchBundle
-from antibody.action.steps.agent.outcomes import describe_outcome, extract_patches
+from antibody.action.steps.agent.outcomes import (
+    describe_outcome,
+    extract_patches,
+    extract_unpublished_patches,
+)
 from antibody.action.steps.agent.report import build_run_report
 from antibody.action.steps.agent.schema import BundleInput, ReportInput
 from antibody.contracts.report.schema import GroupOutcome, RunReport
@@ -60,4 +64,5 @@ def build_patch_bundle(bundle_input: BundleInput) -> PatchBundle:
         remembered_findings=remember_findings(bundle_input.analysis.findings),
         merged_pull_requests=bundle_input.inputs.collected.merged_pull_requests,
         memory_text=build_memory_text(bundle_input),
+        unpublished_patches=extract_unpublished_patches(bundle_input.outcomes),
     )

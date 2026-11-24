@@ -4,6 +4,7 @@ from pydantic_ai.capabilities import Caching
 from pydantic_ai.exceptions import ModelAPIError
 
 from antibody.ai.budget.call import run_with_budget
+from antibody.ai.budget.estimate import estimate_review_cost_in_dollars
 from antibody.ai.budget.schema import BudgetedCall
 from antibody.ai.models.enums import AgentRole
 from antibody.ai.reviewer.decision import review_with_decision_model
@@ -36,12 +37,15 @@ async def review_with_language_model(request: ReviewRequest) -> ReviewVerdict:
         name="antibody_reviewer",
     )
 
+    prompt = render_review_request(request.case_file, request.patch)
+
     call = BudgetedCall(
         role=AgentRole.REVIEWER,
-        prompt=render_review_request(request.case_file, request.patch),
+        prompt=prompt,
         prices=request.reviewer.prices,
         budget=request.budget,
         dependencies=None,
+        estimated_cost_in_dollars=estimate_review_cost_in_dollars(prompt, request.reviewer.prices),
     )
 
     run = await run_with_budget(agent, call)

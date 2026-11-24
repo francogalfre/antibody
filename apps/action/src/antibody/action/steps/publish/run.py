@@ -55,4 +55,9 @@ async def run_publish_step(
     if should_write:
         post_run_report(context.environment, transport, final_report)
 
-    return PublishOutcome(pull_requests=opened, refused=refused, report=final_report)
+    return PublishOutcome(
+        pull_requests=opened,
+        refused=refused,
+        report=final_report,
+        unpublished=inputs.bundle.unpublished_patches,
+    )

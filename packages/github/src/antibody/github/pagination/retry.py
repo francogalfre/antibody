@@ -1,5 +1,7 @@
+import structlog
 from tenacity import (
     AsyncRetrying,
+    RetryCallState,
     retry_if_exception,
     stop_after_attempt,
     wait_exponential,
@@ -8,6 +10,19 @@ from tenacity import (
 from antibody.github.pagination.schema import RetryPolicy, Sleeper
 from antibody.github.transport.errors import SecondaryRateLimitError, TransientGitHubError
 from antibody.github.transport.schema import GraphQLTransport, JsonObject
+
+logger = structlog.get_logger()
+
+
+def log_retry(state: RetryCallState) -> None:
+    """Log a transient failure that is about to be retried."""
+    wait_in_seconds = 0.0 if state.next_action is None else state.next_action.sleep
+
+    logger.warning(
+        "github.retry",
+        attempt=state.attempt_number,
+        wait_in_seconds=wait_in_seconds,
+    )
 
 
 def is_retryable_failure(error: BaseException) -> bool:
@@ -41,6 +56,7 @@ def build_retrying(policy: RetryPolicy, sleeper: Sleeper) -> AsyncRetrying:
             multiplier=policy.base_wait_in_seconds, max=policy.maximum_wait_in_seconds
         ),
         sleep=sleeper.sleep,
+        before_sleep=log_retry,
         reraise=True,
     )
 

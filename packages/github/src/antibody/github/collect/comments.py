@@ -59,6 +59,7 @@ async def collect_issue_comments(
         One entry per pull request that has comments inside the window.
     """
     request = CollectionRequest[PullRequestIssueComments](
+        collector_name="issue_comments",
         repository=repository,
         since=since,
         query=ISSUE_COMMENTS_QUERY,

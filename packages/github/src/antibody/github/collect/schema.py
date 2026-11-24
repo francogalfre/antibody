@@ -156,6 +156,7 @@ class PullRequestsPage(GitHubModel):
 class CollectionRequest[NodeT: PullRequestNode](BaseModel):
     model_config = ConfigDict(frozen=True)
 
+    collector_name: str
     repository: str
     since: datetime
     query: str

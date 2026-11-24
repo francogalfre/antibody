@@ -73,6 +73,7 @@ async def collect_failed_annotations(
         One entry per pull request that has failed check runs inside the window.
     """
     request = CollectionRequest[PullRequestCommits](
+        collector_name="failed_annotations",
         repository=repository,
         since=since,
         query=CHECK_RUNS_QUERY,

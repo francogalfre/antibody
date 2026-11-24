@@ -6,7 +6,11 @@ from antibody.github.pagination.limits import (
     MAXIMUM_SECONDARY_RATE_LIMIT_RETRIES,
     PAUSE_BETWEEN_GRAPHQL_REQUESTS_IN_SECONDS,
 )
-from antibody.github.pagination.ratelimit import compute_wait_in_seconds, read_rate_limit
+from antibody.github.pagination.ratelimit import (
+    build_exhausted_error,
+    compute_wait_in_seconds,
+    read_rate_limit,
+)
 from antibody.github.pagination.retry import execute_with_retry
 from antibody.github.pagination.schema import Clock, RateLimit, Sleeper
 from antibody.github.transport.errors import SecondaryRateLimitError
@@ -36,10 +40,24 @@ class BudgetedTransport:
 
         wait_in_seconds = compute_wait_in_seconds(self._last_rate_limit, self._clock.now())
 
+        if wait_in_seconds > MAXIMUM_RATE_LIMIT_WAIT_IN_SECONDS:
+            logger.error("github.rate_limit.exhausted", wait_in_seconds=wait_in_seconds)
+            raise build_exhausted_error(wait_in_seconds)
+
         if wait_in_seconds > 0:
             logger.warning("github.rate_limit.backoff", wait_in_seconds=wait_in_seconds)
             await self._sleeper.sleep(wait_in_seconds)
             self._last_rate_limit = None
+
+    def _log_rate_limit(self) -> None:
+        if self._last_rate_limit is None:
+            return
+
+        logger.info(
+            "github.rate_limit.status",
+            remaining=self._last_rate_limit.remaining,
+            cost=self._last_rate_limit.cost,
+        )
 
     async def _wait_after_secondary_limit(self, error: SecondaryRateLimitError) -> None:
         wait_in_seconds = min(error.retry_after_in_seconds, MAXIMUM_RATE_LIMIT_WAIT_IN_SECONDS)
@@ -66,6 +84,7 @@ class BudgetedTransport:
             The `data` object of the response.
 
         Raises:
+            RateLimitExhaustedError: When the primary budget resets later than the maximum wait.
             SecondaryRateLimitError: When the secondary limit still answers after the
                 last allowed retry.
         """
@@ -86,5 +105,6 @@ class BudgetedTransport:
                 continue
 
             self._last_rate_limit = read_rate_limit(response)
+            self._log_rate_limit()
 
             return response

@@ -72,6 +72,7 @@ async def collect_review_threads(
         One entry per pull request that has threads inside the window.
     """
     request = CollectionRequest[PullRequestThreads](
+        collector_name="threads",
         repository=repository,
         since=since,
         query=THREADS_QUERY,

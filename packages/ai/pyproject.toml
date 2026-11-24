@@ -5,6 +5,7 @@ description = "The Pydantic AI agents and decision models that turn a case file 
 requires-python = ">=3.13,<3.14"
 dependencies = [
   "antibody-contracts",
+  "antibody-memory",
   "httpx==0.28.1",
   "ruamel-yaml==0.19.1",
   "pydantic-ai-slim[openai,typesafe]==2.66.0",

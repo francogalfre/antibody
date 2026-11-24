@@ -16,4 +16,7 @@ REPORT_ONLY_NOTE = "{path}: {reason}"
 NOTHING_STAGED_MESSAGE = "Nothing is staged. Stage files with write_harness_file or decline."
 UNKNOWN_EVIDENCE_MESSAGE = "These cite evidence that is not in the case file: {unknown}."
 INVALID_PATCH_MESSAGE = "The patch is not valid: {details}"
+MEMORY_WHOLE_WRITE_REASON = (
+    "The memory file is never written whole. Use update_memory to edit one section at a time."
+)
 EMPTY_QUERY_REASON = "The query is empty."

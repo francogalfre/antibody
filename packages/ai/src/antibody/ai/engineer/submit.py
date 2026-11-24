@@ -66,7 +66,9 @@ def build_patch(dependencies: EngineerDependencies, submission: Submission) -> P
         evidence_urls=submission.evidence_urls,
         audit_check_ids=submission.audit_check_ids,
         check_results=tuple(staged.check_results),
-        report_only_notes=tuple(staged.report_only_notes[:REPORT_ONLY_NOTES_MAX_COUNT]),
+        report_only_notes=tuple(
+            [*submission.not_fixed, *staged.report_only_notes][:REPORT_ONLY_NOTES_MAX_COUNT]
+        ),
     )
 
 

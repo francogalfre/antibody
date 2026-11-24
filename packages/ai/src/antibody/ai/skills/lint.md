@@ -23,6 +23,7 @@ Use ast-grep, a structural matcher for most languages. Put `sgconfig.yml` at the
 
 1. Match the exact pattern in the evidence, nothing wider. A rule that flags good code gets switched off.
 2. Scope it to the folder where the problem lives.
+   Prefer rules that do not list directory names by hand. Forbid any relative specifier that climbs above the workspace root (a pattern such as `^\.\./\.\./`) or use the tool's own boundary configuration. When the tool cannot express it without a hand-written folder list, say so in the pull request summary.
 3. Add a failing and a passing example when the tool supports rule tests.
 4. Edit the existing config before adding files.
 

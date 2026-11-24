@@ -1,6 +1,10 @@
+from pathlib import PurePosixPath
+
 from pydantic_ai import RunContext
 
 from antibody.ai.engineer.limits import HARNESS_ENTRIES_MAX_COUNT
+from antibody.ai.engineer.messages import MEMORY_WHOLE_WRITE_REASON
+from antibody.ai.engineer.paths import MEMORY_PATH
 from antibody.ai.engineer.schema import EngineerDependencies, HarnessListing, WriteOutcome
 from antibody.ai.engineer.stage import stage_file
 from antibody.contracts.patch.schema import PatchFile
@@ -35,6 +39,15 @@ def write_harness_file(
         change: Path, action, full new content and the reason for the change.
 
     Returns:
-        Whether the change was staged and its risk tier, or the reason it was refused.
+        Whether the change was staged and its risk tier, or the reason it was refused. The
+        memory file is always refused here, memory is edited with update_memory.
     """
+    if PurePosixPath(change.path) == PurePosixPath(MEMORY_PATH):
+        return WriteOutcome(
+            path=change.path,
+            is_staged=False,
+            risk_tier=None,
+            refusal_reason=MEMORY_WHOLE_WRITE_REASON,
+        )
+
     return stage_file(run_context.deps, change)

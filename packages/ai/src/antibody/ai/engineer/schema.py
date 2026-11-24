@@ -19,6 +19,7 @@ from antibody.contracts.patch.enums import GuardrailRung
 from antibody.contracts.patch.limits import (
     EVIDENCE_URLS_MAX_COUNT,
     REASONING_MAX_LENGTH,
+    REPORT_ONLY_NOTES_MAX_COUNT,
     SUMMARY_MAX_LENGTH,
     TITLE_MAX_LENGTH,
 )
@@ -107,6 +108,7 @@ class Submission(ContractModel):
     failure_cause: FailureCause = FailureCause.UNDETERMINED
     evidence_urls: tuple[str, ...] = Field(max_length=EVIDENCE_URLS_MAX_COUNT)
     audit_check_ids: tuple[str, ...] = ()
+    not_fixed: tuple[str, ...] = Field(default=(), max_length=REPORT_ONLY_NOTES_MAX_COUNT)
 
 
 class NoChangeReason(ContractModel):

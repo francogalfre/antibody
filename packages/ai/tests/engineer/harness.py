@@ -5,12 +5,16 @@ from pydantic_ai.models.test import TestModel
 from pydantic_ai.usage import RunUsage
 
 from antibody.ai.engineer.case import render_case_prefix
-from antibody.ai.engineer.harness import list_harness
+from antibody.ai.engineer.harness import list_harness, write_harness_file
 from antibody.ai.engineer.limits import HARNESS_ENTRIES_MAX_COUNT, PREFIX_HARNESS_PATHS_MAX_COUNT
+from antibody.ai.engineer.messages import MEMORY_WHOLE_WRITE_REASON
+from antibody.ai.engineer.paths import MEMORY_PATH
 from antibody.ai.engineer.schema import EngineerDependencies, HarnessEntry, HarnessInventory
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.harness.enums import HarnessFileKind
 from antibody.contracts.harness.schema import HarnessFile
+from antibody.contracts.patch.enums import PatchAction
+from antibody.contracts.patch.schema import PatchFile
 
 EXTRA_FILES_COUNT = 25
 
@@ -51,3 +55,27 @@ def test_the_case_prefix_caps_the_harness_paths_and_counts_the_rest(case_file: C
     assert f"rules/{PREFIX_HARNESS_PATHS_MAX_COUNT - 1}.md" in prefix
     assert f"rules/{PREFIX_HARNESS_PATHS_MAX_COUNT}.md" not in prefix
     assert f"- {EXTRA_FILES_COUNT} more, see list_harness" in prefix
+
+
+def build_write(path: str) -> PatchFile:
+    return PatchFile(path=path, action=PatchAction.REPLACE, content="# x\n", reason="Test.")
+
+
+def test_the_memory_file_is_never_written_whole(dependencies: EngineerDependencies) -> None:
+    run_context = RunContext(deps=dependencies, model=TestModel(), usage=RunUsage())
+
+    for path in (MEMORY_PATH, f"./{MEMORY_PATH}"):
+        outcome = write_harness_file(run_context, build_write(path))
+
+        assert not outcome.is_staged
+        assert outcome.refusal_reason == MEMORY_WHOLE_WRITE_REASON
+
+    assert MEMORY_PATH not in dependencies.staged.files
+
+
+def test_other_harness_files_are_still_written(dependencies: EngineerDependencies) -> None:
+    run_context = RunContext(deps=dependencies, model=TestModel(), usage=RunUsage())
+
+    outcome = write_harness_file(run_context, build_write("AGENTS.md"))
+
+    assert outcome.is_staged

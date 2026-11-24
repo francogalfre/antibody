@@ -1,10 +1,10 @@
 from antibody.contracts.harness.enums import RiskTier
-from antibody.harness.allowlist import locations
+from antibody.harness.allowlist import configs, locations
 from antibody.harness.allowlist.enums import PathDenialReason
 
 SOURCE_EXTENSIONS = (
     "py|pyi|js|jsx|mjs|cjs|ts|tsx|go|rs|java|kt|rb|php|c|cc|cpp|h|hpp|cs|swift"
-    "|sh|bash|zsh|ps1|bat|cmd|vue|svelte"
+    "|sh|bash|zsh|ps1|bat|cmd|vue|svelte|kts|scala|ex|exs|dart|lua|pl|tf|sql|groovy|zig"
 )
 
 EXECUTABLE_EXEMPTIONS = (
@@ -14,6 +14,8 @@ EXECUTABLE_EXEMPTIONS = (
     locations.CHECK_SCRIPT_FILE,
     locations.CODEX_SETUP_FILE,
     locations.LINT_RULE_CODE_FILE,
+    configs.PHP_CS_FIXER_FILE,
+    configs.CREDO_FILE,
 )
 
 INSTRUCTION_TREES = r"(?:" + "|".join(locations.INSTRUCTION_TREE_ROOTS) + r")"
@@ -34,6 +36,9 @@ FORBIDDEN_PATTERNS: dict[PathDenialReason, tuple[str, ...]] = {
         locations.ANYWHERE + r"pnpm-lock\.yaml",
         locations.ANYWHERE + r"go\.(?:work\.)?sum",
         locations.ANYWHERE + r"packages\.lock\.json",
+        locations.ANYWHERE + r"package\.resolved",
+        locations.ANYWHERE + r"gradle\.lockfile",
+        locations.ANYWHERE + r"\.terraform\.lock\.hcl",
     ),
     PathDenialReason.FORBIDDEN_MANIFEST: (
         locations.ANYWHERE + r"package\.json",
@@ -48,6 +53,15 @@ FORBIDDEN_PATTERNS: dict[PathDenialReason, tuple[str, ...]] = {
         locations.ANYWHERE + r"pom\.xml",
         locations.ANYWHERE + r"build\.gradle(?:\.kts)?",
         locations.ANYWHERE + r"deno\.json",
+        locations.ANYWHERE + r"go\.work",
+        locations.ANYWHERE + r".*\.(?:cs|fs|vb)proj",
+        locations.ANYWHERE + r"directory\.packages\.props",
+        locations.ANYWHERE + r"(?:settings|build)\.gradle(?:\.kts)?",
+        locations.ANYWHERE + r"build\.sbt",
+        locations.ANYWHERE + r"mix\.exs",
+        locations.ANYWHERE + r"package\.swift",
+        locations.ANYWHERE + r"pubspec\.ya?ml",
+        locations.ANYWHERE + r".*\.gemspec",
     ),
     PathDenialReason.FORBIDDEN_CREDENTIAL: (
         locations.ANYWHERE + r"\.env(?:\.(?!example\Z).*)?",
@@ -82,13 +96,16 @@ FORBIDDEN_PATTERNS: dict[PathDenialReason, tuple[str, ...]] = {
 
 TIER_PATTERNS: dict[RiskTier, tuple[str, ...]] = {
     RiskTier.REPORT_ONLY: (
-        locations.CLAUDE_SETTINGS_FILE,
+        locations.CLAUDE_LOCAL_SETTINGS_FILE,
+        locations.GEMINI_SETTINGS_FILE,
         locations.CODEX_CONFIGURATION_FILE,
         locations.MCP_FILE,
         locations.AGENT_IGNORE_FILE,
         locations.ENVIRONMENT_EXAMPLE_FILE,
     ),
     RiskTier.SENSITIVE: (
+        locations.CLAUDE_SETTINGS_FILE,
+        locations.PRE_COMMIT_FILE,
         locations.LEFTHOOK_FILE,
         locations.HUSKY_TREE,
         locations.CLAUDE_HOOKS_TREE,
@@ -104,6 +121,16 @@ TIER_PATTERNS: dict[RiskTier, tuple[str, ...]] = {
         locations.CLAUDE_FILE,
         locations.GEMINI_FILE,
         locations.CONVENTIONS_FILE,
+        locations.ZED_RULES_FILE,
+        locations.CLINE_RULES_FILE,
+        locations.CLINE_RULES_TREE,
+        locations.WINDSURF_RULES_TREE,
+        locations.KIRO_STEERING_TREE,
+        locations.COPILOT_PROMPTS_TREE,
+        locations.COPILOT_CHATMODES_TREE,
+        locations.COPILOT_AGENTS_TREE,
+        locations.QODO_FILE,
+        locations.QODO_TREE,
         locations.CURSOR_RULES_FILE,
         locations.WINDSURF_RULES_FILE,
         locations.CLAUDE_RULES_TREE,
@@ -139,6 +166,7 @@ TIER_PATTERNS: dict[RiskTier, tuple[str, ...]] = {
         locations.PULL_REQUEST_TEMPLATE_FILE,
         locations.PULL_REQUEST_TEMPLATE_TREE,
         locations.MEMORY_FILE,
+        *configs.STANDARD_FILES,
     ),
 }
 

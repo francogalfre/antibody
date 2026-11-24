@@ -38,10 +38,30 @@ INSTRUCTION_TREE_ROOTS = (
     r"lint/rules",
     r"\.ast-grep",
     r"\.semgrep",
+    r"\.windsurf",
+    r"\.clinerules",
+    r"\.kiro",
+    r"\.qodo",
+    r"\.gemini",
+    r"\.github/prompts",
+    r"\.github/chatmodes",
+    r"\.github/agents",
+    r"\.github/instructions",
 )
 
 COPILOT_INSTRUCTIONS_FILE = r"\.github/copilot-instructions\.md"
-COPILOT_INSTRUCTIONS_TREE = r"\.github/instructions/[^/]+\.instructions\.md"
+COPILOT_INSTRUCTIONS_TREE = r"\.github/instructions/(?:.+/)?[^/]+\.instructions\.md"
+COPILOT_PROMPTS_TREE = r"\.github/prompts/(?:.+/)?[^/]+\.md"
+COPILOT_CHATMODES_TREE = r"\.github/chatmodes/(?:.+/)?[^/]+\.md"
+COPILOT_AGENTS_TREE = r"\.github/agents/(?:.+/)?[^/]+\.md"
+WINDSURF_RULES_TREE = r"\.windsurf/rules" + TEXT_FILE_IN_TREE
+CLINE_RULES_FILE = r"\.clinerules"
+CLINE_RULES_TREE = r"\.clinerules/(?:.+/)?[^/]+\.(?:md|txt)"
+KIRO_STEERING_TREE = r"\.kiro/steering" + TEXT_FILE_IN_TREE
+ZED_RULES_FILE = r"\.rules"
+QODO_FILE = r"\.pr_agent\.toml"
+QODO_TREE = r"\.qodo/(?:.+/)?[^/]+\.(?:md|toml|ya?ml)"
+GEMINI_SETTINGS_FILE = r"\.gemini/settings\.json"
 
 ESLINT_FILE = (
     ANYWHERE
@@ -75,6 +95,7 @@ PULL_REQUEST_TEMPLATE_TREE = r"\.github/PULL_REQUEST_TEMPLATE/[^/]+\.md"
 MEMORY_FILE = r"\.antibody/memory\.md"
 
 LEFTHOOK_FILE = r"\.?lefthook\.ya?ml"
+PRE_COMMIT_FILE = ANYWHERE + r"\.pre-commit-config\.ya?ml"
 HUSKY_TREE = r"\.husky/[^/_.][^/.]*"
 CLAUDE_HOOKS_TREE = r"\.claude/hooks/[^/]+\.(?:md|json|ya?ml)"
 CURSOR_HOOKS_FILE = r"\.cursor/hooks\.json"
@@ -88,8 +109,9 @@ CURSOR_ENVIRONMENT_FILE = r"\.cursor/environment\.json"
 WORKFLOW_FILE = r"\.github/workflows/[^/]+\.ya?ml"
 ANTIBODY_WORKFLOW_FILE = r"\.github/workflows/antibody\.ya?ml"
 
-CLAUDE_SETTINGS_FILE = ANYWHERE + r"\.claude/settings[^/]*\.json"
-CODEX_CONFIGURATION_FILE = r"\.codex/config\.toml"
+CLAUDE_SETTINGS_FILE = ANYWHERE + r"\.claude/settings\.json"
+CLAUDE_LOCAL_SETTINGS_FILE = ANYWHERE + r"\.claude/settings\.[^/]+\.json"
+CODEX_CONFIGURATION_FILE = r"\.codex/(?:.+/)?[^/]+\.(?:toml|json|ya?ml)"
 MCP_FILE = ANYWHERE + r"\.?mcp\.json"
 AGENT_IGNORE_FILE = ANYWHERE + r"\.(?:cursor|ai|codeium)ignore"
 ENVIRONMENT_EXAMPLE_FILE = ANYWHERE + r"\.env\.example"

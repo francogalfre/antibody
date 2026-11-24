@@ -74,4 +74,4 @@ def test_grouping_embeds_the_interpretation_and_labels_with_it() -> None:
         "Missing structured logging in handlers.",
         "No structured logging in this module.",
     ]
-    assert groups[0].label == "Missing structured logging in handlers."
+    assert groups[0].label == "Missing structured logging in handlers"

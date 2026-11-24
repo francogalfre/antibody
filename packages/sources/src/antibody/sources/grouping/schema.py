@@ -1,6 +1,17 @@
 from collections.abc import Sequence
 from typing import Protocol, Self
 
+from pydantic import BaseModel, ConfigDict
+
+from antibody.contracts.group.schema import Group
+
+
+class NoiseSplit(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    kept: tuple[Group, ...]
+    noise: tuple[Group, ...]
+
 
 class Embedder(Protocol):
     def embed(self, texts: Sequence[str]) -> list[list[float]]:

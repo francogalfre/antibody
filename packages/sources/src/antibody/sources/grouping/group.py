@@ -8,6 +8,7 @@ from antibody.contracts.group.schema import Group
 from antibody.sources.fingerprint.compute import compute_group_fingerprint
 from antibody.sources.grouping.central import find_most_central_index
 from antibody.sources.grouping.cluster import cluster_vectors
+from antibody.sources.grouping.distinct import make_labels_distinct
 from antibody.sources.grouping.label import build_group_label
 from antibody.sources.grouping.limits import (
     COSINE_DISTANCE_THRESHOLD,
@@ -42,7 +43,7 @@ def build_group(
     return Group(
         id=f"group-{fingerprint[:GROUP_IDENTIFIER_LENGTH_IN_CHARACTERS]}",
         fingerprint=fingerprint,
-        label=build_group_label(central),
+        label=build_group_label(central, members),
         findings=members,
         pull_request_count=len({member.pull_request_number for member in members}),
     )
@@ -83,6 +84,8 @@ def group_findings(
         for member_indexes in partition_indexes_by_label(labels)
     )
 
-    return tuple(
+    recurring = tuple(
         group for group in groups if group.pull_request_count >= minimum_pull_requests_per_group
     )
+
+    return make_labels_distinct(recurring)

@@ -104,17 +104,42 @@ async def test_requests_are_paused_one_second_apart() -> None:
     assert sleeper.durations_in_seconds == [1.0, 1.0]
 
 
-async def test_budget_below_the_floor_with_a_distant_reset_fails_instead_of_waiting() -> None:
+async def test_exhausted_points_budget_names_the_graphql_budget_and_reset_in_utc() -> None:
+    exhausted = RateLimitExhaustedError("GitHub rate limit reached", 2160.0)
+    budgeted = build_budgeted(FakeGraphQLTransport([exhausted]), FakeSleeper())
+
+    with pytest.raises(RateLimitExhaustedError) as raised:
+        await budgeted.execute_graphql("query", {})
+
+    assert "GraphQL points budget" in str(raised.value)
+    assert "2026-11-12 10:36 UTC" in str(raised.value)
+
+
+async def test_zero_points_with_a_far_reset_stops_instead_of_waiting() -> None:
+    far_reset: JsonObject = {
+        "rateLimit": {"remaining": 0, "cost": 1, "resetAt": "2026-11-12T10:36:00Z"}
+    }
     sleeper = FakeSleeper()
-    transport = FakeGraphQLTransport(
-        [build_response(remaining=50, reset_at="2026-11-12T10:39:00Z"), {}]
-    )
-    budgeted = build_budgeted(transport, sleeper)
+    budgeted = build_budgeted(FakeGraphQLTransport([far_reset]), sleeper)
 
     await budgeted.execute_graphql("query", {})
 
-    with pytest.raises(RateLimitExhaustedError, match="39 minutes"):
+    with pytest.raises(RateLimitExhaustedError) as raised:
+        await budgeted.execute_graphql("query", {})
+
+    assert "2026-11-12 10:36 UTC" in str(raised.value)
+    assert sleeper.durations_in_seconds == [1.0]
+
+
+async def test_budget_below_the_floor_with_a_distant_reset_fails_instead_of_waiting() -> None:
+    transport = FakeGraphQLTransport(
+        [build_response(remaining=50, reset_at="2026-11-12T10:39:00Z"), {}]
+    )
+    budgeted = build_budgeted(transport, FakeSleeper())
+
+    await budgeted.execute_graphql("query", {})
+
+    with pytest.raises(RateLimitExhaustedError, match="2026-11-12 10:39 UTC"):
         await budgeted.execute_graphql("query", {})
 
     assert len(transport.variables_sent) == 1
-    assert sleeper.durations_in_seconds == [1.0]

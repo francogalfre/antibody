@@ -1,0 +1,3 @@
+CAPPED_SCAN_PULL_REQUEST_COUNT = 150
+ESTIMATED_POINTS_PER_PULL_REQUEST_PAGE = 30
+POINTS_BUDGET_QUERY = "query { rateLimit { limit cost remaining resetAt } }"

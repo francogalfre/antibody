@@ -3,6 +3,7 @@ from datetime import datetime
 from antibody.github.collect.annotations import collect_failed_annotations
 from antibody.github.collect.authorship import collect_pull_request_authorship
 from antibody.github.collect.comments import collect_issue_comments
+from antibody.github.collect.count import count_pull_requests
 from antibody.github.collect.reviews import collect_reviews
 from antibody.github.collect.schema import (
     PullRequestAuthorship,
@@ -17,6 +18,7 @@ from antibody.github.files.read import read_repository_file
 from antibody.github.files.tree import list_default_branch_paths
 from antibody.github.labels.add import add_label
 from antibody.github.labels.schema import LabelRequest
+from antibody.github.preflight.check import ensure_points_budget
 from antibody.github.publish.branch import create_branch
 from antibody.github.publish.commit import commit_files
 from antibody.github.publish.request import open_pull_request
@@ -71,6 +73,14 @@ class TransportGitHubClient:
     ) -> tuple[PullRequestAuthorship, ...]:
         """Collect the author and commit messages of pull requests since a moment."""
         return await collect_pull_request_authorship(self._graphql, repository, since)
+
+    async def count_pull_requests(self, repository: str, since: datetime) -> int:
+        """Count the pull requests updated since a moment."""
+        return await count_pull_requests(self._graphql, repository, since)
+
+    async def ensure_points_budget(self, pull_request_count: int) -> None:
+        """Refuse when the GraphQL points budget cannot cover a scan of that size."""
+        await ensure_points_budget(self._graphql, pull_request_count)
 
     async def create_branch(self, request: BranchRequest) -> str | None:
         """Create a branch from the base branch head."""

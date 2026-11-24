@@ -112,7 +112,7 @@ class PathPolicy(Protocol):
         """Return the risk tier the write allowlist gives a repository-relative path."""
         ...
 
-    def find_content_refusal(self, path: str, proposed_text: str | None) -> str | None:
+    def find_content_refusal(self, path: str, proposed_text: str | None, /) -> str | None:
         """Return a fixed sentence when the proposed content of an allowed path is refused."""
         ...
 

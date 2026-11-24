@@ -1,9 +1,11 @@
 from datetime import datetime
 
 from antibody.github.collect.annotations import collect_failed_annotations
+from antibody.github.collect.authorship import collect_pull_request_authorship
 from antibody.github.collect.comments import collect_issue_comments
 from antibody.github.collect.reviews import collect_reviews
 from antibody.github.collect.schema import (
+    PullRequestAuthorship,
     PullRequestFailedChecks,
     PullRequestIssueComments,
     PullRequestReviews,
@@ -63,6 +65,12 @@ class TransportGitHubClient:
     ) -> tuple[PullRequestFailedChecks, ...]:
         """Collect failed check runs and annotations since a moment."""
         return await collect_failed_annotations(self._graphql, repository, since)
+
+    async def collect_pull_request_authorship(
+        self, repository: str, since: datetime
+    ) -> tuple[PullRequestAuthorship, ...]:
+        """Collect the author and commit messages of pull requests since a moment."""
+        return await collect_pull_request_authorship(self._graphql, repository, since)
 
     async def create_branch(self, request: BranchRequest) -> str | None:
         """Create a branch from the base branch head."""

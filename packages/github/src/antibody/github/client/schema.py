@@ -4,6 +4,7 @@ from typing import Protocol
 from pydantic import BaseModel, ConfigDict, SecretStr
 
 from antibody.github.collect.schema import (
+    PullRequestAuthorship,
     PullRequestFailedChecks,
     PullRequestIssueComments,
     PullRequestReviews,
@@ -55,6 +56,12 @@ class GitHubClient(Protocol):
         self, repository: str, since: datetime
     ) -> tuple[PullRequestFailedChecks, ...]:
         """Collect failed check runs with annotations since a moment."""
+        ...
+
+    async def collect_pull_request_authorship(
+        self, repository: str, since: datetime
+    ) -> tuple[PullRequestAuthorship, ...]:
+        """Collect the author and commit messages of pull requests since a moment."""
         ...
 
     async def create_branch(self, request: BranchRequest) -> str | None:

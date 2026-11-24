@@ -91,10 +91,15 @@ class CommitNode(GitHubModel):
     commit: Commit
 
 
+class Author(GitHubModel):
+    login: str
+
+
 class PullRequestNode(GitHubModel):
     number: int
     url: str
     updated_at: AwareDatetime
+    author: Author | None = None
 
 
 class PullRequestThreads(PullRequestNode):
@@ -111,6 +116,24 @@ class PullRequestIssueComments(PullRequestNode):
 
 class PullRequestCommits(PullRequestNode):
     commits: Connection[CommitNode]
+
+
+class CommitMessage(GitHubModel):
+    message: str
+
+
+class CommitMessageNode(GitHubModel):
+    commit: CommitMessage
+
+
+class PullRequestCommitMessages(PullRequestNode):
+    commits: Connection[CommitMessageNode]
+
+
+class PullRequestAuthorship(GitHubModel):
+    pull_request_number: int
+    author_login: str | None
+    commit_messages: tuple[str, ...]
 
 
 class PullRequestFailedChecks(PullRequestNode):

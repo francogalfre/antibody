@@ -3,11 +3,13 @@ from antibody.contracts.finding.schema import Finding
 from antibody.sources.boilerplate.strip import strip_boilerplate
 from antibody.sources.candidate.schema import Candidate
 from antibody.sources.finding.build import build_finding
+from antibody.sources.greptile.interpret import interpret_greptile_body
 from antibody.sources.greptile.patterns import (
     CATEGORY_PREFIX_PATTERN,
     FIX_LINK_PATTERN,
     LEARNING_NOTE_PATTERN,
 )
+from antibody.sources.interpret.attach import attach_interpretation
 
 
 def parse_greptile_comment(candidate: Candidate, repository: str) -> Finding | None:
@@ -30,4 +32,6 @@ def parse_greptile_comment(candidate: Candidate, repository: str) -> Finding | N
     cleaned = strip_boilerplate(without_links)
     body = CATEGORY_PREFIX_PATTERN.sub("", cleaned).strip()
 
-    return build_finding(candidate, repository, FindingSource.GREPTILE, body)
+    finding = build_finding(candidate, repository, FindingSource.GREPTILE, body)
+
+    return attach_interpretation(finding, interpret_greptile_body(candidate.body, body))

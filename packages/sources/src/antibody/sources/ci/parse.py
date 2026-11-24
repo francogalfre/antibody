@@ -2,7 +2,9 @@ from antibody.contracts.finding.enums import FindingSource
 from antibody.contracts.finding.schema import Finding
 from antibody.sources.boilerplate.strip import trim_body
 from antibody.sources.candidate.schema import Candidate
+from antibody.sources.ci.interpret import interpret_check_failure_body
 from antibody.sources.finding.build import build_finding
+from antibody.sources.interpret.attach import attach_interpretation
 
 
 def parse_check_failure(candidate: Candidate, repository: str) -> Finding | None:
@@ -15,6 +17,10 @@ def parse_check_failure(candidate: Candidate, repository: str) -> Finding | None
         repository: The repository as `owner/name`.
 
     Returns:
-        The finding, or None when the failure has no text.
+        The finding, interpreted when the annotation names a rule, or None when the
+        failure has no text.
     """
-    return build_finding(candidate, repository, FindingSource.CI, trim_body(candidate.body))
+    body = trim_body(candidate.body)
+    finding = build_finding(candidate, repository, FindingSource.CI, body)
+
+    return attach_interpretation(finding, interpret_check_failure_body(body))

@@ -1,0 +1,19 @@
+{
+  "id": "PRRT_kwDOAcme09",
+  "isResolved": false,
+  "isOutdated": false,
+  "path": "src/cart/total.py",
+  "line": 58,
+  "comments": {
+    "nodes": [
+      {
+        "id": "PRRC_kwDOAcme09",
+        "author": { "login": "cursor", "__typename": "Bot" },
+        "authorAssociation": "NONE",
+        "body": "### Discount applied twice on reorder\n\n**High Severity**\n\n<!-- DESCRIPTION START -->\nThe reorder path calls `apply_discount` after the cart already stored the discounted price, so customers are charged less than intended.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: 0f2c1a7e-0000-4000-8000-000000000001 -->",
+        "createdAt": "2026-11-12T09:30:00Z",
+        "url": "https://github.com/acme/widgets/pull/9#discussion_r1009"
+      }
+    ]
+  }
+}

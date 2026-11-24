@@ -1,23 +1,27 @@
 from antibody.ai.budget.exceptions import BudgetExhaustedError
 from antibody.ai.budget.limits import TOKENS_PER_PRICE_UNIT
-from antibody.ai.budget.schema import ModelPrices, SequentialBudget
+from antibody.ai.budget.schema import ModelPrices, SequentialBudget, TokenCounts
 
 
-def calculate_cost_in_dollars(input_tokens: int, output_tokens: int, prices: ModelPrices) -> float:
-    """Price a model call from its token counts.
+def calculate_cost_in_dollars(counts: TokenCounts, prices: ModelPrices) -> float:
+    """Price a model call from its token counts, charging cached input at the cached price.
 
     Args:
-        input_tokens: Prompt tokens used.
-        output_tokens: Response tokens used.
+        counts: Prompt tokens (cached ones included), cached prompt tokens and response tokens.
         prices: Dollars per million tokens of the model.
 
     Returns:
         The cost in dollars.
     """
-    input_cost = input_tokens * prices.input_dollars_per_million_tokens
-    output_cost = output_tokens * prices.output_dollars_per_million_tokens
+    cached_price = prices.cached_input_dollars_per_million_tokens
+    cached_tokens = counts.cached_input_tokens if cached_price is not None else 0
+    fresh_tokens = counts.input_tokens - cached_tokens
 
-    return (input_cost + output_cost) / TOKENS_PER_PRICE_UNIT
+    fresh_cost = fresh_tokens * prices.input_dollars_per_million_tokens
+    cached_cost = cached_tokens * (cached_price or 0.0)
+    output_cost = counts.output_tokens * prices.output_dollars_per_million_tokens
+
+    return (fresh_cost + cached_cost + output_cost) / TOKENS_PER_PRICE_UNIT
 
 
 def record_spend(budget: SequentialBudget, cost_in_dollars: float) -> None:

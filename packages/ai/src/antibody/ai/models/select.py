@@ -82,6 +82,9 @@ def resolve_role_model_names(
         engineer=resolve_role_model_name(model_provider, role_models.engineer, overrides.engineer),
         reviewer=resolve_role_model_name(model_provider, role_models.reviewer, overrides.reviewer),
         judge=resolve_role_model_name(model_provider, role_models.judge, None),
+        light_engineer=resolve_role_model_name(
+            model_provider, role_models.light_engineer, overrides.light_engineer
+        ),
     )
 
 
@@ -111,8 +114,8 @@ def select_role_assignments(
         overrides: Model names that win over the preset, and the decision model when enabled.
 
     Returns:
-        The model and prices of the reader, engineer, reviewer and judge, plus the decision
-        model when one is named.
+        The model and prices of the reader, engineer, light engineer, reviewer and judge, plus
+        the decision model when one is named.
     """
     preset_models = load_preset_file().providers[model_provider][model_preset]
     names = resolve_role_model_names(model_provider, preset_models, overrides)
@@ -123,4 +126,5 @@ def select_role_assignments(
         reviewer=build_model_assignment(names.reviewer, None),
         judge=build_model_assignment(names.judge, None),
         decision=build_decision_assignment(overrides.decision),
+        light_engineer=build_model_assignment(names.light_engineer, None),
     )

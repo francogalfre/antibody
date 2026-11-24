@@ -1,44 +1,50 @@
 {
-  "version": 1,
+  "version": 2,
   "providers": {
     "openrouter": {
       "economy": {
-        "reader": "anthropic/claude-haiku-5.5",
-        "engineer": "anthropic/claude-sonnet-5.5",
-        "reviewer": "openai/gpt-6-luna",
-        "judge": "anthropic/claude-haiku-5.5"
+        "reader": "deepseek/deepseek-v4.1-flash",
+        "engineer": "z-ai/glm-5.3",
+        "reviewer": "qwen/qwen3.8-flash",
+        "judge": "deepseek/deepseek-v4.1-flash",
+        "light_engineer": "deepseek/deepseek-v4.1-flash"
       },
       "balanced": {
-        "reader": "anthropic/claude-haiku-5.5",
-        "engineer": "anthropic/claude-opus-5.5",
-        "reviewer": "openai/gpt-6-sol",
-        "judge": "anthropic/claude-haiku-5.5"
+        "reader": "deepseek/deepseek-v4.1-flash",
+        "engineer": "moonshotai/kimi-k2.7-code",
+        "reviewer": "z-ai/glm-5.3",
+        "judge": "deepseek/deepseek-v4.1-flash",
+        "light_engineer": "z-ai/glm-5.3"
       },
       "max": {
-        "reader": "anthropic/claude-sonnet-5.5",
-        "engineer": "anthropic/claude-opus-5.5",
-        "reviewer": "openai/gpt-6.1-sol",
-        "judge": "anthropic/claude-sonnet-5.5"
+        "reader": "qwen/qwen3.8-flash",
+        "engineer": "deepseek/deepseek-v4-pro",
+        "reviewer": "x-ai/grok-4.3",
+        "judge": "qwen/qwen3.8-flash",
+        "light_engineer": "moonshotai/kimi-k2.7-code"
       }
     },
     "vercel_ai_gateway": {
       "economy": {
-        "reader": "anthropic/claude-haiku-5.5",
-        "engineer": "anthropic/claude-sonnet-5.5",
-        "reviewer": "openai/gpt-6-luna",
-        "judge": "anthropic/claude-haiku-5.5"
+        "reader": "deepseek/deepseek-v4.1-flash",
+        "engineer": "z-ai/glm-5.3",
+        "reviewer": "qwen/qwen3.8-flash",
+        "judge": "deepseek/deepseek-v4.1-flash",
+        "light_engineer": "deepseek/deepseek-v4.1-flash"
       },
       "balanced": {
-        "reader": "anthropic/claude-haiku-5.5",
-        "engineer": "anthropic/claude-opus-5.5",
-        "reviewer": "openai/gpt-6-sol",
-        "judge": "anthropic/claude-haiku-5.5"
+        "reader": "deepseek/deepseek-v4.1-flash",
+        "engineer": "moonshotai/kimi-k2.7-code",
+        "reviewer": "z-ai/glm-5.3",
+        "judge": "deepseek/deepseek-v4.1-flash",
+        "light_engineer": "z-ai/glm-5.3"
       },
       "max": {
-        "reader": "anthropic/claude-sonnet-5.5",
-        "engineer": "anthropic/claude-opus-5.5",
-        "reviewer": "openai/gpt-6.1-sol",
-        "judge": "anthropic/claude-sonnet-5.5"
+        "reader": "qwen/qwen3.8-flash",
+        "engineer": "deepseek/deepseek-v4-pro",
+        "reviewer": "x-ai/grok-4.3",
+        "judge": "qwen/qwen3.8-flash",
+        "light_engineer": "moonshotai/kimi-k2.7-code"
       }
     }
   }

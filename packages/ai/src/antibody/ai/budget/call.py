@@ -3,7 +3,7 @@ from pydantic_ai import Agent, AgentRunResult
 from pydantic_ai.exceptions import UnexpectedModelBehavior, UsageLimitExceeded
 
 from antibody.ai.budget.exceptions import BudgetExhaustedError, ModelBehaviorError
-from antibody.ai.budget.schema import BudgetedCall
+from antibody.ai.budget.schema import BudgetedCall, TokenCounts
 from antibody.ai.budget.track import (
     calculate_cost_in_dollars,
     ensure_budget_remains,
@@ -52,7 +52,8 @@ async def run_with_budget[DependenciesT, OutputT](
         raise ModelBehaviorError from error
 
     usage = run.usage
-    cost = calculate_cost_in_dollars(usage.input_tokens, usage.output_tokens, call.prices)
+    counts = TokenCounts(usage.input_tokens, usage.cache_read_tokens, usage.output_tokens)
+    cost = calculate_cost_in_dollars(counts, call.prices)
     record_spend(call.budget, cost)
 
     return run

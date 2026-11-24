@@ -46,11 +46,23 @@ export const groupSchema = z
                 z.null(),
               ])
               .default(null),
+            is_agent_authored: z.boolean().default(false),
           })
           .strict(),
       )
       .min(1),
     pull_request_count: z.number().int().gte(1),
+    harness_coverage: z
+      .array(
+        z
+          .object({
+            path: z.string(),
+            similarity: z.number().gte(0).lte(1),
+            is_enforced: z.boolean(),
+          })
+          .strict(),
+      )
+      .default([]),
   })
   .strict();
 

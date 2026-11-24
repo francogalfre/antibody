@@ -63,7 +63,59 @@
                       "claude_code",
                       "codex",
                       "cursor",
-                      "pi"
+                      "pi",
+                      "qodo",
+                      "sourcery",
+                      "graphite",
+                      "golangci_lint",
+                      "staticcheck",
+                      "go_vet",
+                      "clippy",
+                      "checkstyle",
+                      "pmd",
+                      "spotbugs",
+                      "detekt",
+                      "ktlint",
+                      "rubocop",
+                      "phpstan",
+                      "psalm",
+                      "php_cs_fixer",
+                      "dotnet_analyzers",
+                      "swiftlint",
+                      "dart_analyzer",
+                      "credo",
+                      "shellcheck",
+                      "tflint",
+                      "sqlfluff",
+                      "hadolint",
+                      "semgrep",
+                      "ast_grep",
+                      "pre_commit",
+                      "editorconfig",
+                      "dependency_cruiser",
+                      "import_linter",
+                      "eslint_plugin_boundaries",
+                      "nx",
+                      "archunit",
+                      "deptrac",
+                      "packwerk",
+                      "sorbet",
+                      "cargo_deny",
+                      "rustfmt",
+                      "gofmt",
+                      "black",
+                      "isort",
+                      "rspec",
+                      "go_test",
+                      "cargo_test",
+                      "junit",
+                      "phpunit",
+                      "gemini_cli",
+                      "windsurf",
+                      "cline",
+                      "kiro",
+                      "zed",
+                      "aider"
                     ],
                     "title": "ToolName",
                     "type": "string"
@@ -77,7 +129,10 @@
                       "test_runner",
                       "git_hooks",
                       "continuous_integration",
-                      "coding_agent"
+                      "coding_agent",
+                      "boundary_checker",
+                      "security_scanner",
+                      "structural_search"
                     ],
                     "title": "ToolCategory",
                     "type": "string"
@@ -305,6 +360,11 @@
                     }
                   ],
                   "default": null
+                },
+                "is_agent_authored": {
+                  "default": false,
+                  "title": "Is Agent Authored",
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -331,6 +391,33 @@
             "minimum": 1,
             "title": "Pull Request Count",
             "type": "integer"
+          },
+          "harness_coverage": {
+            "default": [],
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "title": "Path",
+                  "type": "string"
+                },
+                "similarity": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "title": "Similarity",
+                  "type": "number"
+                },
+                "is_enforced": {
+                  "title": "Is Enforced",
+                  "type": "boolean"
+                }
+              },
+              "required": ["path", "similarity", "is_enforced"],
+              "title": "HarnessCoverage",
+              "type": "object"
+            },
+            "title": "Harness Coverage",
+            "type": "array"
           }
         },
         "required": ["id", "fingerprint", "label", "findings", "pull_request_count"],
@@ -373,6 +460,21 @@
             ],
             "title": "GuardrailRung",
             "type": "string"
+          },
+          "failure_cause": {
+            "enum": [
+              "missing_convention",
+              "ignored_instruction",
+              "misplaced_instruction",
+              "conflicting_instructions",
+              "missing_verification",
+              "needs_enforcement",
+              "product_code",
+              "undetermined"
+            ],
+            "title": "FailureCause",
+            "type": "string",
+            "default": "undetermined"
           },
           "risk_tier": {
             "enum": ["standard", "sensitive", "report_only", "never"],

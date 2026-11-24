@@ -26,3 +26,4 @@ class Finding(ContractModel):
     url: str
     created_at: AwareDatetime
     interpretation: Interpretation | None = None
+    is_agent_authored: bool = False

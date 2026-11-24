@@ -4,9 +4,16 @@ from antibody.contracts.base.model import ContractModel
 from antibody.contracts.finding.schema import Finding
 
 
+class HarnessCoverage(ContractModel):
+    path: str
+    similarity: float = Field(ge=0, le=1)
+    is_enforced: bool
+
+
 class Group(ContractModel):
     id: str
     fingerprint: str
     label: str
     findings: tuple[Finding, ...] = Field(min_length=1)
     pull_request_count: int = Field(ge=1)
+    harness_coverage: tuple[HarnessCoverage, ...] = ()

@@ -40,3 +40,13 @@ def test_naive_datetime_is_rejected() -> None:
 def test_line_zero_is_rejected() -> None:
     with pytest.raises(ValidationError):
         Finding.model_validate(build_finding_payload(line=0))
+
+
+def test_finding_is_not_agent_authored_by_default() -> None:
+    assert Finding.model_validate(build_finding_payload()).is_agent_authored is False
+
+
+def test_finding_can_be_marked_agent_authored() -> None:
+    finding = Finding.model_validate(build_finding_payload(is_agent_authored=True))
+
+    assert finding.is_agent_authored is True

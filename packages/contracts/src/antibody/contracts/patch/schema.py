@@ -3,6 +3,7 @@ from typing import Self
 from pydantic import Field, field_validator, model_validator
 
 from antibody.contracts.base.model import ContractModel
+from antibody.contracts.group.enums import FailureCause
 from antibody.contracts.harness.enums import RiskTier
 from antibody.contracts.patch.enums import GuardrailRung, PatchAction, RunMode
 from antibody.contracts.patch.limits import (
@@ -71,6 +72,7 @@ class Patch(ContractModel):
     mode: RunMode
     group_fingerprint: str | None
     rung: GuardrailRung
+    failure_cause: FailureCause = FailureCause.UNDETERMINED
     risk_tier: RiskTier
     title: str = Field(max_length=TITLE_MAX_LENGTH)
     summary: str = Field(max_length=SUMMARY_MAX_LENGTH)

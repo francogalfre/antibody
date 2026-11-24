@@ -130,6 +130,11 @@
               }
             ],
             "default": null
+          },
+          "is_agent_authored": {
+            "default": false,
+            "title": "Is Agent Authored",
+            "type": "boolean"
           }
         },
         "required": [
@@ -156,6 +161,33 @@
       "minimum": 1,
       "title": "Pull Request Count",
       "type": "integer"
+    },
+    "harness_coverage": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "similarity": {
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Similarity",
+            "type": "number"
+          },
+          "is_enforced": {
+            "title": "Is Enforced",
+            "type": "boolean"
+          }
+        },
+        "required": ["path", "similarity", "is_enforced"],
+        "title": "HarnessCoverage",
+        "type": "object"
+      },
+      "title": "Harness Coverage",
+      "type": "array"
     }
   },
   "required": ["id", "fingerprint", "label", "findings", "pull_request_count"],

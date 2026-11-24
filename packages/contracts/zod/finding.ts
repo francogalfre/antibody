@@ -39,6 +39,7 @@ export const findingSchema = z
         z.null(),
       ])
       .default(null),
+    is_agent_authored: z.boolean().default(false),
   })
   .strict();
 

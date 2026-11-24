@@ -114,6 +114,11 @@
         }
       ],
       "default": null
+    },
+    "is_agent_authored": {
+      "default": false,
+      "title": "Is Agent Authored",
+      "type": "boolean"
     }
   },
   "required": [

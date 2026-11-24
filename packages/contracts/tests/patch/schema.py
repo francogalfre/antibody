@@ -1,6 +1,7 @@
 import pytest
 from pydantic import JsonValue, ValidationError
 
+from antibody.contracts.group.enums import FailureCause
 from antibody.contracts.patch.limits import (
     EVIDENCE_URLS_MAX_COUNT,
     FILE_CONTENT_MAX_LENGTH,
@@ -138,3 +139,18 @@ def test_vaccine_patch_can_cite_audit_checks_without_a_group() -> None:
     patch = Patch.model_validate(payload)
 
     assert patch.audit_check_ids == ("lint_configured",)
+
+
+def test_patch_failure_cause_defaults_to_undetermined() -> None:
+    assert Patch.model_validate(build_patch_payload()).failure_cause is FailureCause.UNDETERMINED
+
+
+def test_patch_keeps_the_failure_cause_it_is_given() -> None:
+    patch = Patch.model_validate(build_patch_payload(failure_cause="needs_enforcement"))
+
+    assert patch.failure_cause is FailureCause.NEEDS_ENFORCEMENT
+
+
+def test_unknown_failure_cause_on_a_patch_is_rejected() -> None:
+    with pytest.raises(ValidationError):
+        Patch.model_validate(build_patch_payload(failure_cause="bad_luck"))

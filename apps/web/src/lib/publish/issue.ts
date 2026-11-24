@@ -1,5 +1,6 @@
 import { respondBadRequest, respondForbidden } from "@/lib/api/respond";
 import { PUBLISH_PERMISSIONS } from "@/lib/github/permissions";
+import { isPublishJob } from "@/lib/oidc/workflow";
 import { publishBodySchema } from "@/lib/publish/schema";
 
 import type { PublishDependencies } from "@/lib/publish/schema";
@@ -28,6 +29,10 @@ export async function issuePublishToken(
 
   if (!outcome.isAuthenticated) {
     return outcome.response;
+  }
+
+  if (!isPublishJob(outcome.claims)) {
+    return respondForbidden("Only the publish job can read the repository token.");
   }
 
   const repository = await readRepository(request);

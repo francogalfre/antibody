@@ -6,6 +6,7 @@ export const ANTIBODY_AUDIENCE = "antibody";
 export const ANTIBODY_WORKFLOW_PATH = ".github/workflows/antibody.yml";
 export const ALLOWED_EVENT_NAMES = ["schedule", "workflow_dispatch"] as const;
 export const AGENT_ENVIRONMENT = "antibody-agent";
+export const PUBLISH_ENVIRONMENT = "antibody-publish";
 export const ALLOWED_SIGNING_ALGORITHMS = ["RS256"];
 export const HOSTED_RUNNER_ENVIRONMENT = "github-hosted";
 

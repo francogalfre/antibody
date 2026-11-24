@@ -18,7 +18,12 @@ const CLAIMS: ActionsClaims = {
   job_workflow_ref: `${REPOSITORY}/.github/workflows/antibody.yml@refs/heads/main`,
   event_name: "schedule",
   runner_environment: "github-hosted",
+  environment: "antibody-publish",
 };
+
+function authenticateWith(claims: ActionsClaims): PublishDependencies["authenticate"] {
+  return async () => ({ isAuthenticated: true, claims });
+}
 
 type Harness = {
   dependencies: PublishDependencies;
@@ -85,6 +90,34 @@ describe("publish token route", () => {
         repositoryName: "shop",
       },
     ]);
+  });
+
+  test("the agent environment is rejected", async () => {
+    const { dependencies, mintRequests } = buildHarness({
+      authenticate: authenticateWith({ ...CLAIMS, environment: "antibody-agent" }),
+    });
+
+    const response = await issuePublishToken(
+      buildRequest({ repository: REPOSITORY }),
+      dependencies,
+    );
+
+    expect(response.status).toBe(403);
+    expect(mintRequests).toHaveLength(0);
+  });
+
+  test("a token without an environment is rejected", async () => {
+    const { dependencies, mintRequests } = buildHarness({
+      authenticate: authenticateWith({ ...CLAIMS, environment: undefined }),
+    });
+
+    const response = await issuePublishToken(
+      buildRequest({ repository: REPOSITORY }),
+      dependencies,
+    );
+
+    expect(response.status).toBe(403);
+    expect(mintRequests).toHaveLength(0);
   });
 
   test("a body repository different from the claim is rejected", async () => {

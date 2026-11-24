@@ -63,6 +63,22 @@ export const groupSchema = z
           .strict(),
       )
       .default([]),
+    failure_cause_hint: z
+      .union([
+        z.enum([
+          "missing_convention",
+          "ignored_instruction",
+          "misplaced_instruction",
+          "conflicting_instructions",
+          "missing_verification",
+          "needs_enforcement",
+          "product_code",
+          "undetermined",
+        ]),
+        z.null(),
+      ])
+      .default(null),
+    failure_cause_reason: z.union([z.string(), z.null()]).default(null),
   })
   .strict();
 

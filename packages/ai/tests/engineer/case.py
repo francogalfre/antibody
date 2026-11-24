@@ -5,6 +5,7 @@ from antibody.ai.reviewer.render import render_review_prefix, render_review_requ
 from antibody.ai.safety.evidence import render_group
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.finding.schema import Finding
+from antibody.contracts.group.enums import FailureCause
 from antibody.contracts.group.schema import Group, HarnessCoverage
 from antibody.contracts.patch.schema import Patch
 
@@ -57,3 +58,23 @@ def test_the_group_shows_harness_coverage_and_the_agent_share(case_file: CaseFil
 
     assert "AGENTS.md (similarity 0.82, prose only)" in text
     assert "Findings authored by coding agents: 0 of 1" in text
+
+
+def test_the_group_shows_the_failure_cause_hint(case_file: CaseFile) -> None:
+    assert case_file.group is not None
+    hinted = case_file.group.model_copy(
+        update={
+            "failure_cause_hint": FailureCause.MISSING_CONVENTION,
+            "failure_cause_reason": "No harness file mentions this.",
+        }
+    )
+
+    text = "\n".join(render_group(hinted))
+
+    assert "First guess of the cause: missing_convention. No harness file mentions this." in text
+
+
+def test_the_group_without_a_hint_shows_no_cause_line(case_file: CaseFile) -> None:
+    assert case_file.group is not None
+
+    assert "First guess" not in "\n".join(render_group(case_file.group))

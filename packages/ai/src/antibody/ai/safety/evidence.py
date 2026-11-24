@@ -41,6 +41,23 @@ def render_agent_share(group: Group) -> str:
     return f"Findings authored by coding agents: {agent_count} of {len(group.findings)}"
 
 
+def render_failure_cause(group: Group) -> list[str]:
+    """Render the first guess of why the problem keeps coming back, when there is one.
+
+    Args:
+        group: The recurring findings.
+
+    Returns:
+        One line with the guessed cause and its fixed sentence, or no line.
+    """
+    if group.failure_cause_hint is None:
+        return []
+
+    return [
+        f"First guess of the cause: {group.failure_cause_hint.value}. {group.failure_cause_reason}"
+    ]
+
+
 def render_group(group: Group) -> list[str]:
     """Render a group of recurring findings.
 
@@ -54,6 +71,7 @@ def render_group(group: Group) -> list[str]:
         f"Group fingerprint: {escape_untrusted_text(group.fingerprint)}",
         f"Pull requests affected: {group.pull_request_count}",
         render_agent_share(group),
+        *render_failure_cause(group),
         "",
         COVERAGE_HEADING,
         *[render_coverage(coverage) for coverage in group.harness_coverage],

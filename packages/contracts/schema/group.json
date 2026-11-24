@@ -188,6 +188,40 @@
       },
       "title": "Harness Coverage",
       "type": "array"
+    },
+    "failure_cause_hint": {
+      "anyOf": [
+        {
+          "enum": [
+            "missing_convention",
+            "ignored_instruction",
+            "misplaced_instruction",
+            "conflicting_instructions",
+            "missing_verification",
+            "needs_enforcement",
+            "product_code",
+            "undetermined"
+          ],
+          "title": "FailureCause",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "failure_cause_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Failure Cause Reason"
     }
   },
   "required": ["id", "fingerprint", "label", "findings", "pull_request_count"],

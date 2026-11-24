@@ -70,3 +70,24 @@ def test_coverage_with_an_unknown_field_is_rejected() -> None:
 def test_unknown_failure_cause_is_rejected() -> None:
     with pytest.raises(ValueError, match="bad_luck"):
         FailureCause("bad_luck")
+
+
+def test_group_without_a_hint_defaults_to_none() -> None:
+    group = Group.model_validate(build_group_payload())
+
+    assert group.failure_cause_hint is None
+    assert group.failure_cause_reason is None
+
+
+def test_group_keeps_the_failure_cause_hint_it_is_given() -> None:
+    group = Group.model_validate(
+        build_group_payload(failure_cause_hint="missing_convention", failure_cause_reason="Why.")
+    )
+
+    assert group.failure_cause_hint is FailureCause.MISSING_CONVENTION
+    assert group.failure_cause_reason == "Why."
+
+
+def test_group_with_an_unknown_failure_cause_hint_is_rejected() -> None:
+    with pytest.raises(ValidationError):
+        Group.model_validate(build_group_payload(failure_cause_hint="bad_luck"))

@@ -1,5 +1,6 @@
 @theme {
   --color-void: #08080a;
+  --color-sky: #060606;
   --color-surface: #121215;
   --color-bone: #e8e4dc;
   --color-bone-bright: #f3efe8;
@@ -10,20 +11,32 @@
   --color-infection: #d7261e;
   --color-infection-bright: #e0261e;
   --color-infection-deep: #c0141c;
+  --color-infection-footer: #a90c07;
+  --color-infection-sky: #e00c05;
   --color-infection-text: #f0483d;
 
   --color-immune: #6e87a8;
   --color-immune-text: #8ba3c2;
 
-  --font-display: "Mona Sans Variable", ui-serif, serif;
-  --font-sans: "Hanken Grotesk Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
 
   --radius-control: 8px;
   --radius-panel: 12px;
 
   --ease-signature: cubic-bezier(0.16, 1, 0.3, 1);
   --animate-rise: rise 250ms var(--ease-signature) both;
+  --animate-reveal: reveal 400ms var(--ease-signature) both;
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 
   @keyframes rise {
     from {

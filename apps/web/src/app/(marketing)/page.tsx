@@ -1,8 +1,9 @@
 import { Closing } from "@/app/(marketing)/components/closing";
-import { Faq } from "@/app/(marketing)/components/faq";
+import { Demo } from "@/app/(marketing)/components/demo/section";
 import { Hero } from "@/app/(marketing)/components/hero";
-import { Principles } from "@/app/(marketing)/components/principles";
-import { Process } from "@/app/(marketing)/components/process";
+import { How } from "@/app/(marketing)/components/how";
+import { Problem } from "@/app/(marketing)/components/problem";
+import { Proof } from "@/app/(marketing)/components/proof";
 import { readSession } from "@/lib/auth/session";
 
 export default async function LandingPage() {
@@ -10,11 +11,12 @@ export default async function LandingPage() {
   const isSignedIn = session !== null;
 
   return (
-    <main>
+    <main className="bg-void">
       <Hero isSignedIn={isSignedIn} />
-      <Process />
-      <Principles />
-      <Faq />
+      <Problem />
+      <Demo />
+      <How />
+      <Proof />
       <Closing isSignedIn={isSignedIn} />
     </main>
   );

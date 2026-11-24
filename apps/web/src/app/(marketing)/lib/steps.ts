@@ -1,27 +1,32 @@
 export type Step = {
   title: string;
   description: string;
+  preview: string[];
 };
 
 export const STEPS: Step[] = [
   {
     title: "Install the GitHub App",
-    description:
-      "Choose the repositories. Antibody lists only the ones you can read and detects the reviewers, linters, hooks and agent files already there.",
+    description: "Pick the repositories. Nothing runs yet.",
+    preview: ["Repositories", "[x] acme/api", "[x] acme/web", "[ ] acme/docs"],
   },
   {
     title: "Read the free diagnosis",
-    description:
-      "A harness score, the checks that fail, and the five problems reviewers repeated most in 90 days, each with links to the comments.",
+    description: "Your harness score and the comments repeated most.",
+    preview: [
+      "Harness score   62 / 100",
+      "console.log in app code   x5",
+      "Missing await on queries   x3",
+    ],
   },
   {
     title: "Merge the setup pull request",
-    description:
-      "Antibody opens one pull request with the workflow and .antibody/config.yml. It runs in your CI with your model key.",
-  },
-  {
-    title: "Watch the problems stop",
-    description:
-      "Every few days, one small pull request per recurring problem, with the evidence and the reasoning. The dashboard shows whether each one worked.",
+    description: "One workflow file. It runs in your CI with your own model key.",
+    preview: [
+      ".github/workflows/antibody.yml",
+      "- uses: antibody/action",
+      "  with:",
+      "    model-key: ${{ secrets.MODEL_KEY }}",
+    ],
   },
 ];

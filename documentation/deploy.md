@@ -1,77 +1,10 @@
 # Deploy
 
-How to publish Antibody: the GitHub App, the database, the root key, the diagnosis service, the Action image and the web app. Do the steps in order. Security rules are in [security.md](./security.md), variables in `apps/web/README.md`.
+How to publish Antibody: the GitHub App ([github-app.md](./github-app.md)), the database, the root key, the diagnosis service, the Action image and the web app. Do the steps in order. Security rules are in [security.md](./security.md), variables in `apps/web/README.md`.
 
 ## 1. GitHub App
 
-Antibody needs one GitHub App. It signs users in, reads the repositories they install it on, and opens the setup pull request. Create **two**: one for development and one for production, so a leaked development key never reaches real repositories.
-
-### Create it
-
-1. On GitHub open Settings, Developer settings, GitHub Apps, **New GitHub App**. For an organization use the organization's settings instead of your own.
-2. Fill the form. The name must be unique across GitHub, so use a handle in it:
-
-| field | development | production |
-| --- | --- | --- |
-| GitHub App name | `antibody-dev-<your handle>` | `antibody` (the name becomes the slug and the bot login `<slug>[bot]`) |
-| Description | what Antibody does, one sentence | same |
-| Homepage URL | `http://localhost:3000` | the https origin of the web app |
-| Redirect URI | `http://localhost:3000/api/auth/callback/github` | `https://<origin>/api/auth/callback/github` |
-| Allow wildcard matching | off, a wildcard could send tokens to paths you do not control | off |
-| Expire user authorization tokens | on, Better Auth renews them | on |
-| Request user authorization (OAuth) during installation | **off**: when on, GitHub ignores the Setup URL | off |
-| Enable Device Flow | off | off |
-| Setup URL | `http://localhost:3000/installation/callback` | `https://<origin>/installation/callback` |
-| Redirect on update | on | on |
-| Webhook, Active | off, no receiver is built yet | off |
-| Subscribe to events | none | none |
-| Where can this app be installed | Only on this account | Any account |
-
-3. Set the permissions. Anything not listed stays `No access`:
-
-| group | permission | access | why |
-| --- | --- | --- | --- |
-| Repository | Contents | Read and write | read the harness files, write the setup branch |
-| Repository | Pull requests | Read and write | open the setup pull request, list Antibody's pull requests |
-| Repository | Workflows | Read and write | the setup pull request adds `.github/workflows/antibody.yml`. GitHub refuses it otherwise |
-| Repository | Checks | Read-only | the free diagnosis reads failed checks |
-| Repository | Metadata | Read-only | required by GitHub |
-| Organization | Members | Read-only | lets the app know which organizations the signed-in user belongs to |
-| Account | Email addresses | Read-only | the sign in reads the user's email. Without it the login fails with "email not found" |
-
-4. Press **Create GitHub App**. You land on the app's page.
-
-### Collect the values
-
-All of them are on the app's settings page.
-
-| what | where | variable |
-| --- | --- | --- |
-| App ID | top of the page, "About" | `GITHUB_APP_ID` |
-| slug | the name in the URL `github.com/apps/<slug>` | `GITHUB_APP_SLUG` |
-| Client ID | "About" | `GITHUB_CLIENT_ID` |
-| Client secret | **Generate a new client secret**, copy it once | `GITHUB_CLIENT_SECRET` |
-| Private key | **Generate a private key**. A `.pem` file downloads | `GITHUB_APP_PRIVATE_KEY` |
-
-The private key goes on one line, with the line breaks written as `\n`:
-
-```
-awk 'NF {sub(/\r/, ""); printf "%s\\n",$0;}' your-key.pem
-```
-
-Paste the output as the value, without quotes. Then delete the `.pem` file or keep it in a password manager. It is never committed.
-
-### Install it on a test repository
-
-Open `https://github.com/apps/<slug>/installations/new`, pick your account and one test repository, and install. GitHub redirects to the setup URL, which stores the installation.
-
-### Test the whole loop in development
-
-`bun dev` is enough to sign in, see the diagnosis and open the setup pull request. The `antibody` workflow, though, runs on GitHub's servers and reports back to the API URL you wrote into it, so `http://localhost:3000` is unreachable from there. To test a real run, expose the web app with a tunnel (`cloudflared tunnel --url http://localhost:3000` or `ngrok http 3000`) and use that https origin as `ANTIBODY_PUBLIC_URL` and in the app's callback and setup URLs. Or deploy a preview on Vercel.
-
-### Before the release
-
-The bot login of the production app is `<slug>[bot]`. Set `GITHUB_APP_BOT_LOGIN` in `packages/github/src/antibody/github/pullrequests/limits.py` to it, so Antibody recognises its own pull requests.
+Create the production app with the steps in [github-app.md](./github-app.md): the form, the permissions and why each one is needed, the values to collect and how to check that it works. Keep the development app for `bun dev`.
 
 ## 2. Database
 

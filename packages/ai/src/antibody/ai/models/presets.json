@@ -27,23 +27,23 @@
     "vercel_ai_gateway": {
       "economy": {
         "reader": "deepseek/deepseek-v4.1-flash",
-        "engineer": "z-ai/glm-5.3",
-        "reviewer": "qwen/qwen3.8-flash",
+        "engineer": "zai/glm-5.3",
+        "reviewer": "alibaba/qwen3.8-flash",
         "judge": "deepseek/deepseek-v4.1-flash",
         "light_engineer": "deepseek/deepseek-v4.1-flash"
       },
       "balanced": {
         "reader": "deepseek/deepseek-v4.1-flash",
         "engineer": "moonshotai/kimi-k2.7-code",
-        "reviewer": "z-ai/glm-5.3",
+        "reviewer": "zai/glm-5.3",
         "judge": "deepseek/deepseek-v4.1-flash",
-        "light_engineer": "z-ai/glm-5.3"
+        "light_engineer": "zai/glm-5.3"
       },
       "max": {
-        "reader": "qwen/qwen3.8-flash",
+        "reader": "alibaba/qwen3.8-flash",
         "engineer": "deepseek/deepseek-v4-pro",
-        "reviewer": "x-ai/grok-4.3",
-        "judge": "qwen/qwen3.8-flash",
+        "reviewer": "spacexai/grok-4.3",
+        "judge": "alibaba/qwen3.8-flash",
         "light_engineer": "moonshotai/kimi-k2.7-code"
       }
     }

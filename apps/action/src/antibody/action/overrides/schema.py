@@ -19,6 +19,7 @@ class EnvironmentOverrides(BaseModel):
     model_preset: ModelPreset | None = Field(default=None, alias="ANTIBODY_MODEL_PRESET")
     reader_model: str | None = Field(default=None, alias="ANTIBODY_READER_MODEL")
     engineer_model: str | None = Field(default=None, alias="ANTIBODY_ENGINEER_MODEL")
+    light_engineer_model: str | None = Field(default=None, alias="ANTIBODY_LIGHT_ENGINEER_MODEL")
     reviewer_model: str | None = Field(default=None, alias="ANTIBODY_REVIEWER_MODEL")
     decision_model: str = Field(default=DEFAULT_DECISION_MODEL, alias="ANTIBODY_DECISION_MODEL")
 
@@ -27,6 +28,7 @@ class EnvironmentOverrides(BaseModel):
         "model_preset",
         "reader_model",
         "engineer_model",
+        "light_engineer_model",
         "reviewer_model",
         mode="before",
     )
@@ -55,7 +57,13 @@ class EnvironmentOverrides(BaseModel):
         """
         return value or DEFAULT_DECISION_MODEL
 
-    @field_validator("reader_model", "engineer_model", "reviewer_model", "decision_model")
+    @field_validator(
+        "reader_model",
+        "engineer_model",
+        "light_engineer_model",
+        "reviewer_model",
+        "decision_model",
+    )
     @classmethod
     def require_valid_model_name(cls, value: str | None) -> str | None:
         """Require a provider prefix and a non-empty model name.

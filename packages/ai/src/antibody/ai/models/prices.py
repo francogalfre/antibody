@@ -13,5 +13,8 @@ MODEL_PRICES: dict[str, ModelPrices] = {
     "qwen/qwen3.8-flash": ModelPrices(0.15, 0.47, 0.016),
     "moonshotai/kimi-k2.7-code": ModelPrices(0.60, 3.00, 0.12),
     "x-ai/grok-4.3": ModelPrices(1.25, 2.50, 0.20),
+    "zai/glm-5.3": ModelPrices(0.07, 1.40, 0.069),
+    "alibaba/qwen3.8-flash": ModelPrices(0.15, 0.47, 0.016),
+    "spacexai/grok-4.3": ModelPrices(1.25, 2.50, 0.20),
     "jev-latest": ModelPrices(0.042, 0.0),
 }

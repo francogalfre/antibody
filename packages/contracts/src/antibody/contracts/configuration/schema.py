@@ -35,7 +35,7 @@ class AntibodyConfiguration(ContractModel):
     maximum_open_pull_requests: int = Field(default=DEFAULT_MAXIMUM_OPEN_PULL_REQUESTS, ge=1)
     sources: tuple[FindingSource, ...] = tuple(FindingSource)
     ignored_authors: tuple[str, ...] = ()
-    model_preset: ModelPreset = ModelPreset.BALANCED
+    model_preset: ModelPreset = ModelPreset.ECONOMY
     model_provider: ModelProvider = ModelProvider.OPENROUTER
     budget_in_dollars_per_run: float = Field(
         default=DEFAULT_BUDGET_IN_DOLLARS_PER_RUN, gt=0, le=MAXIMUM_BUDGET_IN_DOLLARS_PER_RUN

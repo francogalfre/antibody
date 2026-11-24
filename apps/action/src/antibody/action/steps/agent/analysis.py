@@ -1,7 +1,7 @@
+from antibody.action.steps.agent.enrich import enrich_groups
+from antibody.action.steps.agent.interpret import interpret_pending_findings
 from antibody.action.steps.agent.limits import REJECTED_TOPIC_REASON
 from antibody.action.steps.agent.schema import Analysis, AnalysisRequest
-from antibody.ai.reader.agent import interpret_findings
-from antibody.ai.reader.schema import ReaderRequest
 from antibody.contracts.finding.schema import Finding
 from antibody.contracts.group.schema import Group
 from antibody.contracts.report.enums import GroupOutcomeKind
@@ -16,10 +16,8 @@ from antibody.sources.remember.schema import MergeRequest
 async def interpret_and_merge(request: AnalysisRequest) -> tuple[Finding, ...]:
     """Label the new findings with the reader, then add the ones remembered from earlier runs."""
     inputs = request.inputs
-    interpreted = await interpret_findings(
-        ReaderRequest(
-            findings=inputs.collected.findings, reader=request.roles.reader, budget=request.budget
-        )
+    interpreted = await interpret_pending_findings(
+        inputs.collected.findings, request.roles.reader, request.budget
     )
 
     return merge_remembered_findings(
@@ -71,12 +69,14 @@ async def analyze_findings(request: AnalysisRequest) -> Analysis:
     rejected = {g.fingerprint for g in groups if was_topic_rejected(inputs.memory, g.label)}
     seen = frozenset(item.fingerprint for item in inputs.state.seen_groups) | rejected
     groups_per_run = min(inputs.configuration.groups_per_run, count_open_slots(request))
-    selected = select_groups_for_engineer(groups, seen, groups_per_run)
+    chosen = select_groups_for_engineer(groups, seen, groups_per_run)
 
     skipped = tuple(
         describe_skipped_group(request, group, is_rejected=group.fingerprint in rejected)
         for group in groups
-        if group not in selected
+        if group not in chosen
     )
+
+    selected = enrich_groups(chosen, inputs.harness_files, request.embedder)
 
     return Analysis(findings=findings, groups=groups, selected_groups=selected, skipped=skipped)

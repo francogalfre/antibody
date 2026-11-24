@@ -4,6 +4,7 @@ FAMILY_BY_VENDOR: dict[str, str] = {
     "moonshotai": "kimi",
     "x-ai": "grok",
     "xai": "grok",
+    "spacexai": "grok",
     "alibaba": "qwen",
 }
 

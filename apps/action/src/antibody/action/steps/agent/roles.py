@@ -23,13 +23,13 @@ def prepare_model_keys(
         transport: Sends the OIDC request when no model key is configured.
     """
     model_key = resolve_model_key(context.environment, transport)
-    mask_secret(model_key, sys.stdout)
+    mask_secret(model_key, sys.stdout, context.process_environment)
     export_model_key(model_provider, model_key, context.process_environment)
 
     decision_key = context.environment.decision_key.get_secret_value()
 
     if decision_key:
-        mask_secret(decision_key, sys.stdout)
+        mask_secret(decision_key, sys.stdout, context.process_environment)
         export_decision_key(decision_key, context.process_environment)
 
 

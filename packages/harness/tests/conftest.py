@@ -15,6 +15,7 @@ HEALTHY_REPOSITORY_FILES = {
     ".coderabbit.yaml": "reviews: {}\n",
     "eslint.config.js": "export default [];\n",
     ".prettierrc": "{}",
+    "sgconfig.yml": "ruleDirs:\n  - rules\n",
     ".dependency-cruiser.js": "module.exports = {};\n",
     "tsconfig.json": '{\n  // strict on\n  "compilerOptions": {"strict": true,},\n}\n',
     "package.json": (

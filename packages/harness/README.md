@@ -75,6 +75,10 @@ tests/          conftest.py builds fixture repositories in tmp_path, tests mirro
 
 Only the root `pyproject.toml` and `package.json` are read for strictness and check commands. A `tsconfig*.json` anywhere with `strict` passes; `extends` is not followed.
 
+## Languages
+
+`antibody.harness.language` holds one pack of data per language (`packs/go.py`, `rust.py`, `jvm.py`, ...). A pack lists manifest markers, file extensions, tools (category, marker files, manifest text hints), built-in toolchain categories, strictness signals and boundary signals. Adding a language means adding a pack and registering it in `registry.py`. Detection (`detect_languages`), tool detection and the audit all read the same registry. Lint settings inside manifests (`Cargo.toml`, `pom.xml`, `*.csproj`) are read for detection but never written.
+
 ## Never
 
 - Write files itself. It only answers whether a path may be written, and at which tier.

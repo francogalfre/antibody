@@ -85,8 +85,8 @@ def test_notes_become_a_not_fixed_section() -> None:
     assert "## Not fixed and why\n\n- formatter_configured: needs a new dependency." in body
 
 
-def test_no_notes_means_no_not_fixed_section() -> None:
-    assert "Not fixed and why" not in render()
+def test_no_notes_still_answers_the_not_fixed_section() -> None:
+    assert "## Not fixed and why\n\nNothing was left out" in render()
 
 
 def test_sensitive_patch_explains_the_risk() -> None:

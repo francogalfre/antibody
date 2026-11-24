@@ -40,3 +40,6 @@ def test_a_dry_run_prints_the_unpublished_patch_with_its_reason() -> None:
     assert "unpublished patch (never opened)" in text
     assert BUDGET_BEFORE_REVIEW_REASON in text
     assert "AGENTS.md" in text
+    assert "title: Antibody: stop any in the api" in text
+    assert "## In one sentence" in text
+    assert "## Why this fix" in text

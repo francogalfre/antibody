@@ -82,7 +82,9 @@ def test_memory_with_no_lines_is_empty() -> None:
 
 
 def write_findings(directory: Path) -> None:
-    collected = CollectedFindings(collected_until=NOW, findings=(), open_pull_request_count=0)
+    collected = CollectedFindings(
+        collected_until=NOW, window_start=NOW, findings=(), open_pull_request_count=0
+    )
     write_artifact(directory, FINDINGS_FILE_NAME, collected)
 
 

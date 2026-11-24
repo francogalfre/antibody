@@ -43,6 +43,7 @@ async def test_collect_drops_ignored_authors_and_writes_the_artifact(tmp_path: P
 
     collected = read_artifact(tmp_path, FINDINGS_FILE_NAME, CollectedFindings)
     assert [finding.author_login for finding in collected.findings] == ["maintainer"]
+    assert collected.ignored_author_count == 1
     assert collected.open_pull_request_count == 0
     assert collected.collected_until == NOW
 

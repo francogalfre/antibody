@@ -32,8 +32,8 @@ async def run_collect_step(context: StepContext, client: GitHubClient) -> Collec
 
     await client.ensure_points_budget(MAXIMUM_PULL_REQUESTS_PER_COLLECTION)
 
-    collected_findings = await collect_findings(client, repository, since, configuration)
-    findings = await mark_findings_by_authorship(client, repository, since, collected_findings)
+    collection = await collect_findings(client, repository, since, configuration)
+    findings = await mark_findings_by_authorship(client, repository, since, collection.findings)
     collected_pull_request_count = await client.count_pull_requests(repository, since)
     open_pull_requests = await client.list_open_antibody_pull_requests(repository)
     rejected_pull_requests = await client.list_rejected_antibody_pull_requests(repository, since)
@@ -41,6 +41,8 @@ async def run_collect_step(context: StepContext, client: GitHubClient) -> Collec
 
     collected = CollectedFindings(
         collected_until=context.now,
+        window_start=since,
+        ignored_author_count=collection.ignored_author_count,
         findings=findings,
         open_pull_request_count=len(open_pull_requests),
         collected_pull_request_count=collected_pull_request_count,

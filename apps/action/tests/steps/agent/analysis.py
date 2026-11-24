@@ -34,6 +34,7 @@ def build_request(
         inputs=AgentInputs(
             collected=CollectedFindings(
                 collected_until=NOW,
+                window_start=NOW,
                 findings=findings,
                 open_pull_request_count=0,
                 collected_pull_request_count=collected_pull_request_count,

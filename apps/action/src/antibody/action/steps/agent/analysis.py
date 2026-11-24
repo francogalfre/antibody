@@ -98,4 +98,10 @@ async def analyze_findings(request: AnalysisRequest) -> Analysis:
 
     selected = enrich_groups(chosen, inputs.harness_files, request.embedder)
 
-    return Analysis(findings=findings, groups=groups, selected_groups=selected, skipped=skipped)
+    return Analysis(
+        findings=findings,
+        groups=groups,
+        selected_groups=selected,
+        skipped=skipped,
+        environment_noise_count=sum(len(group.findings) for group in split.noise),
+    )

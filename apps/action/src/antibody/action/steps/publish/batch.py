@@ -25,6 +25,7 @@ def prepare_all_pull_requests(
             inputs.bundle.report,
             inputs.trials,
             inputs.bundle.memory_text if index == memory_index else None,
+            inputs.bundle.reading,
         )
         for index, patch in enumerate(patches)
     )

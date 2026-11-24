@@ -4,8 +4,12 @@ from pathlib import Path
 import pytest
 from pydantic_ai.models import override_allow_model_requests
 
+from antibody.action.artifact.paths import PATCH_FILE_NAME
+from antibody.action.artifact.read import read_artifact
+from antibody.action.artifact.schema import PatchBundle
 from antibody.action.pipeline import run_pipeline
 from antibody.action.steps.agent.schema import AgentServices
+from antibody.action.steps.publish.schema import PublishOutcome
 from antibody.action.steps.schema import PipelineTools
 from antibody.action.testing.builders import NOW, build_context
 from antibody.action.testing.client import FakeGitHubClient
@@ -94,11 +98,11 @@ def prepare_checkout(directory: Path) -> None:
 
 async def run_dry(
     directory: Path, client: FakeGitHubClient, scripts: Scripts, *, is_vaccinated: bool = True
-) -> None:
+) -> PublishOutcome:
     client.state_text = StateFile(is_vaccinated=is_vaccinated).model_dump_json()
     tools = PipelineTools(client, FakeHttpTransport(), ConstantEmbedder(), scripts.build_services())
 
-    await run_pipeline(build_context(directory), tools, is_dry_run=True)
+    return await run_pipeline(build_context(directory), tools, is_dry_run=True)
 
 
 async def test_the_initial_vaccine_runs_the_engineer_and_never_the_reader(tmp_path: Path) -> None:
@@ -162,3 +166,40 @@ async def test_a_recurring_group_reaches_the_engineer_with_every_new_signal(
     assert "First guess of the cause: ignored_instruction" in prompt
     assert any(call.startswith("authorship") for call in client.read_calls)
     assert client.write_calls == []
+
+
+def build_same_pull_request_comments(comment_count: int) -> PullRequestIssueComments:
+    pull_request = build_pull_request(1)
+    comments = tuple(
+        pull_request.comments.nodes[0].model_copy(
+            update={"id": f"c{number}", "url": f"https://github.com/acme/widgets/pull/1#c{number}"}
+        )
+        for number in range(comment_count)
+    )
+
+    return pull_request.model_copy(update={"comments": Connection[Comment](nodes=comments)})
+
+
+async def test_the_initial_vaccine_body_says_what_was_read_when_nothing_recurred(
+    tmp_path: Path,
+) -> None:
+    prepare_checkout(tmp_path)
+    client = FakeGitHubClient(comments=(build_same_pull_request_comments(9),))
+    client.pull_request_count = 14
+
+    outcome = await run_dry(tmp_path, client, Scripts(), is_vaccinated=False)
+
+    reading = read_artifact(tmp_path, PATCH_FILE_NAME, PatchBundle).reading
+    body = outcome.pull_requests[0].body
+    assert reading is not None
+    assert len(reading.findings) == 9
+    assert all(finding.body == "" for finding in reading.findings)
+    assert reading.recurring_group_count == 0
+    assert reading.scanned_pull_request_count == 14
+    assert reading.minimum_pull_requests_per_group == 3
+    assert "What Antibody read" in body
+    assert "9 comments" in body
+    assert "- Pull requests scanned: 14" in body
+    assert "No problem repeated in at least 3 pull requests" in body
+    assert "RAW COMMENT" not in body
+    assert "Please stop using any in the api package." not in body

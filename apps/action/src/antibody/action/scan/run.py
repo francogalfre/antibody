@@ -27,7 +27,8 @@ async def scan_repository(
     configuration = AntibodyConfiguration()
     since = now - timedelta(days=configuration.lookback_in_days)
 
-    findings = await collect_findings(client, repository, since, configuration)
+    collection = await collect_findings(client, repository, since, configuration)
+    findings = collection.findings
     groups = group_findings(findings, embedder, configuration.minimum_pull_requests_per_group)
 
     total_pull_request_count = await client.count_pull_requests(repository, since)

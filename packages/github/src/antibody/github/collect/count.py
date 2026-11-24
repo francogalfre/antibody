@@ -21,7 +21,11 @@ async def count_pull_requests(transport: GraphQLTransport, repository: str, sinc
         How many pull requests a collector reads for the window.
     """
     request = CollectionRequest[PullRequestNode](
-        repository=repository, since=since, query=COUNT_QUERY, node_model=PullRequestNode
+        repository=repository,
+        since=since,
+        query=COUNT_QUERY,
+        node_model=PullRequestNode,
+        collector_name="count",
     )
 
     return len(await collect_pull_requests(transport, request))

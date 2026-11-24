@@ -11,6 +11,7 @@ class CollectedFindings(ContractModel):
     collected_until: AwareDatetime
     findings: tuple[Finding, ...]
     open_pull_request_count: int = Field(ge=0)
+    collected_pull_request_count: int = Field(default=0, ge=0)
     rejected_pull_request_titles: tuple[str, ...] = ()
     merged_pull_requests: tuple[MergedPullRequest, ...] = ()
 

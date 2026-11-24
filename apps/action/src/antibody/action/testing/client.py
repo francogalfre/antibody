@@ -30,6 +30,7 @@ class FakeGitHubClient:
         authorships: tuple[PullRequestAuthorship, ...] = (),
     ) -> None:
         self.pull_request_count = 0
+        self.budget_checks: list[int] = []
         self.authorships = authorships
         self.comments = comments
         self.rejected_pull_requests = rejected_pull_requests
@@ -88,7 +89,7 @@ class FakeGitHubClient:
 
     async def ensure_points_budget(self, pull_request_count: int) -> None:
         """Record the check."""
-        self.read_calls.append(f"budget {pull_request_count}")
+        self.budget_checks.append(pull_request_count)
 
     async def create_branch(self, request: BranchRequest) -> str | None:
         """Record the write."""

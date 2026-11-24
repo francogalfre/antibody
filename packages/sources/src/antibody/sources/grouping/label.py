@@ -10,6 +10,7 @@ from antibody.sources.grouping.limits import (
     NEUTRAL_LABEL_WITHOUT_PATH,
     SOURCE_LABEL_NAMES,
 )
+from antibody.sources.grouping.sanitize import is_instruction_shaped, sanitize_label_text
 from antibody.sources.interpret.problem import build_problem
 
 ROOT_FOLDER = PurePosixPath(".")
@@ -29,7 +30,7 @@ def build_neutral_label(central: Finding) -> str:
     if central.path is None:
         return NEUTRAL_LABEL_WITHOUT_PATH.format(source=source)
 
-    label = NEUTRAL_LABEL_WITH_PATH.format(source=source, path=central.path)
+    label = NEUTRAL_LABEL_WITH_PATH.format(source=source, path=sanitize_label_text(central.path))
 
     return label[:LABEL_MAXIMUM_LENGTH_IN_CHARACTERS].rstrip()
 
@@ -50,7 +51,7 @@ def find_dominant_folder(members: tuple[Finding, ...]) -> str | None:
     if not counted:
         return None
 
-    return counted.most_common(1)[0][0].as_posix()
+    return sanitize_label_text(counted.most_common(1)[0][0].as_posix()) or None
 
 
 def select_problem(central: Finding) -> str | None:
@@ -63,11 +64,14 @@ def select_problem(central: Finding) -> str | None:
         The interpreted problem when set, otherwise the first sentence of the body.
     """
     if central.interpretation is not None:
-        return central.interpretation.problem.strip().rstrip(".") or None
+        raw_problem = central.interpretation.problem
+    else:
+        raw_problem = build_problem(central.body) or ""
 
-    problem = build_problem(central.body)
+    if is_instruction_shaped(raw_problem):
+        return None
 
-    return problem.rstrip(".") if problem else None
+    return sanitize_label_text(raw_problem).rstrip(".") or None
 
 
 def build_group_label(central: Finding, members: tuple[Finding, ...]) -> str:

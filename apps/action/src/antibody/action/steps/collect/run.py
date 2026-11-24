@@ -8,6 +8,7 @@ from antibody.action.configuration.load import load_configuration
 from antibody.action.steps.schema import StepContext
 from antibody.contracts.state.schema import MergedPullRequest
 from antibody.github.client.schema import GitHubClient
+from antibody.github.collect.limits import MAXIMUM_PULL_REQUESTS_PER_COLLECTION
 from antibody.github.pullrequests.schema import PullRequestSummary
 from antibody.memory.state.read import read_state_file
 
@@ -29,8 +30,11 @@ async def run_collect_step(context: StepContext, client: GitHubClient) -> Collec
     state = read_state_file(context.file_system, context.checkout_directory)
     since = find_window_start(state, configuration, context.now)
 
+    await client.ensure_points_budget(MAXIMUM_PULL_REQUESTS_PER_COLLECTION)
+
     collected_findings = await collect_findings(client, repository, since, configuration)
     findings = await mark_findings_by_authorship(client, repository, since, collected_findings)
+    collected_pull_request_count = await client.count_pull_requests(repository, since)
     open_pull_requests = await client.list_open_antibody_pull_requests(repository)
     rejected_pull_requests = await client.list_rejected_antibody_pull_requests(repository, since)
     merged_pull_requests = await client.list_merged_antibody_pull_requests(repository, since)
@@ -39,6 +43,7 @@ async def run_collect_step(context: StepContext, client: GitHubClient) -> Collec
         collected_until=context.now,
         findings=findings,
         open_pull_request_count=len(open_pull_requests),
+        collected_pull_request_count=collected_pull_request_count,
         rejected_pull_request_titles=tuple(item.title for item in rejected_pull_requests),
         merged_pull_requests=list_merges(merged_pull_requests),
     )

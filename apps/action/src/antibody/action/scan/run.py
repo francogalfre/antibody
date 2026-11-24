@@ -4,7 +4,7 @@ from antibody.action.collection.findings import collect_findings
 from antibody.contracts.configuration.schema import AntibodyConfiguration
 from antibody.contracts.group.schema import Group
 from antibody.github.client.schema import GitHubClient
-from antibody.github.preflight.limits import CAPPED_SCAN_PULL_REQUEST_COUNT
+from antibody.github.collect.limits import MAXIMUM_PULL_REQUESTS_PER_COLLECTION
 from antibody.sources.grouping.group import group_findings
 from antibody.sources.grouping.rank import rank_groups_by_recurrence
 from antibody.sources.grouping.schema import Embedder
@@ -22,7 +22,7 @@ async def scan_repository(
     Refuses to start when the GraphQL points budget cannot cover a capped scan, and leaves
     out CI groups that span most pull requests, which are environment noise.
     """
-    await client.ensure_points_budget(CAPPED_SCAN_PULL_REQUEST_COUNT)
+    await client.ensure_points_budget(MAXIMUM_PULL_REQUESTS_PER_COLLECTION)
 
     configuration = AntibodyConfiguration()
     since = now - timedelta(days=configuration.lookback_in_days)

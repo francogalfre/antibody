@@ -1,0 +1,5 @@
+VERIFICATION_REASON = "The same test or lint check keeps failing in continuous integration."
+IGNORED_REASON = "The harness already says this in prose, yet the comment keeps coming back."
+MISPLACED_REASON = "Only instructions far from the commented files mention this."
+MISSING_REASON = "No harness file mentions this."
+UNDETERMINED_REASON = "Coverage exists but only as enforced configuration, or there is no signal."

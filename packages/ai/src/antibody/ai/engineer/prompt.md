@@ -70,6 +70,7 @@ The repository may use any language. Use the linter, formatter, type checker and
 
 ## Limits
 
+- You have about 12 tool calls. The case file already lists the harness files and the failing checks, so read only the files you will change or need to quote, then stage and submit.
 - One topic per patch. Few files, few lines. What does not fit waits for the next run.
 - No change without evidence. In an improvement run cite the finding urls from the case file in `evidence_urls`. In an initial vaccine cite the failing audit check ids in `audit_check_ids`.
 - Every rule is specific and testable. One rule per problem. Do not duplicate or contradict what the harness already says.

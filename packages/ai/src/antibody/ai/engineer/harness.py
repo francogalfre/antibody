@@ -1,20 +1,28 @@
 from pydantic_ai import RunContext
 
-from antibody.ai.engineer.schema import EngineerDependencies, HarnessInventory, WriteOutcome
+from antibody.ai.engineer.limits import HARNESS_ENTRIES_MAX_COUNT
+from antibody.ai.engineer.schema import EngineerDependencies, HarnessListing, WriteOutcome
 from antibody.ai.engineer.stage import stage_file
 from antibody.contracts.patch.schema import PatchFile
 
 
-def list_harness(run_context: RunContext[EngineerDependencies]) -> HarnessInventory:
-    """List the harness files of the repository and the tools detected in it.
+def list_harness(run_context: RunContext[EngineerDependencies]) -> HarnessListing:
+    """List the first harness files of the repository and the tools detected in it.
 
     Args:
         run_context: Run context holding the injected dependencies.
 
     Returns:
-        Harness file paths with their kind, and the detected tools.
+        Up to the listing cap of harness file paths with their kind, how many exist, and the
+        detected tools.
     """
-    return run_context.deps.harness_catalog.list_harness()
+    inventory = run_context.deps.harness_catalog.list_harness()
+
+    return HarnessListing(
+        entries=inventory.entries[:HARNESS_ENTRIES_MAX_COUNT],
+        total_entry_count=len(inventory.entries),
+        detected_tools=inventory.detected_tools,
+    )
 
 
 def write_harness_file(

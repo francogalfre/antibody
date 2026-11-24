@@ -13,3 +13,4 @@ SENSITIVE_LAYERS = frozenset({HarnessLayer.HOOKS_AND_CI, HarnessLayer.VERIFICATI
 REJECTED_PULL_REQUEST_REASON = "Closed without a merge by a maintainer."
 REJECTED_TOPIC_REASON = "A pull request on this topic was closed without a merge before."
 MAXIMUM_REPOSITORY_PATHS = 20_000
+FAILING_CHECKS_PER_CASE_MAX_COUNT = 2

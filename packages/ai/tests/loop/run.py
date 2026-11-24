@@ -260,7 +260,7 @@ async def test_zero_budget_stops_before_any_call(
     assert engineer_received == []
 
 
-async def test_token_limit_derived_from_the_budget_stops_the_run(
+async def test_a_request_that_overspends_the_budget_stops_the_run(
     build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
 ) -> None:
     engineer, _ = build_scripted_model([write_step(), submit_step()])
@@ -269,7 +269,7 @@ async def test_token_limit_derived_from_the_budget_stops_the_run(
     outcome = await handle_case_file(make_run_input(engineer, reviewer, 0.000000001))
 
     assert isinstance(outcome, BudgetExceeded)
-    assert outcome.spent_in_dollars == outcome.limit_in_dollars
+    assert outcome.spent_in_dollars > outcome.limit_in_dollars
 
 
 async def test_path_that_turns_forbidden_after_approval_is_dropped(

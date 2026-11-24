@@ -1,15 +1,13 @@
 import structlog
 from pydantic_ai import Agent, AgentRunResult
 from pydantic_ai.exceptions import UnexpectedModelBehavior, UsageLimitExceeded
+from pydantic_ai.settings import ModelSettings
 
-from antibody.ai.budget.exceptions import BudgetExhaustedError, ModelBehaviorError
-from antibody.ai.budget.schema import BudgetedCall, TokenCounts
-from antibody.ai.budget.track import (
-    calculate_cost_in_dollars,
-    ensure_budget_remains,
-    mark_budget_exhausted,
-    record_spend,
-)
+from antibody.ai.budget.exceptions import ModelBehaviorError
+from antibody.ai.budget.limits import OUTPUT_TOKENS_LIMIT_PER_ROLE
+from antibody.ai.budget.meter import SpendMeter
+from antibody.ai.budget.schema import BudgetedCall
+from antibody.ai.budget.track import ensure_budget_remains
 from antibody.ai.budget.usage import build_usage_limits
 
 logger = structlog.get_logger()
@@ -33,7 +31,8 @@ async def run_with_budget[DependenciesT, OutputT](
     """
     ensure_budget_remains(call.budget)
 
-    limits = build_usage_limits(call.budget, call.prices, call.role)
+    limits = build_usage_limits(call.role)
+    meter = SpendMeter[DependenciesT](call.role, call.prices, call.budget)
 
     try:
         run = await agent.run(
@@ -41,19 +40,16 @@ async def run_with_budget[DependenciesT, OutputT](
             deps=call.dependencies,
             message_history=call.history,
             usage_limits=limits,
+            model_settings=ModelSettings(max_tokens=OUTPUT_TOKENS_LIMIT_PER_ROLE[call.role]),
+            capabilities=[meter],
         )
 
     except UsageLimitExceeded as error:
-        mark_budget_exhausted(call.budget)
-        raise BudgetExhaustedError from error
+        logger.debug("agent.request_limit_reached", role=call.role.value, reason=str(error))
+        raise ModelBehaviorError from error
 
     except UnexpectedModelBehavior as error:
         logger.debug("agent.model_behavior_error", role=call.role.value, reason=error.message)
         raise ModelBehaviorError from error
-
-    usage = run.usage
-    counts = TokenCounts(usage.input_tokens, usage.cache_read_tokens, usage.output_tokens)
-    cost = calculate_cost_in_dollars(counts, call.prices)
-    record_spend(call.budget, cost)
 
     return run

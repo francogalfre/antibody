@@ -69,12 +69,3 @@ def ensure_budget_remains(budget: SequentialBudget) -> None:
     """
     if is_budget_exhausted(budget):
         raise BudgetExhaustedError
-
-
-def mark_budget_exhausted(budget: SequentialBudget) -> None:
-    """Count the whole limit as spent, after a call hit its token limit.
-
-    Args:
-        budget: The run budget.
-    """
-    budget.spent_in_dollars = max(budget.spent_in_dollars, budget.limit_in_dollars)

@@ -50,21 +50,21 @@ def test_spending_past_the_limit_stops_the_run() -> None:
         ensure_budget_remains(budget)
 
 
-def test_token_limit_cannot_cost_more_than_the_remaining_dollars() -> None:
-    limits = build_usage_limits(SequentialBudget(limit_in_dollars=1.0), PRICES, AgentRole.REVIEWER)
-
-    assert limits.total_tokens_limit == 100_000
-
-
 def test_each_role_has_its_own_request_limit() -> None:
-    budget = SequentialBudget(limit_in_dollars=1.0)
-
-    engineer_limits = build_usage_limits(budget, PRICES, AgentRole.ENGINEER)
-    reader_limits = build_usage_limits(budget, PRICES, AgentRole.READER)
+    engineer_limits = build_usage_limits(AgentRole.ENGINEER)
+    reader_limits = build_usage_limits(AgentRole.READER)
 
     assert engineer_limits.request_limit is not None
     assert reader_limits.request_limit is not None
     assert engineer_limits.request_limit > reader_limits.request_limit
+
+
+def test_prices_are_per_million_tokens() -> None:
+    prices = ModelPrices(0.07, 1.40)
+
+    cost = calculate_cost_in_dollars(TokenCounts(100_000, 0, 10_000), prices)
+
+    assert cost == pytest.approx(0.007 + 0.014)
 
 
 @pytest.mark.parametrize("prices", [(0.0, 0.0), (-1.0, 2.0)])

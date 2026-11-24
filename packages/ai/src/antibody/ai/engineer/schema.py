@@ -40,6 +40,12 @@ class HarnessInventory(ContractModel):
     detected_tools: tuple[DetectedTool, ...]
 
 
+class HarnessListing(ContractModel):
+    entries: tuple[HarnessEntry, ...]
+    total_entry_count: int
+    detected_tools: tuple[DetectedTool, ...]
+
+
 class SearchHit(ContractModel):
     path: str
     line: int

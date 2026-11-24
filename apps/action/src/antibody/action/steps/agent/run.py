@@ -12,6 +12,7 @@ from antibody.action.steps.agent.services import build_agent_services
 from antibody.action.steps.agent.wiring import build_case_tools
 from antibody.action.steps.clock import read_current_time
 from antibody.action.steps.schema import StepContext
+from antibody.ai.budget.log import log_spend_summary
 from antibody.ai.budget.schema import SequentialBudget
 from antibody.sources.grouping.schema import Embedder
 
@@ -39,6 +40,8 @@ async def run_agent_step(
     plan = plan_case_files(context, inputs, analysis)
     tools = build_case_tools(context, inputs, services, budget)
     outcomes = await decide_case_files(plan.case_files, tools)
+
+    log_spend_summary(budget)
 
     finished_at = read_current_time()
     bundle = build_patch_bundle(

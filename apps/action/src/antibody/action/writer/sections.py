@@ -90,6 +90,6 @@ def render_risk(body_input: BodyInput) -> str:
     return STANDARD_RISK_TEXT
 
 
-def render_footer(body_input: BodyInput) -> str:
-    """Give the revert instructions and the run cost."""
-    return "\n\n".join([REVERT_TEXT, f"Run cost: USD {body_input.cost_in_dollars:.2f}"])
+def render_footer() -> str:
+    """Give the revert instructions."""
+    return REVERT_TEXT

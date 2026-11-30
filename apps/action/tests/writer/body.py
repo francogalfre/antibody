@@ -10,14 +10,13 @@ from antibody.contracts.patch.schema import CheckResult, Patch, PatchFile
 REPOSITORY = "acme/widgets"
 GROUP = build_group((11, 12, 13))
 SECTIONS = (
-    "## In one sentence",
-    "## What we saw",
-    "## What changes",
-    "## Why this fix",
-    "## How we tested it",
-    "## Not fixed and why",
-    "## Risk",
-    "Run cost: USD 0.05",
+    "## 💡 In one sentence",
+    "## 👀 What we saw",
+    "## 🛠️ What changes",
+    "## 🧠 Why this fix",
+    "## 🧪 How we tested it",
+    "## 🚧 Not fixed and why",
+    "## ⚠️ Risk",
 )
 PATCH = Patch(
     mode=RunMode.IMPROVEMENT,

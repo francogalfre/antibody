@@ -27,15 +27,15 @@ def render_pull_request_body(body_input: BodyInput) -> str:
     reading = render_reading(body_input)
 
     sections = [
-        f"## In one sentence\n\n{render_sentence(body_input)}",
-        *([f"## What Antibody read\n\n{reading}"] if reading else []),
-        f"## What we saw\n\n{render_seen(body_input)}",
-        f"## What changes\n\n{render_changes(body_input)}",
-        f"## Why this fix\n\n{render_why(body_input)}",
-        f"## How we tested it\n\n{render_tests(body_input)}",
-        f"## Not fixed and why\n\n{render_not_fixed(body_input)}",
-        f"## Risk\n\n{render_risk(body_input)}",
-        render_footer(body_input),
+        f"## 💡 In one sentence\n\n{render_sentence(body_input)}",
+        *([f"## 🔎 What Antibody read\n\n{reading}"] if reading else []),
+        f"## 👀 What we saw\n\n{render_seen(body_input)}",
+        f"## 🛠️ What changes\n\n{render_changes(body_input)}",
+        f"## 🧠 Why this fix\n\n{render_why(body_input)}",
+        f"## 🧪 How we tested it\n\n{render_tests(body_input)}",
+        f"## 🚧 Not fixed and why\n\n{render_not_fixed(body_input)}",
+        f"## ⚠️ Risk\n\n{render_risk(body_input)}",
+        render_footer(),
     ]
 
     return "\n\n".join(sections) + "\n"

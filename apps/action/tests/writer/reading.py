@@ -107,7 +107,7 @@ def render_vaccine(reading: Reading | None, patch: Patch | None = None) -> str:
 def test_a_vaccine_with_nothing_recurring_says_it_comes_from_the_audit() -> None:
     body = render_vaccine(build_reading(GREPTILE_FINDINGS))
 
-    assert "## What Antibody read" in body
+    assert "## 🔎 What Antibody read" in body
     assert (
         "last 90 days (2026-08-26 to 2026-11-24): 9 comments from 3 pull requests (#3 to #9)"
         in body
@@ -131,7 +131,7 @@ def test_a_run_that_read_nothing_says_so() -> None:
 
 
 def test_a_missing_reading_leaves_the_section_out() -> None:
-    assert "## What Antibody read" not in render_vaccine(None)
+    assert "## 🔎 What Antibody read" not in render_vaccine(None)
 
 
 def test_long_lists_are_capped_with_a_count_of_the_rest() -> None:

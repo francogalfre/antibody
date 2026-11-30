@@ -42,6 +42,7 @@ OUTPUT_STEP_NAME = "output"
 STANDARD_PREFIXES = ("AGENTS.md", "CLAUDE.md", ".claude/rules/", ".antibody/memory.md")
 SENSITIVE_PREFIXES = ("lefthook.yml", ".husky/")
 REPORT_ONLY_PREFIXES = (".claude/settings.json", ".mcp.json")
+FAKE_PRIVATE_KEY_MARKER = "BEGIN PRIVATE KEY"
 
 
 class FakePathPolicy:
@@ -58,8 +59,11 @@ class FakePathPolicy:
 
         return RiskTier.NEVER
 
-    def find_content_refusal(self, _path: str, _proposed_text: str | None) -> str | None:
-        """Accept every content."""
+    def find_content_refusal(self, path: str, proposed_text: str | None) -> str | None:
+        """Refuse a private key written into any file, and accept everything else."""
+        if proposed_text is not None and FAKE_PRIVATE_KEY_MARKER in proposed_text:
+            return f"{path} would contain a private key."
+
         return None
 
 

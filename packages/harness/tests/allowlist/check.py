@@ -95,12 +95,12 @@ SENSITIVE_PATHS = [
     ".github/copilot-setup-steps.yml",
     ".codex/setup.sh",
     ".cursor/environment.json",
+    ".claude/settings.json",
+    "apps/web/.claude/settings.json",
 ]
 
 REPORT_ONLY_PATHS = [
-    ".claude/settings.json",
     ".claude/settings.local.json",
-    "apps/web/.claude/settings.json",
     ".codex/config.toml",
     ".mcp.json",
     ".cursor/mcp.json",

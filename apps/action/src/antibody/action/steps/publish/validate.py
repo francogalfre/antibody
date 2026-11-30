@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from antibody.action.adapters.policy import CheckoutPathPolicy
 from antibody.action.steps.publish.limits import (
     PATCH_MAXIMUM_LINES,
     TIER_MISMATCH_REASON,
@@ -22,6 +23,8 @@ def check_patch(
 
     A pull request holds one risk tier: every path must have exactly the tier the patch claims.
     """
+    policy = CheckoutPathPolicy(checkout_directory, created_workflow_paths)
+
     for file in patch.files:
         verdict = check_path_in_checkout(file.path, checkout_directory, created_workflow_paths)
 
@@ -31,6 +34,11 @@ def check_patch(
 
         if verdict.tier is not patch.risk_tier:
             return PatchCheck(tier=None, refusal_reason=TIER_MISMATCH_REASON)
+
+        content_refusal = policy.find_content_refusal(file.path, file.content)
+
+        if content_refusal is not None:
+            return PatchCheck(tier=None, refusal_reason=content_refusal)
 
     if count_patch_lines(patch) > PATCH_MAXIMUM_LINES:
         return PatchCheck(tier=None, refusal_reason=TOO_LARGE_REASON)

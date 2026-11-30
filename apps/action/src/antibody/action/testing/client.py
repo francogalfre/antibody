@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from antibody.github.collect.schema import (
+    PullRequestAuthorship,
     PullRequestFailedChecks,
     PullRequestIssueComments,
     PullRequestReviews,
@@ -26,7 +27,9 @@ class FakeGitHubClient:
         open_pull_requests: tuple[PullRequestSummary, ...] = (),
         rejected_pull_requests: tuple[PullRequestSummary, ...] = (),
         merged_pull_requests: tuple[PullRequestSummary, ...] = (),
+        authorships: tuple[PullRequestAuthorship, ...] = (),
     ) -> None:
+        self.authorships = authorships
         self.comments = comments
         self.rejected_pull_requests = rejected_pull_requests
         self.merged_pull_requests = merged_pull_requests
@@ -67,6 +70,14 @@ class FakeGitHubClient:
         self.read_calls.append(f"checks {repository} {since.isoformat()}")
 
         return ()
+
+    async def collect_pull_request_authorship(
+        self, repository: str, since: datetime
+    ) -> tuple[PullRequestAuthorship, ...]:
+        """Return the scripted authorships."""
+        self.read_calls.append(f"authorship {repository} {since.isoformat()}")
+
+        return self.authorships
 
     async def create_branch(self, request: BranchRequest) -> str | None:
         """Record the write."""

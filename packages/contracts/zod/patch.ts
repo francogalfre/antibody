@@ -14,6 +14,18 @@ export const patchSchema = z
       "reviewer_configuration",
       "delete",
     ]),
+    failure_cause: z
+      .enum([
+        "missing_convention",
+        "ignored_instruction",
+        "misplaced_instruction",
+        "conflicting_instructions",
+        "missing_verification",
+        "needs_enforcement",
+        "product_code",
+        "undetermined",
+      ])
+      .default("undetermined"),
     risk_tier: z.enum(["standard", "sensitive", "report_only", "never"]),
     title: z.string().max(72),
     summary: z.string().max(4000),

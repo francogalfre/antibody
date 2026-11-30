@@ -29,4 +29,8 @@ def build_engineer_dependencies(request: DependenciesRequest) -> EngineerDepende
         harness_catalog=CheckoutHarnessCatalog(checkout),
         repository_reader=CheckoutRepositoryReader(checkout, request.runner),
         check_runner=RefusingCheckRunner(),
+        dependency_names=request.dependency_names,
+        documentation_client=request.documentation_client,
+        registry_client=request.registry_client,
+        research_usage=request.research_usage,
     )

@@ -18,6 +18,7 @@ from antibody.harness.audit.instructions import (
     evaluate_skills_or_commands_exist,
 )
 from antibody.harness.audit.schema import AuditInput, AuditRule, RuleOutcome
+from antibody.harness.audit.structure import evaluate_structural_rules
 from antibody.harness.audit.tooling import (
     evaluate_enforced_boundaries,
     evaluate_formatter,
@@ -31,6 +32,7 @@ EVALUATORS: dict[str, Callable[[AuditInput], RuleOutcome]] = {
     rules.ENFORCED_BOUNDARIES.id: evaluate_enforced_boundaries,
     rules.LINTER_CONFIGURED.id: evaluate_linter,
     rules.FORMATTER_CONFIGURED.id: evaluate_formatter,
+    rules.STRUCTURAL_RULES_CONFIGURED.id: evaluate_structural_rules,
     rules.ONE_CHECK_COMMAND.id: evaluate_one_check_command,
     rules.TEST_RUNNER_CONFIGURED.id: evaluate_test_runner,
     rules.GIT_HOOKS_RUN_CHECKS.id: evaluate_git_hooks_run_checks,

@@ -1,6 +1,7 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
+from antibody.ai.research.schema import DocumentationClient, RegistryClient, ResearchUsage
 from antibody.contracts.case.schema import CaseFile
 from antibody.trial.command.schema import CommandRunner
 
@@ -11,3 +12,7 @@ class DependenciesRequest:
     checkout_directory: Path
     runner: CommandRunner
     created_workflow_paths: frozenset[str]
+    dependency_names: frozenset[str] = frozenset()
+    documentation_client: DocumentationClient | None = None
+    registry_client: RegistryClient | None = None
+    research_usage: ResearchUsage = field(default_factory=ResearchUsage)

@@ -1,0 +1,29 @@
+{
+  "repository": {
+    "pullRequests": {
+      "pageInfo": {
+        "hasNextPage": false,
+        "endCursor": null
+      },
+      "nodes": [
+        {
+          "number": 9,
+          "url": "https://github.com/acme/widgets/pull/9",
+          "updatedAt": "2026-10-01T10:00:00Z",
+          "author": {
+            "login": "old"
+          },
+          "commits": {
+            "nodes": [
+              {
+                "commit": {
+                  "message": "old"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

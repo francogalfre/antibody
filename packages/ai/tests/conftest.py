@@ -20,6 +20,8 @@ from antibody.ai.engineer.schema import (
 )
 from antibody.ai.loop.schema import CaseRunInput
 from antibody.ai.models.schema import ModelAssignment, RoleAssignments
+from antibody.ai.research.fake import FakeDocumentationClient, FakeRegistryClient
+from antibody.ai.research.schema import ResearchUsage
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.configuration.enums import SupportedAgent
 from antibody.contracts.finding.enums import FindingOrigin, FindingSource
@@ -40,6 +42,7 @@ OUTPUT_STEP_NAME = "output"
 STANDARD_PREFIXES = ("AGENTS.md", "CLAUDE.md", ".claude/rules/", ".antibody/memory.md")
 SENSITIVE_PREFIXES = ("lefthook.yml", ".husky/")
 REPORT_ONLY_PREFIXES = (".claude/settings.json", ".mcp.json")
+FAKE_PRIVATE_KEY_MARKER = "BEGIN PRIVATE KEY"
 
 
 class FakePathPolicy:
@@ -55,6 +58,13 @@ class FakePathPolicy:
             return RiskTier.REPORT_ONLY
 
         return RiskTier.NEVER
+
+    def find_content_refusal(self, path: str, proposed_text: str | None) -> str | None:
+        """Refuse a private key written into any file, and accept everything else."""
+        if proposed_text is not None and FAKE_PRIVATE_KEY_MARKER in proposed_text:
+            return f"{path} would contain a private key."
+
+        return None
 
 
 class FakeMemoryStore:
@@ -208,6 +218,17 @@ def dependencies(case_file: CaseFile) -> EngineerDependencies:
 @pytest.fixture
 def refusing_dependencies(dependencies: EngineerDependencies) -> EngineerDependencies:
     return replace(dependencies, check_runner=RefusingCheckRunner())
+
+
+@pytest.fixture
+def research_dependencies(dependencies: EngineerDependencies) -> EngineerDependencies:
+    return replace(
+        dependencies,
+        dependency_names=frozenset({"react", "@scope/pkg"}),
+        documentation_client=FakeDocumentationClient("Use hooks at the top level."),
+        registry_client=FakeRegistryClient("19.2.0"),
+        research_usage=ResearchUsage(),
+    )
 
 
 def build_patch(path: str, risk_tier: RiskTier = RiskTier.STANDARD) -> Patch:

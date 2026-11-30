@@ -8,5 +8,12 @@
     "check:format": "uv run ruff format --check src tests",
     "check:types": "NODE_OPTIONS=--max-old-space-size=6144 uv run pyright src tests",
     "test": "uv run pytest tests"
+  },
+  "dependencies": {
+    "@antibody/action": "workspace:*",
+    "@antibody/ai": "workspace:*",
+    "@antibody/contracts": "workspace:*",
+    "@antibody/harness": "workspace:*",
+    "@antibody/sources": "workspace:*"
   }
 }

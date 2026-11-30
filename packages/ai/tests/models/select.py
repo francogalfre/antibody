@@ -46,7 +46,7 @@ def test_openrouter_names_resolve_to_the_openrouter_model() -> None:
     model = infer_model(roles.engineer.model, provider_factory=build_test_provider)
 
     assert isinstance(model, OpenRouterModel)
-    assert "anthropic/claude-opus-5.5" in repr(model)
+    assert "moonshotai/kimi-k2.7-code" in repr(model)
 
 
 def test_vercel_names_resolve_to_a_chat_model() -> None:
@@ -58,7 +58,7 @@ def test_vercel_names_resolve_to_a_chat_model() -> None:
     model = infer_model(roles.reviewer.model, provider_factory=build_test_provider)
 
     assert isinstance(model, OpenAIChatModel)
-    assert "openai/gpt-6-sol" in repr(model)
+    assert "zai/glm-5.3" in repr(model)
 
 
 def test_engineer_thinks_hard_and_the_other_roles_use_defaults() -> None:
@@ -77,7 +77,7 @@ def test_every_preset_model_has_a_price() -> None:
                 assert look_up_model_prices(model_id).input_dollars_per_million_tokens > 0
 
 
-def test_critic_is_a_different_family_from_the_engineer_in_every_preset() -> None:
+def test_reviewer_is_a_different_family_from_the_engineer_in_every_preset() -> None:
     preset_file = load_preset_file()
 
     for table in preset_file.providers.values():
@@ -89,3 +89,41 @@ def test_critic_is_a_different_family_from_the_engineer_in_every_preset() -> Non
 def test_a_model_without_a_price_is_rejected() -> None:
     with pytest.raises(UnknownModelPriceError):
         look_up_model_prices("anthropic/unknown")
+
+
+def test_every_preset_has_a_light_engineer_with_a_price() -> None:
+    for model_provider in ModelProvider:
+        for model_preset in ModelPreset:
+            roles = select_role_assignments(model_provider, model_preset, ModelOverrides())
+
+            assert roles.light_engineer is not None
+
+
+def test_economy_is_cheap_and_names_the_expected_models() -> None:
+    roles = select_role_assignments(ModelProvider.OPENROUTER, ModelPreset.ECONOMY, ModelOverrides())
+
+    assert roles.engineer.model == "openrouter:z-ai/glm-5.3"
+    assert roles.light_engineer is not None
+    assert roles.light_engineer.model == "openrouter:deepseek/deepseek-v4.1-flash"
+    assert roles.reader.prices.cached_input_dollars_per_million_tokens == 0.001
+
+
+def test_model_families_group_vendors_that_share_a_model_line() -> None:
+    assert extract_model_family("z-ai/glm-5.3") == "glm"
+    assert extract_model_family("moonshotai/kimi-k2.7-code") == "kimi"
+    assert extract_model_family("x-ai/grok-4.3") == "grok"
+    assert extract_model_family("spacexai/grok-4.3") == "grok"
+    assert extract_model_family("zai/glm-5.3") == "glm"
+    assert extract_model_family("alibaba/qwen3.8-flash") == "qwen"
+    assert extract_model_family("deepseek/deepseek-v4-pro") == "deepseek"
+    assert extract_model_family("qwen/qwen3.8-flash") == "qwen"
+    assert extract_model_family("minimax/minimax-m2") == "minimax"
+
+
+def test_vercel_presets_use_the_gateway_vendor_ids() -> None:
+    roles = select_role_assignments(
+        ModelProvider.VERCEL_AI_GATEWAY, ModelPreset.MAX, ModelOverrides()
+    )
+
+    assert roles.reviewer.model == "vercel:spacexai/grok-4.3"
+    assert roles.reader.model == "vercel:alibaba/qwen3.8-flash"

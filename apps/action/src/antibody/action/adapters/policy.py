@@ -2,6 +2,7 @@ from pathlib import Path
 
 from antibody.contracts.harness.enums import RiskTier
 from antibody.harness.allowlist.check import check_path_in_checkout
+from antibody.harness.settings.check import check_settings_change
 
 
 class CheckoutPathPolicy:
@@ -14,3 +15,11 @@ class CheckoutPathPolicy:
         verdict = check_path_in_checkout(path, self.checkout_directory, self.created_workflow_paths)
 
         return verdict.tier
+
+    def find_content_refusal(self, path: str, proposed_text: str | None) -> str | None:
+        """Give the fixed sentence that refuses the proposed content of a path, if any."""
+        current_file = self.checkout_directory / path
+        current_text = current_file.read_text() if current_file.is_file() else None
+        verdict = check_settings_change(path, current_text, proposed_text)
+
+        return verdict.reason.value if verdict.reason is not None else None

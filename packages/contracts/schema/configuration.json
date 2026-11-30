@@ -71,7 +71,7 @@
       "enum": ["economy", "balanced", "max"],
       "title": "ModelPreset",
       "type": "string",
-      "default": "balanced"
+      "default": "economy"
     },
     "model_provider": {
       "enum": ["openrouter", "vercel_ai_gateway"],

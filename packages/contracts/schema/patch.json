@@ -31,6 +31,21 @@
       "title": "GuardrailRung",
       "type": "string"
     },
+    "failure_cause": {
+      "enum": [
+        "missing_convention",
+        "ignored_instruction",
+        "misplaced_instruction",
+        "conflicting_instructions",
+        "missing_verification",
+        "needs_enforcement",
+        "product_code",
+        "undetermined"
+      ],
+      "title": "FailureCause",
+      "type": "string",
+      "default": "undetermined"
+    },
     "risk_tier": {
       "enum": ["standard", "sensitive", "report_only", "never"],
       "title": "RiskTier",

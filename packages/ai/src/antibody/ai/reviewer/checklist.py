@@ -1,6 +1,7 @@
 from antibody.ai.reviewer.messages import (
     ADDRESSES_GROUP_REASON,
     APPROVAL_REASON,
+    CAUSE_REASON,
     CONSISTENT_REASON,
     OVERALL_REJECTION_REASON,
     SMALLEST_CHANGE_REASON,
@@ -24,6 +25,7 @@ def list_failed_reasons(checklist: ReviewChecklist) -> tuple[str, ...]:
         (checklist.uses_strongest_rung, STRONGEST_RUNG_REASON),
         (checklist.is_smallest_change, SMALLEST_CHANGE_REASON),
         (checklist.is_consistent_with_harness, CONSISTENT_REASON),
+        (checklist.respects_failure_cause, CAUSE_REASON),
         (checklist.has_testable_rules, TESTABLE_REASON),
     )
 

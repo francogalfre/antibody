@@ -14,6 +14,10 @@ async def decide_case_file(case_file: CaseFile, tools: CaseTools) -> CaseOutcome
             checkout_directory=tools.checkout_directory,
             runner=tools.runner,
             created_workflow_paths=tools.created_workflow_paths,
+            dependency_names=tools.dependency_names,
+            documentation_client=tools.documentation_client,
+            registry_client=tools.registry_client,
+            research_usage=tools.research_usage,
         )
     )
 

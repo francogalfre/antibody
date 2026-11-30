@@ -28,6 +28,15 @@ CONSISTENT_QUESTION = (
 CONSISTENT_TRUE = "The patch fits the existing harness and the memory."
 CONSISTENT_FALSE = "The patch repeats or contradicts the existing harness or the memory."
 
+CAUSE_QUESTION = (
+    "Does the rung of the patch fit its failure_cause: an ignored instruction is fixed by a type, "
+    "lint rule, verification or hook and not by another text rule, a misplaced instruction by "
+    "moving it to a scoped place, conflicting instructions by deleting one, and a product code "
+    "cause by no patch at all?"
+)
+CAUSE_TRUE = "The rung fits the failure cause."
+CAUSE_FALSE = "The rung does not fit the failure cause."
+
 TESTABLE_QUESTION = (
     "Is every rule in the patch specific enough that someone can tell whether it was followed?"
 )

@@ -10,6 +10,9 @@ from antibody.ai.reviewer.questions import (
     ADDRESSES_GROUP_FALSE,
     ADDRESSES_GROUP_QUESTION,
     ADDRESSES_GROUP_TRUE,
+    CAUSE_FALSE,
+    CAUSE_QUESTION,
+    CAUSE_TRUE,
     CONSISTENT_FALSE,
     CONSISTENT_QUESTION,
     CONSISTENT_TRUE,
@@ -49,6 +52,9 @@ class ReviewChecklist(ContractModel):
     is_consistent_with_harness: Annotated[
         bool, BoolCriteria(true=CONSISTENT_TRUE, false=CONSISTENT_FALSE)
     ] = Field(description=CONSISTENT_QUESTION)
+    respects_failure_cause: Annotated[bool, BoolCriteria(true=CAUSE_TRUE, false=CAUSE_FALSE)] = (
+        Field(description=CAUSE_QUESTION)
+    )
     has_testable_rules: Annotated[bool, BoolCriteria(true=TESTABLE_TRUE, false=TESTABLE_FALSE)] = (
         Field(description=TESTABLE_QUESTION)
     )

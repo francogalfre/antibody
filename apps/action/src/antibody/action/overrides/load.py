@@ -32,6 +32,7 @@ def build_model_overrides(overrides: EnvironmentOverrides, decision_key: str) ->
     return ModelOverrides(
         reader=overrides.reader_model,
         engineer=overrides.engineer_model,
+        light_engineer=overrides.light_engineer_model,
         reviewer=overrides.reviewer_model,
         decision=overrides.decision_model if decision_key else None,
     )

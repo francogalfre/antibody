@@ -24,7 +24,7 @@ def test_missing_file_gives_defaults(tmp_path: Path) -> None:
     configuration = load_configuration(LocalTextFileSystem(), tmp_path)
 
     assert configuration.is_dry_run is True
-    assert configuration.model_preset is ModelPreset.BALANCED
+    assert configuration.model_preset is ModelPreset.ECONOMY
 
 
 def test_file_in_the_checkout_is_loaded(tmp_path: Path) -> None:

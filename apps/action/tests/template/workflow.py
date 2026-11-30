@@ -65,3 +65,10 @@ def test_only_the_agent_and_trial_jobs_hold_the_decision_key() -> None:
         assert "ANTIBODY_DECISION_KEY" not in read_job(name)
 
     assert "ANTIBODY_DECISION_KEY" in read_job("agent")
+
+
+def test_only_the_agent_job_holds_the_context7_key() -> None:
+    for name in ("collect", "trial", "publish"):
+        assert "ANTIBODY_CONTEXT7_KEY" not in read_job(name)
+
+    assert "secrets.ANTIBODY_CONTEXT7_KEY" in read_job("agent")

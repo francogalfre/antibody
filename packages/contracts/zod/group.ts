@@ -46,11 +46,39 @@ export const groupSchema = z
                 z.null(),
               ])
               .default(null),
+            is_agent_authored: z.boolean().default(false),
           })
           .strict(),
       )
       .min(1),
     pull_request_count: z.number().int().gte(1),
+    harness_coverage: z
+      .array(
+        z
+          .object({
+            path: z.string(),
+            similarity: z.number().gte(0).lte(1),
+            is_enforced: z.boolean(),
+          })
+          .strict(),
+      )
+      .default([]),
+    failure_cause_hint: z
+      .union([
+        z.enum([
+          "missing_convention",
+          "ignored_instruction",
+          "misplaced_instruction",
+          "conflicting_instructions",
+          "missing_verification",
+          "needs_enforcement",
+          "product_code",
+          "undetermined",
+        ]),
+        z.null(),
+      ])
+      .default(null),
+    failure_cause_reason: z.union([z.string(), z.null()]).default(null),
   })
   .strict();
 

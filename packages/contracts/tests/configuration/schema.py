@@ -11,7 +11,7 @@ def test_empty_configuration_uses_defaults() -> None:
     assert configuration.minimum_pull_requests_per_group == 3
     assert configuration.sources == tuple(FindingSource)
     assert configuration.ignored_authors == ()
-    assert configuration.model_preset is ModelPreset.BALANCED
+    assert configuration.model_preset is ModelPreset.ECONOMY
     assert configuration.model_provider is ModelProvider.OPENROUTER
     assert configuration.maximum_open_pull_requests == 3
     assert configuration.is_trial_enabled is False

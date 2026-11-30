@@ -5,6 +5,8 @@ from antibody.ai.engineer.harness import list_harness, write_harness_file
 from antibody.ai.engineer.memory import read_memory, update_memory
 from antibody.ai.engineer.repository import read_file, read_history, search_code
 from antibody.ai.engineer.submit import decline_changes, submit_changes
+from antibody.ai.research.docs import read_library_docs
+from antibody.ai.research.version import lookup_latest_version
 
 ENGINEER_TOOLS = [
     read_memory,
@@ -15,6 +17,8 @@ ENGINEER_TOOLS = [
     read_history,
     write_harness_file,
     run_check,
+    read_library_docs,
+    lookup_latest_version,
 ]
 ENGINEER_OUTPUTS = [
     ToolOutput(submit_changes, name="submit_changes"),

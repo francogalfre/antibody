@@ -16,6 +16,7 @@ class RoleModels(ContractModel):
     engineer: str
     reviewer: str
     judge: str
+    light_engineer: str
 
 
 class PresetFile(ContractModel):
@@ -58,6 +59,7 @@ class ModelName:
 class ModelOverrides:
     reader: str | None = None
     engineer: str | None = None
+    light_engineer: str | None = None
     reviewer: str | None = None
     decision: str | None = None
 
@@ -69,3 +71,4 @@ class RoleAssignments:
     reviewer: ModelAssignment
     judge: ModelAssignment
     decision: ModelAssignment | None = None
+    light_engineer: ModelAssignment | None = None

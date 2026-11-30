@@ -3,14 +3,16 @@ from antibody.ai.safety.evidence import render_audit, render_group
 from antibody.contracts.case.schema import CaseFile
 
 
-def render_case_file(case_file: CaseFile) -> str:
-    """Render the case file as the user message for the engineer.
+def render_case_prefix(case_file: CaseFile) -> str:
+    """Render the part of the user message that is the same for every case of a repository.
+
+    It comes first so provider prompt caching reuses it across cases.
 
     Args:
-        case_file: The group or audit, the harness files and the memory.
+        case_file: The case file whose repository facts are rendered.
 
     Returns:
-        Text the engineer can work from, with untrusted text quoted.
+        The repository, the coding agents and the harness files.
     """
     agents = ", ".join(agent.value for agent in case_file.supported_agents)
 
@@ -19,19 +21,35 @@ def render_case_file(case_file: CaseFile) -> str:
         for file in case_file.harness_files
     ]
 
+    return "\n".join(
+        [
+            f"Repository: {escape_untrusted_text(case_file.repository)}",
+            f"Coding agents the team uses: {agents}",
+            "",
+            "Harness files you can read with the tools:",
+            *harness_lines,
+        ]
+    )
+
+
+def render_case_file(case_file: CaseFile) -> str:
+    """Render the case file as the user message for the engineer.
+
+    Args:
+        case_file: The group or audit, the harness files and the memory.
+
+    Returns:
+        The stable prefix first, then the evidence of this case, with untrusted text quoted.
+    """
     mode_lines = render_group(case_file.group) if case_file.group else []
     audit_lines = render_audit(case_file.audit) if case_file.audit else []
 
     return "\n".join(
         [
-            f"Repository: {escape_untrusted_text(case_file.repository)}",
-            f"Mode: {case_file.mode.value}",
-            f"Coding agents the team uses: {agents}",
+            render_case_prefix(case_file),
             "",
+            f"Mode: {case_file.mode.value}",
             *mode_lines,
             *audit_lines,
-            "",
-            "Harness files you can read with the tools:",
-            *harness_lines,
         ]
     )

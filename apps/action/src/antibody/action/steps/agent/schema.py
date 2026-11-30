@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
@@ -6,6 +6,7 @@ from antibody.action.artifact.schema import CollectedFindings
 from antibody.ai.budget.schema import SequentialBudget
 from antibody.ai.loop.schema import CaseOutcome
 from antibody.ai.models.schema import RoleAssignments
+from antibody.ai.research.schema import DocumentationClient, RegistryClient, ResearchUsage
 from antibody.contracts.audit.schema import HarnessAudit
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.configuration.enums import SupportedAgent
@@ -30,6 +31,13 @@ class AgentInputs:
     memory: MemoryFile
     stored_memory: MemoryFile
     harness_files: tuple[HarnessFile, ...]
+
+
+@dataclass(frozen=True)
+class AgentServices:
+    roles: RoleAssignments
+    documentation_client: DocumentationClient | None
+    registry_client: RegistryClient | None
 
 
 @dataclass(frozen=True)
@@ -73,6 +81,10 @@ class CaseTools:
     created_workflow_paths: frozenset[str]
     roles: RoleAssignments
     budget: SequentialBudget
+    dependency_names: frozenset[str] = frozenset()
+    documentation_client: DocumentationClient | None = None
+    registry_client: RegistryClient | None = None
+    research_usage: ResearchUsage = field(default_factory=ResearchUsage)
 
 
 @dataclass(frozen=True)

@@ -14,6 +14,7 @@ class StepEnvironment(BaseModel):
     coding_agent_token: SecretStr = Field(
         default=SecretStr(""), alias="ANTIBODY_CODING_AGENT_TOKEN"
     )
+    context7_key: SecretStr = Field(default=SecretStr(""), alias="ANTIBODY_CONTEXT7_KEY")
     api_url: str = Field(default="", alias="ANTIBODY_API_URL")
     oidc_request_url: str = Field(default="", alias="ACTIONS_ID_TOKEN_REQUEST_URL")
     oidc_request_token: SecretStr = Field(

@@ -1,8 +1,7 @@
-import re
 from collections.abc import Iterable
 
 from antibody.contracts.tool.enums import ToolName
-from antibody.harness.detect.patterns import MARKER_PATTERNS
+from antibody.harness.language.registry import COMPILED_MARKER_PATTERNS
 
 
 def detect_tools_from_markers(relative_paths: Iterable[str]) -> dict[ToolName, str]:
@@ -17,8 +16,8 @@ def detect_tools_from_markers(relative_paths: Iterable[str]) -> dict[ToolName, s
     evidence_paths: dict[ToolName, str] = {}
 
     for relative_path in relative_paths:
-        for tool_name, pattern in MARKER_PATTERNS:
-            if tool_name not in evidence_paths and re.fullmatch(pattern, relative_path):
+        for tool_name, pattern in COMPILED_MARKER_PATTERNS:
+            if tool_name not in evidence_paths and pattern.fullmatch(relative_path):
                 evidence_paths[tool_name] = relative_path
 
     return evidence_paths

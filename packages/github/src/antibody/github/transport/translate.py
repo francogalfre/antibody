@@ -17,6 +17,7 @@ from antibody.github.transport.errors import (
 from antibody.github.transport.limits import (
     DEFAULT_SECONDARY_RATE_LIMIT_WAIT_IN_SECONDS,
     FIRST_SERVER_ERROR_STATUS_CODE,
+    MAXIMUM_ERROR_BODY_CHARACTERS,
     MAXIMUM_RATE_LIMIT_WAIT_IN_SECONDS,
     TOO_MANY_REQUESTS_STATUS_CODE,
 )
@@ -80,6 +81,20 @@ def translate_rate_limit(
     return SecondaryRateLimitError(str(error), retry_after_in_seconds)
 
 
+def describe_request_failure(error: RequestFailed) -> str:
+    """Describe a failed request with the status code and the start of the GitHub message.
+
+    Args:
+        error: The failed request.
+
+    Returns:
+        The status code followed by the response body, cut to a short length.
+    """
+    body = error.response.text[:MAXIMUM_ERROR_BODY_CHARACTERS]
+
+    return f"GitHub answered {error.response.status_code}: {body}"
+
+
 def translate_failure(error: GitHubException) -> TransientGitHubError | GitHubRequestError:
     """Map a githubkit exception to this package's transient or permanent error.
 
@@ -101,6 +116,9 @@ def translate_failure(error: GitHubException) -> TransientGitHubError | GitHubRe
 
         case RequestFailed() if is_status_code_transient(error.response.status_code):
             return TransientGitHubError(str(error))
+
+        case RequestFailed():
+            return GitHubRequestError(describe_request_failure(error))
 
         case _:
             return GitHubRequestError(str(error))

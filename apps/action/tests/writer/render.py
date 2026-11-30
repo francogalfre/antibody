@@ -86,7 +86,7 @@ def test_notes_become_a_not_fixed_section() -> None:
 
 
 def test_no_notes_still_answers_the_not_fixed_section() -> None:
-    assert "## 🚧 Not fixed and why\n\nNothing was left out" in render()
+    assert "## 🚧 Not fixed and why\n\nNo harness problem was left out of this change" in render()
 
 
 def test_sensitive_patch_explains_the_risk() -> None:

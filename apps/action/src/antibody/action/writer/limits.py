@@ -60,4 +60,4 @@ NOT_RUN_TEXT = (
     "Not run in the agent job: the agent job never executes repository code, so the rule "
     "has not been executed yet. The trial and the checks of your CI decide."
 )
-NO_LEFTOVER_TEXT = "Nothing was left out: every problem named above is covered by this change."
+NO_LEFTOVER_TEXT = "No harness problem was left out of this change."

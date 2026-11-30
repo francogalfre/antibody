@@ -1,6 +1,6 @@
 from antibody.action.writer.evidence import render_pull_request_link
 from antibody.action.writer.limits import (
-    COMMENTS_LISTED_MAX_COUNT,
+    DESCRIPTION_COMMENTS_MAX_COUNT,
     NOTHING_UNADDRESSED_TEXT,
     SOURCE_NAMES,
     UNADDRESSED_NO_PATH_TEXT,
@@ -8,6 +8,8 @@ from antibody.action.writer.limits import (
     UNADDRESSED_OUTSIDE_HARNESS_TEXT,
 )
 from antibody.action.writer.neutralize import render_code_span
+from antibody.action.writer.plural import count_noun
+from antibody.action.writer.priority import rank_findings
 from antibody.action.writer.schema import BodyInput
 from antibody.contracts.finding.schema import Finding
 from antibody.harness.allowlist.check import check_path
@@ -26,9 +28,9 @@ def select_unaddressed_findings(body_input: BodyInput) -> tuple[Finding, ...]:
         else frozenset()
     )
 
-    return tuple(finding for finding in body_input.reading.findings if finding.id not in covered)[
-        :COMMENTS_LISTED_MAX_COUNT
-    ]
+    return rank_findings(
+        tuple(finding for finding in body_input.reading.findings if finding.id not in covered)
+    )
 
 
 def render_unaddressed_reason(finding: Finding) -> str:
@@ -57,6 +59,12 @@ def render_unaddressed(body_input: BodyInput) -> str:
     if not findings:
         return NOTHING_UNADDRESSED_TEXT
 
-    rows = [render_unaddressed_row(finding, body_input.repository) for finding in findings]
+    shown = findings[:DESCRIPTION_COMMENTS_MAX_COUNT]
+    rows = [render_unaddressed_row(finding, body_input.repository) for finding in shown]
+    table = "\n".join([UNADDRESSED_TABLE_HEADER, *rows])
+    hidden_count = len(findings) - len(shown)
 
-    return "\n".join([UNADDRESSED_TABLE_HEADER, *rows])
+    if hidden_count == 0:
+        return table
+
+    return f"{table}\n\nAnd {count_noun(hidden_count, 'more comment')} not listed here."

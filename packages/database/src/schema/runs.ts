@@ -1,4 +1,4 @@
-import { numeric, pgTable, uuid } from "drizzle-orm/pg-core";
+import { integer, numeric, pgTable, text, uuid } from "drizzle-orm/pg-core";
 
 import { isolateByOrganization } from "@antibody/database/policies/isolation";
 import { createdAt, primaryId, timestampColumn } from "@antibody/database/schema/columns";
@@ -18,6 +18,8 @@ export const runs = pgTable(
     status: runStatus("status").notNull().default("running"),
     startedAt: timestampColumn("started_at").notNull(),
     finishedAt: timestampColumn("finished_at"),
+    pullRequestNumber: integer("pull_request_number"),
+    pullRequestUrl: text("pull_request_url"),
     costInDollars: numeric("cost_in_dollars", { precision: 10, scale: 4, mode: "number" })
       .notNull()
       .default(0),

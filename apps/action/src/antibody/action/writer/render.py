@@ -1,3 +1,4 @@
+from antibody.action.writer.feedback import render_feedback
 from antibody.action.writer.limits import NEXT_STEPS_TEXT, TITLE_MAX_LENGTH, TITLE_PREFIX
 from antibody.action.writer.neutralize import neutralize_text
 from antibody.action.writer.reading import render_reading
@@ -37,6 +38,7 @@ def render_pull_request_body(body_input: BodyInput) -> str:
         f"## 🧪 How we tested it\n\n{render_tests(body_input)}",
         f"## 🚧 Not fixed and why\n\n{render_not_fixed(body_input)}",
         f"## 🚀 Next steps\n\n{NEXT_STEPS_TEXT}",
+        *([f"## 💬 Feedback\n\n{render_feedback(body_input)}"] if body_input.feedback_url else []),
         f"## ⚠️ Risk\n\n{render_risk(body_input)}",
         render_footer(),
     ]

@@ -1,6 +1,6 @@
 from antibody.action.steps.publish.branch import build_branch_name
 from antibody.action.steps.publish.limits import MEMORY_FILE_PATH
-from antibody.action.steps.publish.schema import PreparedPullRequest
+from antibody.action.steps.publish.schema import PreparedPullRequest, PublishInputs
 from antibody.action.writer.render import build_pull_request_title, render_pull_request_body
 from antibody.action.writer.schema import BodyInput, Reading
 from antibody.contracts.harness.enums import RiskTier
@@ -49,6 +49,7 @@ def build_body_input(
     report: RunReport,
     trials: tuple[TrialResult, ...],
     reading: Reading | None = None,
+    feedback_url: str = "",
 ) -> BodyInput:
     """Gather what the pull request body needs: group, audit, trial, cost and what was read."""
     groups = {group.fingerprint: group for group in report.groups}
@@ -61,24 +62,24 @@ def build_body_input(
         trial=find_trial(patch, trials),
         audit=report.audit,
         reading=reading,
+        feedback_url=feedback_url,
     )
 
 
 def prepare_pull_request(
-    patch: Patch,
-    report: RunReport,
-    trials: tuple[TrialResult, ...],
-    memory_text: str | None,
-    reading: Reading | None = None,
+    patch: Patch, inputs: PublishInputs, memory_text: str | None
 ) -> PreparedPullRequest:
     """Prepare the branch, title, body, labels and files of one pull request."""
-    body = render_pull_request_body(build_body_input(patch, report, trials, reading))
+    report = inputs.bundle.report
+    body_input = build_body_input(
+        patch, report, inputs.trials, inputs.bundle.reading, inputs.feedback_url
+    )
 
     return PreparedPullRequest(
         patch=patch,
         branch_name=build_branch_name(patch),
         title=build_pull_request_title(patch, report.repository),
-        body=body,
+        body=render_pull_request_body(body_input),
         label_names=build_label_names(patch),
         files=build_file_changes(patch, memory_text),
     )

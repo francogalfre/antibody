@@ -54,3 +54,4 @@ class PublishInputs:
     trials: tuple[TrialResult, ...]
     trial_notes: tuple[str, ...]
     state: StateFile
+    feedback_url: str = ""

@@ -5,6 +5,24 @@ TITLE_MAX_LENGTH = 60
 GITHUB_URL_PREFIX = "https://github.com/"
 LINK_REMOVED_TEXT = "[link removed]"
 MENTION_BREAK = "@\u200b"
+ISSUE_REFERENCE_BREAK = "\u200b"
+COMMENTS_LISTED_MAX_COUNT = 30
+EVIDENCE_LISTED_MAX_COUNT = 15
+NOTES_MAX_CHARACTERS = 300
+NOT_SUMMARIZED_TEXT = "not summarized"
+NO_EVIDENCE_TEXT = "No linked evidence."
+READ_INTRO_TEXT = (
+    "Antibody read the review comments and CI failures of the last {days} "
+    "({start} to {end}): {comments} from {pull_requests}{range}."
+)
+NOTHING_READ_TEXT = (
+    "Antibody found no review comments or CI failures in the last {days} ({start} to {end})."
+)
+NOTHING_RECURRED_TEXT = (
+    "No problem repeated in at least {minimum}, so this pull request comes from the harness "
+    "audit, not from review comments."
+)
+RECURRED_TEXT = "{groups} repeated in at least {minimum}. This pull request addresses one of them."
 
 SOURCE_NAMES: dict[FindingSource, str] = {
     FindingSource.CODERABBIT: "CodeRabbit",

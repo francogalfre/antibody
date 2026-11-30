@@ -1,4 +1,9 @@
-import { AGENT_ENVIRONMENT, ALLOWED_EVENT_NAMES, ANTIBODY_WORKFLOW_PATH } from "@/lib/oidc/schema";
+import {
+  AGENT_ENVIRONMENT,
+  ALLOWED_EVENT_NAMES,
+  ANTIBODY_WORKFLOW_PATH,
+  PUBLISH_ENVIRONMENT,
+} from "@/lib/oidc/schema";
 
 import type { ActionsClaims } from "@/lib/oidc/schema";
 
@@ -16,6 +21,10 @@ export function isPinnedToDefaultBranch(claims: ActionsClaims, defaultBranch: st
 
 export function isScheduledOrManualRun(claims: ActionsClaims): boolean {
   return ALLOWED_EVENT_NAMES.some((eventName) => eventName === claims.event_name);
+}
+
+export function isPublishJob(claims: ActionsClaims): boolean {
+  return claims.environment === PUBLISH_ENVIRONMENT;
 }
 
 export function isAgentJob(claims: ActionsClaims): boolean {

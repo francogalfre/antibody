@@ -16,6 +16,7 @@ from antibody.ai.budget.limits import TOOL_CALL_LIMIT_PER_ROLE
 from antibody.ai.budget.schema import SequentialBudget
 from antibody.ai.cause.messages import IGNORED_INSTRUCTION_REASON
 from antibody.ai.engineer.schema import NoChangeReason, Submission
+from antibody.ai.engineer.testing.texts import SAMPLE_REASONING, SAMPLE_SUMMARY
 from antibody.ai.loop.limits import MAXIMUM_REVISIONS_PER_CASE
 from antibody.ai.loop.reasons import (
     BUDGET_BEFORE_REVIEW_REASON,
@@ -61,8 +62,8 @@ def submit_step(
 ) -> Step:
     submission = Submission(
         title=title,
-        summary="Extends the rule.",
-        reasoning="Smallest change.",
+        summary=SAMPLE_SUMMARY,
+        reasoning=SAMPLE_REASONING,
         rung=rung,
         failure_cause=failure_cause,
         evidence_urls=("https://example.test/comment/1",),

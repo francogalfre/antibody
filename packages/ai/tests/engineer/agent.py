@@ -14,6 +14,7 @@ from antibody.ai.engineer.schema import (
     NoChangeReason,
     Submission,
 )
+from antibody.ai.engineer.testing.texts import SAMPLE_REASONING, SAMPLE_SUMMARY
 from antibody.ai.models.schema import ModelAssignment
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.harness.enums import RiskTier
@@ -41,8 +42,8 @@ def write_step(path: str) -> Step:
 def submit_step() -> Step:
     submission = Submission(
         title="Require type hints",
-        summary="Extends the rule.",
-        reasoning="Smallest change.",
+        summary=SAMPLE_SUMMARY,
+        reasoning=SAMPLE_REASONING,
         rung=GuardrailRung.SCOPED_INSTRUCTION,
         evidence_urls=(EVIDENCE_URL,),
     )

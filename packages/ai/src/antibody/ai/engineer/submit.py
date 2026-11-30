@@ -13,6 +13,7 @@ from antibody.ai.engineer.schema import (
     Submission,
 )
 from antibody.ai.engineer.stage import find_highest_tier
+from antibody.ai.engineer.thin import find_thin_parts
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.patch.limits import REPORT_ONLY_NOTES_MAX_COUNT
 from antibody.contracts.patch.schema import Patch
@@ -83,7 +84,8 @@ def submit_changes(run_context: RunContext[EngineerDependencies], submission: Su
         The final patch.
 
     Raises:
-        ModelRetry: When nothing is staged, the evidence is unknown or the patch is invalid.
+        ModelRetry: When nothing is staged, the evidence is unknown, the explanation is too
+            thin or the patch is invalid.
     """
     dependencies = run_context.deps
 
@@ -94,6 +96,11 @@ def submit_changes(run_context: RunContext[EngineerDependencies], submission: Su
 
     if unknown_evidence:
         raise ModelRetry(UNKNOWN_EVIDENCE_MESSAGE.format(unknown=", ".join(unknown_evidence)))
+
+    thin_parts = find_thin_parts(dependencies.staged, submission)
+
+    if thin_parts:
+        raise ModelRetry(" ".join(thin_parts))
 
     try:
         return build_patch(dependencies, submission)

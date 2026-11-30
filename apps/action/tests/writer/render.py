@@ -24,7 +24,7 @@ def test_title_names_what_the_change_prevents() -> None:
 
 
 def test_body_has_the_recurrence_sentence_with_counts_and_sources() -> None:
-    assert "appeared in 3 pull requests: CodeRabbit (3)" in render()
+    assert "appeared in 3 pull requests (CodeRabbit (3))" in render()
 
 
 def test_evidence_is_links_built_from_ids_and_urls() -> None:
@@ -41,7 +41,7 @@ def test_body_never_carries_comment_text() -> None:
 def test_body_lists_changes_cost_and_plain_instructions() -> None:
     body = render()
 
-    assert "- `AGENTS.md` (create, 1 lines): New scoped rule." in body
+    assert "- `AGENTS.md` (create, 1 line): New scoped rule." in body
     assert "Run cost: USD 0.04" in body
     assert "revert the merge commit" in body
     assert "/antibody" not in body

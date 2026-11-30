@@ -69,8 +69,8 @@ def test_the_body_explains_the_fix_in_plain_words() -> None:
 
     assert "A lint rule now flags it before review." in body
     assert "- [#11](https://github.com/acme/widgets/pull/11#rf11): CodeRabbit, `reviewer`" in body
-    assert "- `eslint.config.js` (replace, 1 lines): Turns the any rule on" in body
-    assert "- Chosen fix: a lint rule, so a tool flags the mistake automatically." in body
+    assert "- `eslint.config.js` (replace, 1 line): Turns the any rule on" in body
+    assert "- **Chosen fix:** a lint rule, so a tool flags the mistake automatically." in body
     assert "an instruction already exists but agents did not follow it" in body
     assert "- A type change: rejected, too large for one pull request." in body
     assert "- Permissions: needs a maintainer" in body
@@ -118,5 +118,5 @@ def test_a_vaccine_body_lists_the_failing_audit_checks_with_their_detail() -> No
     )
 
     assert "- `formatter_configured`: A formatter is configured. No formatter configuration" in body
-    assert "found 1 gaps" in body
+    assert "found 1 gap to close" in body
     assert build_pull_request_title(patch, REPOSITORY) == "Antibody: stop any in the api"

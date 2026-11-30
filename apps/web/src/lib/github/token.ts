@@ -2,7 +2,7 @@ import { App } from "@octokit/app";
 
 import { readEnvironment } from "@/lib/environment/read";
 
-import type { TokenPermissions, TokenRequest } from "@/lib/github/schema";
+import type { InstallationCredential, TokenPermissions, TokenRequest } from "@/lib/github/schema";
 
 function createApplication(): App {
   const environment = readEnvironment();
@@ -25,7 +25,9 @@ export function buildTokenParameters(
   return { installation_id: installationId, permissions, repositories: [repositoryName] };
 }
 
-export async function mintInstallationToken(request: TokenRequest): Promise<string> {
+export async function mintInstallationCredential(
+  request: TokenRequest,
+): Promise<InstallationCredential> {
   const parameters = buildTokenParameters(
     request.installationId,
     request.permissions,
@@ -37,5 +39,11 @@ export async function mintInstallationToken(request: TokenRequest): Promise<stri
     parameters,
   );
 
-  return response.data.token;
+  return { token: response.data.token, expiresAt: response.data.expires_at };
+}
+
+export async function mintInstallationToken(request: TokenRequest): Promise<string> {
+  const credential = await mintInstallationCredential(request);
+
+  return credential.token;
 }

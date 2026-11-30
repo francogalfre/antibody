@@ -23,6 +23,11 @@ export type UserInstallation = {
 
 export type TokenPermissions = Record<string, "read" | "write">;
 
+export type InstallationCredential = {
+  token: string;
+  expiresAt: string;
+};
+
 export type TokenRequest = {
   installationId: number;
   permissions: TokenPermissions;

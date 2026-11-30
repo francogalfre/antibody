@@ -33,3 +33,15 @@ CHECK_ALREADY_ASKED_REASON = (
     "say in the summary that the change was not checked."
 )
 ALREADY_READ_REASON = "This file was already read in this pass. See the earlier reply."
+THIN_SUMMARY_MESSAGE = (
+    "The summary must be a plain paragraph of {minimum} to {maximum} characters that says what "
+    "kept going wrong and what the change does, for a reader who has not seen the audit."
+)
+MISSING_ALTERNATIVES_MESSAGE = (
+    "The reasoning must name at least one rejected alternative as a line starting with "
+    "`- ` in the form `- <option>: <why not>`."
+)
+LONG_FILE_REASON_MESSAGE = (
+    "The reason of every file must be one line of at most {maximum} characters. "
+    "Too long or multi-line: {paths}."
+)

@@ -9,6 +9,7 @@ from antibody.ai.budget.limits import REVISION_REQUEST_LIMIT
 from antibody.ai.clock.create import create_run_deadline
 from antibody.ai.clock.fake import FakeClock
 from antibody.ai.engineer.schema import Submission
+from antibody.ai.engineer.testing.texts import SAMPLE_REASONING, SAMPLE_SUMMARY
 from antibody.ai.loop.reasons import (
     MODEL_BEHAVIOR_REASON,
     TIME_EXPIRED_REASON,
@@ -38,8 +39,8 @@ WRITE: Step = (
 )
 SUBMISSION = Submission(
     title="Require type hints",
-    summary="Extends the rule.",
-    reasoning="Smallest change.",
+    summary=SAMPLE_SUMMARY,
+    reasoning=SAMPLE_REASONING,
     rung=GuardrailRung.SCOPED_INSTRUCTION,
     failure_cause=FailureCause.MISSING_CONVENTION,
     evidence_urls=("https://example.test/comment/1",),

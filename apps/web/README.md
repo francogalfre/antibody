@@ -13,6 +13,7 @@ The product's front door and control room: landing, GitHub sign in, repository l
 - API for the Action, authenticated only with the GitHub Actions OIDC token (`jose`, issuer, audience `antibody`, `job_workflow_ref` must be `<repository>/.github/workflows/antibody.yml@...`, event `schedule` or `workflow_dispatch`, repository must be installed):
   - `POST /api/runs` validates a `RunReport` and stores the run, problems, evidence links (ids and URLs only, never comment text), pull requests and measurements.
   - `POST /api/keys/model` returns the decrypted model key of the repository's organization, with `Cache-Control: no-store`. It is never logged.
+  - `POST /api/keys/github` takes `{ "repository": "owner/name" }` (must equal the token claim) and returns `{ token, expires_at }`, an installation token limited to that repository with `contents: write` and `pull_requests: write`. 404 when the app is not installed, 429 past 20 requests per hour per repository. `Cache-Control: no-store`, never logged.
 - Dashboard per repository: problems (red active, stone resolved) with evidence links, pull requests with rung, risk tier and measurement, cost per run.
 
 ## Never
@@ -32,7 +33,7 @@ apps/web/
       (marketing)/   landing page and layout, components/ and lib/ for landing only
       (dashboard)/   signed-in layout with session guard: repositories (list, dashboard, diagnosis, setup), settings
       installation/  GitHub App setup callback route
-      api/           route handlers: auth, runs, keys/model
+      api/           route handlers: auth, runs, keys/model, keys/github
     components/layout/  header and logo shared by both groups
     lib/             server features, one folder per domain: auth, api, database, dashboard, diagnosis,
                      environment, forms, github, keys, oidc, organization, reports, settings, setup

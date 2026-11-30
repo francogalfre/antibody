@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { isAgentJob, isPinnedToDefaultBranch } from "@/lib/oidc/workflow";
+import { isAgentJob, isPinnedToDefaultBranch, isPublishJob } from "@/lib/oidc/workflow";
 
 import type { ActionsClaims } from "@/lib/oidc/schema";
 
@@ -28,6 +28,24 @@ describe("agent job detection", () => {
 
   test("another environment is rejected", () => {
     expect(isAgentJob(buildClaims("production"))).toBe(false);
+  });
+
+  test("the publish environment is not the agent job", () => {
+    expect(isAgentJob(buildClaims("antibody-publish"))).toBe(false);
+  });
+});
+
+describe("publish job detection", () => {
+  test("the publish environment is accepted", () => {
+    expect(isPublishJob(buildClaims("antibody-publish"))).toBe(true);
+  });
+
+  test("the agent environment is rejected", () => {
+    expect(isPublishJob(buildClaims("antibody-agent"))).toBe(false);
+  });
+
+  test("a missing environment is rejected", () => {
+    expect(isPublishJob(buildClaims(undefined))).toBe(false);
   });
 });
 

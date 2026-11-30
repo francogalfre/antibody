@@ -1,16 +1,17 @@
-from antibody.action.writer.evidence import render_evidence
 from antibody.action.writer.limits import TITLE_MAX_LENGTH, TITLE_PREFIX
 from antibody.action.writer.neutralize import neutralize_text
+from antibody.action.writer.reading import render_reading
 from antibody.action.writer.schema import BodyInput
 from antibody.action.writer.sections import (
     render_changes,
     render_footer,
     render_not_fixed,
     render_risk,
+    render_seen,
     render_sentence,
     render_tests,
-    render_why,
 )
+from antibody.action.writer.why import render_why
 from antibody.contracts.patch.schema import Patch
 
 
@@ -23,9 +24,12 @@ def build_pull_request_title(patch: Patch, repository: str) -> str:
 
 def render_pull_request_body(body_input: BodyInput) -> str:
     """Render the pull request body from structured data, with no model involved."""
+    reading = render_reading(body_input)
+
     sections = [
         f"## In one sentence\n\n{render_sentence(body_input)}",
-        f"## What we saw\n\n{render_evidence(body_input)}",
+        *([f"## What Antibody read\n\n{reading}"] if reading else []),
+        f"## What we saw\n\n{render_seen(body_input)}",
         f"## What changes\n\n{render_changes(body_input)}",
         f"## Why this fix\n\n{render_why(body_input)}",
         f"## How we tested it\n\n{render_tests(body_input)}",

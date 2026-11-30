@@ -1,9 +1,6 @@
 from datetime import datetime
 
-from antibody.github.pagination.limits import (
-    MAXIMUM_RATE_LIMIT_WAIT_IN_SECONDS,
-    MINIMUM_REMAINING_RATE_LIMIT_POINTS,
-)
+from antibody.github.pagination.limits import MINIMUM_REMAINING_RATE_LIMIT_POINTS
 from antibody.github.pagination.schema import RateLimit
 from antibody.github.transport.schema import JsonObject
 
@@ -35,11 +32,11 @@ def compute_wait_in_seconds(rate_limit: RateLimit | None, now: datetime) -> floa
         now: The current time.
 
     Returns:
-        Zero while the budget is healthy, otherwise the seconds until the reset, capped.
+        Zero while the budget is healthy, otherwise the seconds until the reset.
     """
     if rate_limit is None or rate_limit.remaining >= MINIMUM_REMAINING_RATE_LIMIT_POINTS:
         return 0.0
 
     seconds_until_reset = (rate_limit.reset_at - now).total_seconds()
 
-    return min(max(seconds_until_reset, 0.0), MAXIMUM_RATE_LIMIT_WAIT_IN_SECONDS)
+    return max(seconds_until_reset, 0.0)

@@ -29,6 +29,8 @@ class FakeGitHubClient:
         merged_pull_requests: tuple[PullRequestSummary, ...] = (),
         authorships: tuple[PullRequestAuthorship, ...] = (),
     ) -> None:
+        self.pull_request_count = 0
+        self.budget_checks: list[int] = []
         self.authorships = authorships
         self.comments = comments
         self.rejected_pull_requests = rejected_pull_requests
@@ -78,6 +80,16 @@ class FakeGitHubClient:
         self.read_calls.append(f"authorship {repository} {since.isoformat()}")
 
         return self.authorships
+
+    async def count_pull_requests(self, repository: str, since: datetime) -> int:
+        """Return the scripted pull request count."""
+        self.read_calls.append(f"count {repository} {since.isoformat()}")
+
+        return self.pull_request_count
+
+    async def ensure_points_budget(self, pull_request_count: int) -> None:
+        """Record the check."""
+        self.budget_checks.append(pull_request_count)
 
     async def create_branch(self, request: BranchRequest) -> str | None:
         """Record the write."""

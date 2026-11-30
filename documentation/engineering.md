@@ -4,11 +4,12 @@ Repo-wide architecture and stack. Code-level rules (naming, docstrings, imports,
 
 ## Current state of the repo
 
-Updated on 2026-11-19. Every package and app in the layout below exists and passes the full gate:
+Updated on 2026-11-24. Every package and app in the layout below exists and passes the full gate:
 
 - Python: `contracts`, `github`, `sources`, `harness`, `memory`, `agent`, `trial` and `apps/action` (pipeline steps, CLI, diagnosis service, Docker image).
 - TypeScript: `packages/database` (Drizzle, row level security, encrypted keys) and `apps/web` (sign in, diagnosis, setup pull request, run API, dashboard).
 - `packages/skills` (the setup skill) and `packages/evals` (fixtures and measurements).
+- Engine v2 (2026-11-24): the reader only sees findings the parsers could not interpret, failure cause hints and rung table, a revision loop with a deterministic recheck, research tools (Context7 and package registries), open-weight presets with a light engineer, language packs for every mainstream language, the `.claude/settings.json` content guard and harness coverage by embeddings.
 - Not done yet: the final logo files, the deploy (GitHub App, database, Vercel, the published Action image) and the uninstall webhook.
 
 [plan.md](./plan.md) lists what gets built next and in which order.
@@ -22,8 +23,8 @@ Updated on 2026-11-19. Every package and app in the layout below exists and pass
 | agent | Pydantic AI: typed tools, dependency injection, structured output, `UsageLimits`, `TestModel` and `FunctionModel` in tests |
 | GitHub | githubkit (typed, async, GraphQL, GitHub App auth) |
 | CLI | Typer |
-| configuration | pydantic-settings for environment, ruamel.yaml for `.antibody/config.yml` |
-| HTTP | httpx with tenacity retries |
+| configuration | pydantic-settings for environment, ruamel.yaml for `.antibody/config.yml` and for YAML syntax validation of patches in `antibody.ai` |
+| HTTP | httpx with tenacity retries. `antibody.ai` also uses httpx for the research tools, to fixed hosts only |
 | logs | structlog |
 | grouping | fastembed (local ONNX embeddings) and scikit-learn |
 | models | OpenRouter or Vercel AI Gateway through Pydantic AI, one key for every role |
@@ -176,3 +177,11 @@ Do not reopen these. Extend what exists.
 - **2026-11-19. The decision key never meets the coding agent.** The `trial` job has two steps: `trial` (coding agent token) and `judge` (decision key). The trial step refuses to run with the decision key in its environment.
 - **2026-11-19. Environment overrides win over the preset.** `ANTIBODY_MODEL_PROVIDER`, `ANTIBODY_MODEL_PRESET`, `ANTIBODY_READER_MODEL`, `ANTIBODY_ENGINEER_MODEL`, `ANTIBODY_REVIEWER_MODEL`, `ANTIBODY_DECISION_MODEL`. Only `apps/action` reads them, from an injected mapping. Local commands load `.env` from the current directory with a small parser of ours, the Action never loads files.
 - **2026-11-21. Typography is Mona Sans, Inter and Geist Mono.** Mona Sans (the wordmark at width 125) for display, Inter for text, Geist Mono for evidence. Gravure, Geist Serif and Hanken Grotesk are dropped. Red is also the landing accent: footer, card backgrounds and small marks, see [design.md](./design.md).
+- **2026-11-24. Language packs are data.** Each language is one file in `packages/harness/src/antibody/harness/language/packs/` (manifest markers, extensions, tools, strictness and boundary signals). Detection, tool detection, the audit and the allowlist read the same registry. Adding a language is adding a pack.
+- **2026-11-24. The economy preset is the default.** Presets use open-weight models through OpenRouter or Vercel AI Gateway (gateway ids `zai/`, `alibaba/`, `spacexai/`). Each preset has a `light_engineer` for revisions of the cheap rungs. `balanced` and `max` are opt in.
+- **2026-11-24. Research tools reach fixed hosts only.** `read_library_docs` and `lookup_latest_version` talk to Context7 and the package registries, with names restricted to dependencies parsed from the repository manifests, capped output, no redirects and 6 calls per run. The Context7 key lives only in the agent job.
+- **2026-11-24. `.claude/settings.json` has a content guard.** It and `.cursor/hooks.json` are sensitive, and only the `hooks` key may change. Unsafe hook commands (network, shell strings, paths outside the repository) are refused in `antibody.harness.settings`. `.claude/settings.local.json`, `.gemini/settings.json` and `.codex/` stay report only.
+- **2026-11-24. Python `package.json` files declare workspace dependencies.** Each one lists the `@antibody/*` packages the Python project imports, so Turborepo invalidates dependents when a dependency changes. Without it a stale cache gave a false green.
+- **2026-11-24. The coverage ignore is anchored.** `.gitignore` uses `/coverage`, `apps/*/coverage/` and `packages/*/coverage/`. A bare `coverage` silently dropped the source folder `apps/action/src/antibody/action/coverage`.
+- **2026-11-24. Harness coverage lives in `apps/action` for now.** Comparing groups with harness files by embeddings needs the embedder of `antibody.sources` and the files of `antibody.harness`, which are independent layers, so only `apps/action` can wire both. Moving it to a package is a later decision.
+- **2026-11-24. The audit gained `structural_rules_configured` (weight 3).** A structural rule engine (ast-grep or Semgrep) is configured. Strict types and the linter weigh 12 each, the formatter 5.

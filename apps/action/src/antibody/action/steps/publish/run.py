@@ -4,6 +4,7 @@ from antibody.action.oidc.schema import HttpTransport
 from antibody.action.steps.publish.batch import prepare_all_pull_requests
 from antibody.action.steps.publish.finalize import finalize_report
 from antibody.action.steps.publish.inputs import load_publish_inputs
+from antibody.action.steps.publish.log import log_pull_request, log_unpublished_patch
 from antibody.action.steps.publish.open import open_prepared_pull_request
 from antibody.action.steps.publish.schema import PreparedPullRequest, PublishOutcome
 from antibody.action.steps.publish.select import limit_to_open_slots, validate_patches
@@ -52,7 +53,18 @@ async def run_publish_step(
 
     final_report = finalize_report(report, opened, refused, inputs.trials, inputs.trial_notes)
 
+    for item in opened:
+        log_pull_request(item)
+
+    for unpublished in inputs.bundle.unpublished_patches:
+        log_unpublished_patch(unpublished, final_report)
+
     if should_write:
         post_run_report(context.environment, transport, final_report)
 
-    return PublishOutcome(pull_requests=opened, refused=refused, report=final_report)
+    return PublishOutcome(
+        pull_requests=opened,
+        refused=refused,
+        report=final_report,
+        unpublished=inputs.bundle.unpublished_patches,
+    )

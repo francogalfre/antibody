@@ -28,7 +28,7 @@ def build_agent_services(
     context7_key = context.environment.context7_key.get_secret_value()
 
     if context7_key:
-        mask_secret(context7_key, sys.stdout)
+        mask_secret(context7_key, sys.stdout, context.process_environment)
 
     return AgentServices(
         roles=roles,

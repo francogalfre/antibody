@@ -4,9 +4,12 @@ from pydantic_ai.capabilities import Caching
 from pydantic_ai.exceptions import ModelAPIError
 
 from antibody.ai.budget.call import run_with_budget
+from antibody.ai.budget.estimate import estimate_review_cost_in_dollars
+from antibody.ai.budget.exceptions import ModelBehaviorError
 from antibody.ai.budget.schema import BudgetedCall
 from antibody.ai.models.enums import AgentRole
 from antibody.ai.reviewer.decision import review_with_decision_model
+from antibody.ai.reviewer.messages import REVIEW_RETRY_NUDGE
 from antibody.ai.reviewer.paths import PROMPT_PATH
 from antibody.ai.reviewer.render import render_review_request
 from antibody.ai.reviewer.schema import ReviewRequest, ReviewVerdict
@@ -14,11 +17,12 @@ from antibody.ai.reviewer.schema import ReviewRequest, ReviewVerdict
 logger = structlog.get_logger()
 
 
-async def review_with_language_model(request: ReviewRequest) -> ReviewVerdict:
-    """Review a patch with the reviewer language model, a different family from the engineer.
+async def run_language_review(request: ReviewRequest, prompt: str) -> ReviewVerdict:
+    """Run the reviewer language model once on a prompt and charge its cost.
 
     Args:
         request: The patch, its case file, the reviewer model and the run budget.
+        prompt: The review message to send.
 
     Returns:
         The reviewer verdict with its reasons.
@@ -38,15 +42,42 @@ async def review_with_language_model(request: ReviewRequest) -> ReviewVerdict:
 
     call = BudgetedCall(
         role=AgentRole.REVIEWER,
-        prompt=render_review_request(request.case_file, request.patch),
+        prompt=prompt,
         prices=request.reviewer.prices,
         budget=request.budget,
         dependencies=None,
+        estimated_cost_in_dollars=estimate_review_cost_in_dollars(prompt, request.reviewer.prices),
     )
 
     run = await run_with_budget(agent, call)
 
     return run.output
+
+
+async def review_with_language_model(request: ReviewRequest) -> ReviewVerdict:
+    """Review a patch with the reviewer language model, a different family from the engineer.
+
+    A reply that cannot be parsed is asked for once more with a short nudge.
+
+    Args:
+        request: The patch, its case file, the reviewer model and the run budget.
+
+    Returns:
+        The reviewer verdict with its reasons.
+
+    Raises:
+        BudgetExhaustedError: When the budget is gone before or during the review.
+        ModelBehaviorError: When the reviewer cannot produce a valid verdict twice.
+    """
+    prompt = render_review_request(request.case_file, request.patch)
+
+    try:
+        return await run_language_review(request, prompt)
+
+    except ModelBehaviorError:
+        logger.warning("reviewer.unparsable_reply_retried")
+
+    return await run_language_review(request, f"{prompt}\n\n{REVIEW_RETRY_NUDGE}")
 
 
 async def review_patch(request: ReviewRequest) -> ReviewVerdict:

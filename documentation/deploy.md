@@ -38,7 +38,7 @@ Create the production app with the steps in [github-app.md](./github-app.md): th
 ## 7. First run
 
 1. Sign in, install the GitHub App on the Antibody repository itself, and open the diagnosis.
-2. Save a model key with a spending limit (OpenRouter or Vercel AI Gateway), or plan to add it as the `ANTIBODY_MODEL_KEY` repository secret. Optionally add a TypeSafe key as the `ANTIBODY_DECISION_KEY` secret: the reviewer and the trial judge then run on the cheap decision model (Jev).
+2. Save a model key with a spending limit (OpenRouter or Vercel AI Gateway), or plan to add it as the `ANTIBODY_MODEL_KEY` repository secret. Optionally add a TypeSafe key as the `ANTIBODY_DECISION_KEY` secret: the reviewer and the trial judge then run on the cheap decision model (Jev). Optionally add a Context7 key as the `ANTIBODY_CONTEXT7_KEY` secret: it is exposed to the `agent` job only and lets the engineer read library documentation.
 3. Press "Add Antibody" and merge the setup pull request after reading it.
 4. In the repository settings, create the `antibody-agent` environment restricted to the default branch.
 5. Run the `antibody` workflow by hand once. Read the pull requests it opens as a user would.

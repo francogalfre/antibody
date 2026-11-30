@@ -3,7 +3,9 @@ dist
 build
 .next
 out
-coverage
+/coverage
+apps/*/coverage/
+packages/*/coverage/
 *.tsbuildinfo
 .turbo
 .env*

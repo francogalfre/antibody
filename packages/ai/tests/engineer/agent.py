@@ -7,6 +7,7 @@ from pydantic_ai.models.function import FunctionModel
 from antibody.ai.budget.schema import ModelPrices
 from antibody.ai.engineer.agent import build_engineer
 from antibody.ai.engineer.case import render_case_file
+from antibody.ai.engineer.messages import CHECK_ALREADY_ASKED_REASON
 from antibody.ai.engineer.schema import (
     EngineerDependencies,
     NoChangeNeeded,
@@ -151,3 +152,22 @@ async def test_a_refused_check_is_reported_and_never_recorded_as_a_result(
     assert isinstance(run.output, Patch)
     assert run.output.check_results == ()
     assert any("tests is not executed" in text for text in collect_tool_returns(received[-1]))
+
+
+async def test_a_second_check_is_refused_without_reaching_the_runner(
+    case_file: CaseFile,
+    dependencies: EngineerDependencies,
+    build_scripted_model: BuildScriptedModel,
+) -> None:
+    check_step: Step = ("run_check", {"check_kind": "tests"})
+    model, received = build_scripted_model(
+        [write_step("AGENTS.md"), check_step, check_step, submit_step()]
+    )
+
+    run = await build_engineer(build_assignment(model)).run(
+        render_case_file(case_file), deps=dependencies
+    )
+
+    assert isinstance(run.output, Patch)
+    assert len(run.output.check_results) == 1
+    assert any(CHECK_ALREADY_ASKED_REASON in text for text in collect_tool_returns(received[-1]))

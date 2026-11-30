@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta
+
 import structlog
 from tenacity import AsyncRetrying
 
@@ -6,10 +8,11 @@ from antibody.github.pagination.limits import (
     MAXIMUM_SECONDARY_RATE_LIMIT_RETRIES,
     PAUSE_BETWEEN_GRAPHQL_REQUESTS_IN_SECONDS,
 )
+from antibody.github.pagination.message import describe_points_exhaustion
 from antibody.github.pagination.ratelimit import compute_wait_in_seconds, read_rate_limit
 from antibody.github.pagination.retry import execute_with_retry
 from antibody.github.pagination.schema import Clock, RateLimit, Sleeper
-from antibody.github.transport.errors import SecondaryRateLimitError
+from antibody.github.transport.errors import RateLimitExhaustedError, SecondaryRateLimitError
 from antibody.github.transport.schema import GraphQLTransport, JsonObject
 
 logger = structlog.get_logger()
@@ -30,16 +33,36 @@ class BudgetedTransport:
         self._last_rate_limit: RateLimit | None = None
         self._has_sent_request = False
 
+    def _build_exhaustion(self, reset_at: datetime) -> RateLimitExhaustedError:
+        wait_in_seconds = (reset_at - self._clock.now()).total_seconds()
+
+        return RateLimitExhaustedError(describe_points_exhaustion(reset_at), wait_in_seconds)
+
     async def _wait_before_request(self) -> None:
         if self._has_sent_request:
             await self._sleeper.sleep(PAUSE_BETWEEN_GRAPHQL_REQUESTS_IN_SECONDS)
 
-        wait_in_seconds = compute_wait_in_seconds(self._last_rate_limit, self._clock.now())
+        now = self._clock.now()
+        wait_in_seconds = compute_wait_in_seconds(self._last_rate_limit, now)
+
+        if wait_in_seconds > MAXIMUM_RATE_LIMIT_WAIT_IN_SECONDS:
+            logger.error("github.rate_limit.exhausted", wait_in_seconds=wait_in_seconds)
+            raise self._build_exhaustion(now + timedelta(seconds=wait_in_seconds))
 
         if wait_in_seconds > 0:
             logger.warning("github.rate_limit.backoff", wait_in_seconds=wait_in_seconds)
             await self._sleeper.sleep(wait_in_seconds)
             self._last_rate_limit = None
+
+    def _log_rate_limit(self) -> None:
+        if self._last_rate_limit is None:
+            return
+
+        logger.info(
+            "github.rate_limit.status",
+            remaining=self._last_rate_limit.remaining,
+            cost=self._last_rate_limit.cost,
+        )
 
     async def _wait_after_secondary_limit(self, error: SecondaryRateLimitError) -> None:
         wait_in_seconds = min(error.retry_after_in_seconds, MAXIMUM_RATE_LIMIT_WAIT_IN_SECONDS)
@@ -66,6 +89,8 @@ class BudgetedTransport:
             The `data` object of the response.
 
         Raises:
+            RateLimitExhaustedError: When the GraphQL points budget resets later than the
+                maximum wait. The message names the reset time in UTC.
             SecondaryRateLimitError: When the secondary limit still answers after the
                 last allowed retry.
         """
@@ -77,6 +102,10 @@ class BudgetedTransport:
             try:
                 response = await self._send(query, variables)
 
+            except RateLimitExhaustedError as error:
+                reset_at = self._clock.now() + timedelta(seconds=error.retry_after_in_seconds)
+                raise self._build_exhaustion(reset_at) from error
+
             except SecondaryRateLimitError as error:
                 if retries_left == 0:
                     raise
@@ -86,5 +115,6 @@ class BudgetedTransport:
                 continue
 
             self._last_rate_limit = read_rate_limit(response)
+            self._log_rate_limit()
 
             return response

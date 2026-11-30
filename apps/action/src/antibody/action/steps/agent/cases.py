@@ -1,6 +1,10 @@
 from itertools import islice
 
-from antibody.action.steps.agent.limits import MAXIMUM_REPOSITORY_PATHS, SENSITIVE_LAYERS
+from antibody.action.steps.agent.limits import (
+    FAILING_CHECKS_PER_CASE_MAX_COUNT,
+    MAXIMUM_REPOSITORY_PATHS,
+    SENSITIVE_LAYERS,
+)
 from antibody.action.steps.agent.schema import CaseBase
 from antibody.contracts.audit.schema import HarnessAudit
 from antibody.contracts.case.schema import CaseFile
@@ -66,10 +70,21 @@ def keep_layers(audit: HarnessAudit, *, is_sensitive: bool) -> HarnessAudit:
     return audit.model_copy(update={"checks": checks})
 
 
+def keep_first_failing_checks(audit: HarnessAudit) -> HarnessAudit:
+    """Keep the passing checks and only the first failing ones, so a case stays small."""
+    failing_checks = [check for check in audit.checks if not check.is_passing]
+    dropped_ids = {check.id for check in failing_checks[FAILING_CHECKS_PER_CASE_MAX_COUNT:]}
+
+    checks = tuple(check for check in audit.checks if check.id not in dropped_ids)
+
+    return audit.model_copy(update={"checks": checks})
+
+
 def build_vaccine_cases(base: CaseBase, audit: HarnessAudit) -> tuple[CaseFile, ...]:
     """Build one standard case, plus a sensitive one when a sensitive layer has a failing check."""
-    sensitive_audit = keep_layers(audit, is_sensitive=True)
-    cases = [build_vaccine_case(base, keep_layers(audit, is_sensitive=False))]
+    sensitive_audit = keep_first_failing_checks(keep_layers(audit, is_sensitive=True))
+    standard_audit = keep_first_failing_checks(keep_layers(audit, is_sensitive=False))
+    cases = [build_vaccine_case(base, standard_audit)]
 
     if any(not check.is_passing for check in sensitive_audit.checks):
         cases.append(build_vaccine_case(base, sensitive_audit))

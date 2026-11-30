@@ -1,6 +1,7 @@
 from antibody.ai.budget.exceptions import BudgetExhaustedError
 from antibody.ai.budget.limits import TOKENS_PER_PRICE_UNIT
 from antibody.ai.budget.schema import ModelPrices, SequentialBudget, TokenCounts
+from antibody.ai.models.enums import AgentRole
 
 
 def calculate_cost_in_dollars(counts: TokenCounts, prices: ModelPrices) -> float:
@@ -47,34 +48,44 @@ def remaining_budget_in_dollars(budget: SequentialBudget) -> float:
 
 
 def is_budget_exhausted(budget: SequentialBudget) -> bool:
-    """Tell whether the run has used its whole budget.
+    """Tell whether the run has used everything it may spend.
 
     Args:
         budget: The run budget.
 
     Returns:
-        True when nothing remains to spend.
+        True when nothing remains.
     """
     return remaining_budget_in_dollars(budget) <= 0.0
 
 
-def ensure_budget_remains(budget: SequentialBudget) -> None:
-    """Stop the run before a call when the budget is gone.
+def should_stop_after_request(budget: SequentialBudget, role: AgentRole) -> bool:
+    """Tell whether a role must stop after a request that was just charged.
+
+    The reviewer never stops after the fact: its response is paid for and valid, and the check
+    before the call already refused a review that could not be afforded.
 
     Args:
         budget: The run budget.
+        role: The role that just made a request.
+
+    Returns:
+        True when the role has nothing left and is not the reviewer.
+    """
+    return role is not AgentRole.REVIEWER and is_budget_exhausted(budget)
+
+
+def ensure_budget_remains(budget: SequentialBudget, estimated_cost_in_dollars: float = 0.0) -> None:
+    """Stop the run before a call when the budget cannot afford it.
+
+    Args:
+        budget: The run budget.
+        estimated_cost_in_dollars: What the call is expected to cost.
 
     Raises:
-        BudgetExhaustedError: When nothing remains to spend.
+        BudgetExhaustedError: When nothing remains, or less than the estimated cost remains.
     """
-    if is_budget_exhausted(budget):
+    remaining = remaining_budget_in_dollars(budget)
+
+    if remaining <= 0.0 or remaining < estimated_cost_in_dollars:
         raise BudgetExhaustedError
-
-
-def mark_budget_exhausted(budget: SequentialBudget) -> None:
-    """Count the whole limit as spent, after a call hit its token limit.
-
-    Args:
-        budget: The run budget.
-    """
-    budget.spent_in_dollars = max(budget.spent_in_dollars, budget.limit_in_dollars)

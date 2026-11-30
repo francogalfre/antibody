@@ -2,16 +2,30 @@ from collections.abc import Callable, Sequence
 from dataclasses import replace
 
 from pydantic import JsonValue
-from pydantic_ai.messages import ModelMessage, ModelRequest, UserPromptPart
-from pydantic_ai.models.function import FunctionModel
+from pydantic_ai.messages import (
+    ModelMessage,
+    ModelRequest,
+    ModelResponse,
+    ToolCallPart,
+    UserPromptPart,
+)
+from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pydantic_ai.models.test import TestModel
 
+from antibody.ai.budget.limits import TOOL_CALL_LIMIT_PER_ROLE
+from antibody.ai.budget.schema import SequentialBudget
 from antibody.ai.cause.messages import IGNORED_INSTRUCTION_REASON
 from antibody.ai.engineer.schema import NoChangeReason, Submission
 from antibody.ai.loop.limits import MAXIMUM_REVISIONS_PER_CASE
-from antibody.ai.loop.reasons import FORBIDDEN_PATH_DROP_REASON
+from antibody.ai.loop.reasons import (
+    BUDGET_BEFORE_REVIEW_REASON,
+    FORBIDDEN_PATH_DROP_REASON,
+    MODEL_BEHAVIOR_REASON,
+)
 from antibody.ai.loop.run import handle_case_file
 from antibody.ai.loop.schema import BudgetExceeded, CaseRunInput, PatchDropped, PatchReady
+from antibody.ai.models.enums import AgentRole
+from antibody.ai.reviewer.messages import REVIEW_RETRY_NUDGE
 from antibody.ai.reviewer.schema import ReviewVerdict
 from antibody.contracts.group.enums import FailureCause
 from antibody.contracts.harness.enums import RiskTier
@@ -137,7 +151,9 @@ async def test_loop_stops_after_three_revisions(
 
     outcome = await handle_case_file(make_run_input(engineer, reviewer, 1.0))
 
-    assert outcome == PatchDropped(reasons=("rule is not testable",))
+    assert isinstance(outcome, PatchDropped)
+    assert outcome.reasons == ("rule is not testable",)
+    assert outcome.unpublished_patch is not None
     assert len(reviewer_received) == MAXIMUM_REVISIONS_PER_CASE + 1
 
 
@@ -149,7 +165,9 @@ async def test_loop_stops_when_a_revision_repeats_the_proposal(
 
     outcome = await handle_case_file(make_run_input(engineer, reviewer, 1.0))
 
-    assert outcome == PatchDropped(reasons=("rule is not testable",))
+    assert isinstance(outcome, PatchDropped)
+    assert outcome.reasons == ("rule is not testable",)
+    assert outcome.unpublished_patch is not None
     assert len(reviewer_received) == 1
 
 
@@ -248,6 +266,9 @@ async def test_revisions_of_a_strong_rung_keep_the_main_engineer(
     assert light_received == []
 
 
+UNPARSABLE: Step = ("output", {"unexpected": "value"})
+
+
 async def test_zero_budget_stops_before_any_call(
     build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
 ) -> None:
@@ -260,7 +281,7 @@ async def test_zero_budget_stops_before_any_call(
     assert engineer_received == []
 
 
-async def test_token_limit_derived_from_the_budget_stops_the_run(
+async def test_a_request_that_overspends_the_budget_stops_the_run(
     build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
 ) -> None:
     engineer, _ = build_scripted_model([write_step(), submit_step()])
@@ -269,7 +290,7 @@ async def test_token_limit_derived_from_the_budget_stops_the_run(
     outcome = await handle_case_file(make_run_input(engineer, reviewer, 0.000000001))
 
     assert isinstance(outcome, BudgetExceeded)
-    assert outcome.spent_in_dollars == outcome.limit_in_dollars
+    assert outcome.spent_in_dollars > outcome.limit_in_dollars
 
 
 async def test_path_that_turns_forbidden_after_approval_is_dropped(
@@ -304,3 +325,74 @@ async def test_a_forbidden_path_is_dropped_before_the_reviewer_is_asked(
     await handle_case_file(run_input)
 
     assert reviewer_received == []
+
+
+async def test_a_flood_of_tool_calls_in_one_response_ends_the_case(
+    make_run_input: MakeRunInput,
+) -> None:
+    calls_per_response = TOOL_CALL_LIMIT_PER_ROLE[AgentRole.ENGINEER] + 10
+    received: list[list[ModelMessage]] = []
+    tool_counts: list[int] = []
+
+    def flood(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+        received.append(messages)
+        tool_counts.append(len(info.function_tools))
+
+        return ModelResponse(
+            parts=[ToolCallPart("list_harness", {}) for _ in range(calls_per_response)]
+        )
+
+    engineer = FunctionModel(flood)
+    reviewer = TestModel()
+
+    outcome = await handle_case_file(make_run_input(engineer, reviewer, 10.0))
+
+    assert isinstance(outcome, PatchDropped)
+    assert len(received) == 1
+    assert tool_counts[0] > 0
+
+
+async def test_an_unaffordable_review_drops_the_finished_patch_and_keeps_it_for_inspection(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    engineer, _ = build_scripted_model([write_step(), submit_step()])
+    reviewer, reviewer_received = build_scripted_model([APPROVED])
+    run_input = make_run_input(engineer, reviewer, 1.0)
+    budget = SequentialBudget(limit_in_dollars=0.001)
+
+    outcome = await handle_case_file(replace(run_input, budget=budget))
+
+    assert isinstance(outcome, PatchDropped)
+    assert outcome.reasons == (BUDGET_BEFORE_REVIEW_REASON,)
+    assert outcome.unpublished_patch is not None
+    assert reviewer_received == []
+
+
+async def test_a_review_that_cannot_be_parsed_drops_the_patch_without_crashing(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    engineer, _ = build_scripted_model([write_step(), submit_step()])
+    reviewer, _ = build_scripted_model([UNPARSABLE] * 5)
+
+    outcome = await handle_case_file(make_run_input(engineer, reviewer, 1.0))
+
+    assert isinstance(outcome, PatchDropped)
+    assert outcome.reasons == (MODEL_BEHAVIOR_REASON,)
+    assert outcome.unpublished_patch is not None
+
+
+async def test_an_unparsable_review_is_asked_again_once_with_a_nudge(
+    build_scripted_model: BuildScriptedModel, make_run_input: MakeRunInput
+) -> None:
+    engineer, _ = build_scripted_model([write_step(), submit_step()])
+    reviewer, reviewer_received = build_scripted_model([UNPARSABLE, UNPARSABLE, APPROVED])
+
+    outcome = await handle_case_file(make_run_input(engineer, reviewer, 1.0))
+
+    assert isinstance(outcome, PatchReady)
+    assert not any(
+        REVIEW_RETRY_NUDGE in prompt for prompt in collect_user_prompts(reviewer_received[0])
+    )
+    assert any(
+        REVIEW_RETRY_NUDGE in prompt for prompt in collect_user_prompts(reviewer_received[-1])
+    )

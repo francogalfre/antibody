@@ -68,6 +68,7 @@ async def collect_reviews(
         One entry per pull request that has reviews inside the window.
     """
     request = CollectionRequest[PullRequestReviews](
+        collector_name="reviews",
         repository=repository,
         since=since,
         query=REVIEWS_QUERY,

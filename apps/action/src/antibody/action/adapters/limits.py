@@ -4,5 +4,6 @@ SEARCH_HITS_MAX_COUNT = 50
 HISTORY_ENTRIES_MAX_COUNT = 30
 CHECKS_NOT_EXECUTED_REASON = (
     "The {check_kind} check is not executed in the agent job. "
-    "Say in the pull request that the change was not checked, and never claim it passed."
+    "Do not call run_check again. Say in the pull request that the change was not checked, "
+    "and never claim it passed."
 )

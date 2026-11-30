@@ -1,3 +1,4 @@
+from antibody.ai.engineer.limits import PREFIX_HARNESS_PATHS_MAX_COUNT
 from antibody.ai.safety.block import escape_untrusted_text
 from antibody.ai.safety.evidence import render_audit, render_group
 from antibody.contracts.case.schema import CaseFile
@@ -16,10 +17,15 @@ def render_case_prefix(case_file: CaseFile) -> str:
     """
     agents = ", ".join(agent.value for agent in case_file.supported_agents)
 
+    shown_files = case_file.harness_files[:PREFIX_HARNESS_PATHS_MAX_COUNT]
+    hidden_count = len(case_file.harness_files) - len(shown_files)
+
     harness_lines = [
-        f"- {escape_untrusted_text(file.path)} ({file.kind.value})"
-        for file in case_file.harness_files
+        f"- {escape_untrusted_text(file.path)} ({file.kind.value})" for file in shown_files
     ]
+
+    if hidden_count > 0:
+        harness_lines.append(f"- {hidden_count} more, see list_harness")
 
     return "\n".join(
         [

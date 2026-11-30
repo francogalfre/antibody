@@ -5,7 +5,7 @@ from antibody.ai.budget.call import run_with_budget
 from antibody.ai.budget.exceptions import ModelBehaviorError
 from antibody.ai.budget.schema import BudgetedCall
 from antibody.ai.models.enums import AgentRole
-from antibody.ai.reader.limits import FINDINGS_PER_CALL_MAX_COUNT
+from antibody.ai.reader.limits import FINDINGS_PER_CALL_MAX_COUNT, READER_OUTPUT_RETRIES
 from antibody.ai.reader.paths import PROMPT_PATH
 from antibody.ai.reader.schema import ReaderDependencies, ReaderOutput, ReaderRequest
 from antibody.ai.reader.validate import require_one_label_per_finding
@@ -30,6 +30,7 @@ def build_reader(request: ReaderRequest) -> Agent[ReaderDependencies, ReaderOutp
         output_type=ReaderOutput,
         instructions=PROMPT_PATH.read_text(encoding="utf-8"),
         model_settings=request.reader.model_settings,
+        retries={"output": READER_OUTPUT_RETRIES},
         name="antibody_reader",
     )
 

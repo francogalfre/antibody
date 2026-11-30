@@ -2,6 +2,7 @@ from pydantic import AwareDatetime, Field
 
 from antibody.contracts.base.model import ContractModel
 from antibody.contracts.finding.schema import Finding
+from antibody.contracts.patch.schema import Patch
 from antibody.contracts.report.schema import RunReport
 from antibody.contracts.state.schema import MergedPullRequest, RememberedFinding
 from antibody.contracts.trial.schema import TrialResult
@@ -11,8 +12,14 @@ class CollectedFindings(ContractModel):
     collected_until: AwareDatetime
     findings: tuple[Finding, ...]
     open_pull_request_count: int = Field(ge=0)
+    collected_pull_request_count: int = Field(default=0, ge=0)
     rejected_pull_request_titles: tuple[str, ...] = ()
     merged_pull_requests: tuple[MergedPullRequest, ...] = ()
+
+
+class UnpublishedPatch(ContractModel):
+    patch: Patch
+    reasons: tuple[str, ...]
 
 
 class PatchBundle(ContractModel):
@@ -21,6 +28,7 @@ class PatchBundle(ContractModel):
     remembered_findings: tuple[RememberedFinding, ...]
     merged_pull_requests: tuple[MergedPullRequest, ...] = ()
     memory_text: str | None = None
+    unpublished_patches: tuple[UnpublishedPatch, ...] = ()
 
 
 class UndeterminedRun(ContractModel):

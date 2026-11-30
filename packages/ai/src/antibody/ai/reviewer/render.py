@@ -1,3 +1,11 @@
+from antibody.ai.reviewer.excerpt import render_excerpts
+from antibody.ai.reviewer.limits import (
+    LAYOUT_OVERHEAD_CHARACTERS,
+    REVIEW_HARNESS_PATHS_MAX_COUNT,
+    REVIEW_INPUT_MAX_CHARACTERS,
+    REVIEW_MEMORY_MAX_CHARACTERS,
+)
+from antibody.ai.reviewer.truncate import truncate_text
 from antibody.ai.safety.block import escape_untrusted_text, render_untrusted_block
 from antibody.ai.safety.evidence import render_audit, render_group
 from antibody.contracts.case.schema import CaseFile
@@ -34,6 +42,26 @@ def render_evidence(case_file: CaseFile) -> list[str]:
     return [*group_lines, *audit_lines]
 
 
+def render_harness_paths(case_file: CaseFile) -> list[str]:
+    """List the harness paths, capped, so the reviewer knows what exists without reading it.
+
+    Args:
+        case_file: The case file holding the harness files.
+
+    Returns:
+        One line per shown path, then a line counting the hidden ones.
+    """
+    shown_files = case_file.harness_files[:REVIEW_HARNESS_PATHS_MAX_COUNT]
+    hidden_count = len(case_file.harness_files) - len(shown_files)
+
+    lines = [f"- {escape_untrusted_text(file.path)} ({file.kind.value})" for file in shown_files]
+
+    if hidden_count > 0:
+        lines.append(f"- {hidden_count} more")
+
+    return lines
+
+
 def render_review_prefix(case_file: CaseFile) -> str:
     """Render the part of the review message that is the same for every case of a repository.
 
@@ -43,42 +71,47 @@ def render_review_prefix(case_file: CaseFile) -> str:
         case_file: The case file holding the harness files and the memory.
 
     Returns:
-        The existing harness files and the repository memory.
+        The capped list of harness paths and the bounded repository memory.
     """
-    harness_blocks = [
-        render_untrusted_block("harness_file", file.path, file.content)
-        for file in case_file.harness_files
-    ]
+    memory_text = truncate_text(
+        "\n".join(render_memory(case_file)), REVIEW_MEMORY_MAX_CHARACTERS, "memory"
+    )
 
     return "\n".join(
         [
-            "Existing harness files:",
-            *harness_blocks,
+            "Existing harness files (paths only):",
+            *render_harness_paths(case_file),
             "",
             "Repository memory:",
-            *render_memory(case_file),
+            memory_text,
         ]
     )
 
 
 def render_review_request(case_file: CaseFile, patch: Patch) -> str:
-    """Render the user message for the reviewer.
+    """Render the user message for the reviewer, never longer than the input limit.
+
+    The patch is always whole. When the rest does not fit around it, the end of the rest is cut.
 
     Args:
         case_file: The evidence the patch must address, with the memory.
         patch: The proposed patch.
 
     Returns:
-        The stable prefix first, then the evidence and the patch of this case.
+        The stable prefix, the evidence, excerpts of the harness files that matter, then the patch.
     """
     patch_json = escape_untrusted_text(patch.model_dump_json(indent=2))
+    patch_block = f"<proposed_patch>\n{patch_json}\n</proposed_patch>"
 
-    return "\n".join(
+    context = "\n".join(
         [
             render_review_prefix(case_file),
             "",
             *render_evidence(case_file),
             "",
-            f"<proposed_patch>\n{patch_json}\n</proposed_patch>",
+            *render_excerpts(case_file, patch),
         ]
     )
+    context_limit = REVIEW_INPUT_MAX_CHARACTERS - len(patch_block) - LAYOUT_OVERHEAD_CHARACTERS
+
+    return f"{truncate_text(context, context_limit, 'context')}\n\n{patch_block}"

@@ -1,6 +1,8 @@
 from pydantic_ai import RunContext
 
 from antibody.ai.engineer.enums import CheckKind
+from antibody.ai.engineer.limits import CHECK_CALLS_MAX_COUNT
+from antibody.ai.engineer.messages import CHECK_ALREADY_ASKED_REASON
 from antibody.ai.engineer.schema import CheckOutcome, EngineerDependencies
 
 
@@ -18,6 +20,13 @@ def run_check(run_context: RunContext[EngineerDependencies], check_kind: CheckKi
         The check result, or the reason no check was run.
     """
     dependencies = run_context.deps
+    activity = dependencies.activity
+
+    if activity.check_call_count >= CHECK_CALLS_MAX_COUNT:
+        return CheckOutcome(result=None, refusal_reason=CHECK_ALREADY_ASKED_REASON)
+
+    activity.check_call_count += 1
+
     outcome = dependencies.check_runner.run_check(check_kind)
 
     if outcome.result is not None:

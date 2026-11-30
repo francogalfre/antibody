@@ -58,3 +58,16 @@ def test_submit_builds_a_patch_from_the_staged_files(
 
     assert patch.group_fingerprint == "fingerprint-1"
     assert [file.path for file in patch.files] == ["AGENTS.md"]
+
+
+def test_not_fixed_items_become_notes_of_the_patch(
+    run_context: RunContext[EngineerDependencies],
+) -> None:
+    stage_agents_file(run_context.deps)
+    submission = build_submission("https://example.test/comment/1").model_copy(
+        update={"not_fixed": ("formatter_configured: needs a new dependency.",)}
+    )
+
+    patch = submit_changes(run_context, submission)
+
+    assert patch.report_only_notes == ("formatter_configured: needs a new dependency.",)

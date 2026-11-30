@@ -6,6 +6,7 @@ from pydantic import Field
 from pydantic_ai.messages import ModelMessage
 
 from antibody.ai.budget.schema import SequentialBudget
+from antibody.ai.clock.schema import RunDeadline
 from antibody.ai.engineer.enums import CheckKind
 from antibody.ai.engineer.limits import NO_CHANGE_REASON_MAX_CHARACTERS
 from antibody.ai.models.schema import ModelAssignment
@@ -19,6 +20,7 @@ from antibody.contracts.patch.enums import GuardrailRung
 from antibody.contracts.patch.limits import (
     EVIDENCE_URLS_MAX_COUNT,
     REASONING_MAX_LENGTH,
+    REPORT_ONLY_NOTES_MAX_COUNT,
     SUMMARY_MAX_LENGTH,
     TITLE_MAX_LENGTH,
 )
@@ -37,6 +39,12 @@ class HarnessEntry(ContractModel):
 
 class HarnessInventory(ContractModel):
     entries: tuple[HarnessEntry, ...]
+    detected_tools: tuple[DetectedTool, ...]
+
+
+class HarnessListing(ContractModel):
+    entries: tuple[HarnessEntry, ...]
+    total_entry_count: int
     detected_tools: tuple[DetectedTool, ...]
 
 
@@ -101,6 +109,7 @@ class Submission(ContractModel):
     failure_cause: FailureCause = FailureCause.UNDETERMINED
     evidence_urls: tuple[str, ...] = Field(max_length=EVIDENCE_URLS_MAX_COUNT)
     audit_check_ids: tuple[str, ...] = ()
+    not_fixed: tuple[str, ...] = Field(default=(), max_length=REPORT_ONLY_NOTES_MAX_COUNT)
 
 
 class NoChangeReason(ContractModel):
@@ -112,7 +121,7 @@ class PathPolicy(Protocol):
         """Return the risk tier the write allowlist gives a repository-relative path."""
         ...
 
-    def find_content_refusal(self, path: str, proposed_text: str | None) -> str | None:
+    def find_content_refusal(self, path: str, proposed_text: str | None, /) -> str | None:
         """Return a fixed sentence when the proposed content of an allowed path is refused."""
         ...
 
@@ -161,6 +170,14 @@ class StagedChanges:
     report_only_notes: list[str] = field(default_factory=list[str])
 
 
+@dataclass
+class EngineerActivity:
+    written_paths: set[str] = field(default_factory=set[str])
+    read_paths: set[str] = field(default_factory=set[str])
+    memory_update_count: int = 0
+    check_call_count: int = 0
+
+
 @dataclass(frozen=True)
 class EngineerDependencies:
     case_file: CaseFile
@@ -170,6 +187,7 @@ class EngineerDependencies:
     repository_reader: RepositoryReader
     check_runner: CheckRunner
     staged: StagedChanges = field(default_factory=StagedChanges)
+    activity: EngineerActivity = field(default_factory=EngineerActivity)
     dependency_names: frozenset[str] = frozenset()
     documentation_client: DocumentationClient | None = None
     registry_client: RegistryClient | None = None
@@ -183,6 +201,8 @@ class EngineerRequest:
     dependencies: EngineerDependencies
     engineer: ModelAssignment
     budget: SequentialBudget
+    deadline: RunDeadline
+    is_revision: bool = False
 
 
 @dataclass(frozen=True)

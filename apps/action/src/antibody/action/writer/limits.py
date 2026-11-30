@@ -25,3 +25,8 @@ SENSITIVE_RISK_TEXT = (
     "Read every file below line by line before you merge it."
 )
 STANDARD_RISK_TEXT = "Standard risk: instructions, lint and format configuration, memory."
+NOT_RUN_TEXT = (
+    "Not run in the agent job: the agent job never executes repository code, so the rule "
+    "has not been executed yet. The trial and the checks of your CI decide."
+)
+NO_LEFTOVER_TEXT = "Nothing was left out: every problem named above is covered by this change."

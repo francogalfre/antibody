@@ -2,6 +2,7 @@ from pathlib import Path
 
 from antibody.action.adapters.policy import CheckoutPathPolicy
 from antibody.action.steps.publish.limits import (
+    MEMORY_FILE_PATH,
     PATCH_MAXIMUM_LINES,
     TIER_MISMATCH_REASON,
     TOO_LARGE_REASON,
@@ -22,6 +23,7 @@ def check_patch(
     """Check every path of a patch against the write allowlist again. Trust nothing claimed.
 
     A pull request holds one risk tier: every path must have exactly the tier the patch claims.
+    The memory file travels with any change, so it is writable but never sets the tier.
     """
     policy = CheckoutPathPolicy(checkout_directory, created_workflow_paths)
 
@@ -32,7 +34,7 @@ def check_patch(
             reason = f"{file.path} is not writable ({verdict.reason or verdict.tier.value})."
             return PatchCheck(tier=None, refusal_reason=reason)
 
-        if verdict.tier is not patch.risk_tier:
+        if file.path != MEMORY_FILE_PATH and verdict.tier is not patch.risk_tier:
             return PatchCheck(tier=None, refusal_reason=TIER_MISMATCH_REASON)
 
         content_refusal = policy.find_content_refusal(file.path, file.content)

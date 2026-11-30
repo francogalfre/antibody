@@ -1,3 +1,4 @@
+from antibody.action.artifact.schema import UnpublishedPatch
 from antibody.ai.engineer.schema import NoChangeNeeded
 from antibody.ai.loop.schema import BudgetExceeded, CaseOutcome, PatchDropped, PatchReady
 from antibody.contracts.case.schema import CaseFile
@@ -32,6 +33,15 @@ def describe_outcome(case_file: CaseFile, outcome: CaseOutcome) -> GroupOutcome:
             return GroupOutcome(
                 group_fingerprint=fingerprint, kind=GroupOutcomeKind.BUDGET_EXCEEDED
             )
+
+
+def extract_unpublished_patches(outcomes: tuple[CaseOutcome, ...]) -> tuple[UnpublishedPatch, ...]:
+    """Keep the patches that were proposed but never approved, with the reasons they stopped."""
+    return tuple(
+        UnpublishedPatch(patch=outcome.unpublished_patch, reasons=outcome.reasons)
+        for outcome in outcomes
+        if isinstance(outcome, PatchDropped) and outcome.unpublished_patch is not None
+    )
 
 
 def extract_patches(outcomes: tuple[CaseOutcome, ...]) -> tuple[Patch, ...]:

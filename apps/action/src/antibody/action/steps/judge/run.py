@@ -34,7 +34,7 @@ async def run_judge_step(context: StepContext) -> TrialBundle | None:
     if bundle is None or not bundle.undetermined_runs or not decision_key:
         return bundle
 
-    mask_secret(decision_key, sys.stdout)
+    mask_secret(decision_key, sys.stdout, context.process_environment)
     export_decision_key(decision_key, context.process_environment)
 
     overrides = load_environment_overrides(context.process_environment)

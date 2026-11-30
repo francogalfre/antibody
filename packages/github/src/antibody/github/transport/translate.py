@@ -73,7 +73,8 @@ def translate_rate_limit(
     if retry_after_in_seconds > MAXIMUM_RATE_LIMIT_WAIT_IN_SECONDS:
         minutes = round(retry_after_in_seconds / 60)
         return RateLimitExhaustedError(
-            f"GitHub rate limit reached, it resets in {minutes} minutes."
+            f"GitHub rate limit reached, it resets in {minutes} minutes.",
+            retry_after_in_seconds,
         )
 
     return SecondaryRateLimitError(str(error), retry_after_in_seconds)

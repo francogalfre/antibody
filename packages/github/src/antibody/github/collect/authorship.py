@@ -51,6 +51,7 @@ async def collect_pull_request_authorship(
         One entry per pull request updated at or after `since`.
     """
     request = CollectionRequest[PullRequestCommitMessages](
+        collector_name="authorship",
         repository=repository,
         since=since,
         query=AUTHORSHIP_QUERY,

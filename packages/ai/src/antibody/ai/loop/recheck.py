@@ -1,5 +1,6 @@
 from antibody.ai.cause.check import find_cause_contradiction
 from antibody.ai.engineer.schema import PathPolicy
+from antibody.ai.loop.memory import find_memory_damage
 from antibody.ai.loop.reasons import FORBIDDEN_PATH_DROP_REASON, TIER_MISMATCH_DROP_REASON
 from antibody.ai.loop.schema import CaseOutcome, CaseRunInput, PatchDropped, PatchReady
 from antibody.ai.syntax.check import find_syntax_problems
@@ -58,8 +59,23 @@ def is_patch_tier_correct(path_policy: PathPolicy, patch: Patch) -> bool:
     return patch.risk_tier is highest_tier
 
 
+def find_meaning_problem(run_input: CaseRunInput, patch: Patch) -> str | None:
+    """Find the first memory or failure cause problem of a patch.
+
+    Args:
+        run_input: The case run wiring.
+        patch: The patch to check.
+
+    Returns:
+        A fixed sentence, or None when the memory is safe and the rung fits the cause.
+    """
+    memory_damage = find_memory_damage(run_input.dependencies.case_file.memory, patch)
+
+    return memory_damage or find_cause_contradiction(patch.failure_cause, patch.rung)
+
+
 def recheck_patch(run_input: CaseRunInput, patch: Patch) -> CaseOutcome:
-    """Check a patch against the allowlist, its tier, its failure cause and its syntax.
+    """Check a patch against the allowlist, its tier, the memory, its failure cause and its syntax.
 
     No repository code runs here.
 
@@ -83,10 +99,10 @@ def recheck_patch(run_input: CaseRunInput, patch: Patch) -> CaseOutcome:
     if not is_patch_tier_correct(path_policy, patch):
         return PatchDropped(reasons=(TIER_MISMATCH_DROP_REASON,))
 
-    contradiction = find_cause_contradiction(patch.failure_cause, patch.rung)
+    meaning_problem = find_meaning_problem(run_input, patch)
 
-    if contradiction is not None:
-        return PatchDropped(reasons=(contradiction,))
+    if meaning_problem is not None:
+        return PatchDropped(reasons=(meaning_problem,))
 
     syntax_problems = find_syntax_problems(patch)
 

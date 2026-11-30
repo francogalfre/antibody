@@ -64,6 +64,14 @@ class GitHubClient(Protocol):
         """Collect the author and commit messages of pull requests since a moment."""
         ...
 
+    async def count_pull_requests(self, repository: str, since: datetime) -> int:
+        """Count the pull requests updated since a moment."""
+        ...
+
+    async def ensure_points_budget(self, pull_request_count: int) -> None:
+        """Refuse when the GraphQL points budget cannot cover a scan of that size."""
+        ...
+
     async def create_branch(self, request: BranchRequest) -> str | None:
         """Create a branch from the base branch head."""
         ...

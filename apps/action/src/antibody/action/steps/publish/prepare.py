@@ -51,6 +51,20 @@ def build_label_names(patch: Patch) -> tuple[str, ...]:
     return (ANTIBODY_LABEL_NAME,)
 
 
+def build_body_input(patch: Patch, report: RunReport, trials: tuple[TrialResult, ...]) -> BodyInput:
+    """Gather what the pull request body needs: the group, the audit, the trial and the cost."""
+    groups = {group.fingerprint: group for group in report.groups}
+
+    return BodyInput(
+        repository=report.repository,
+        patch=patch,
+        group=groups.get(patch.group_fingerprint or ""),
+        cost_in_dollars=report.cost_in_dollars,
+        trial=find_trial(patch, trials),
+        audit=report.audit,
+    )
+
+
 def prepare_pull_request(
     patch: Patch,
     report: RunReport,
@@ -59,16 +73,7 @@ def prepare_pull_request(
     memory_text: str | None,
 ) -> PreparedPullRequest:
     """Prepare the branch, title, body, labels and files of one pull request."""
-    groups = {group.fingerprint: group for group in report.groups}
-    body = render_pull_request_body(
-        BodyInput(
-            repository=report.repository,
-            patch=patch,
-            group=groups.get(patch.group_fingerprint or ""),
-            cost_in_dollars=report.cost_in_dollars,
-            trial=find_trial(patch, trials),
-        )
-    )
+    body = render_pull_request_body(build_body_input(patch, report, trials))
 
     return PreparedPullRequest(
         patch=patch,

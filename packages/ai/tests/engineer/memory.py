@@ -3,7 +3,9 @@ from pydantic_ai import RunContext
 from pydantic_ai.models.test import TestModel
 from pydantic_ai.usage import RunUsage
 
+from antibody.ai.engineer.limits import MEMORY_UPDATES_MAX_COUNT
 from antibody.ai.engineer.memory import read_memory, update_memory
+from antibody.ai.engineer.messages import MEMORY_UPDATES_EXHAUSTED_REASON
 from antibody.ai.engineer.paths import MEMORY_PATH
 from antibody.ai.engineer.schema import EngineerDependencies
 from antibody.contracts.memory.enums import MemorySectionName
@@ -27,3 +29,15 @@ def test_update_memory_stages_the_memory_file(
 
     assert outcome.is_staged
     assert MEMORY_PATH in run_context.deps.staged.files
+
+
+def test_update_memory_is_refused_after_two_calls_in_one_pass(
+    run_context: RunContext[EngineerDependencies],
+) -> None:
+    outcomes = [
+        update_memory(run_context, MemorySectionName.DECISIONS, (f"Line {number}.",))
+        for number in range(MEMORY_UPDATES_MAX_COUNT + 1)
+    ]
+
+    assert [outcome.is_staged for outcome in outcomes] == [True, True, False]
+    assert outcomes[-1].refusal_reason == MEMORY_UPDATES_EXHAUSTED_REASON

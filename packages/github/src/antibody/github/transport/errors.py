@@ -13,7 +13,9 @@ class GitHubRequestError(Exception):
 
 
 class RateLimitExhaustedError(GitHubRequestError):
-    pass
+    def __init__(self, message: str, retry_after_in_seconds: float) -> None:
+        super().__init__(message)
+        self.retry_after_in_seconds = retry_after_in_seconds
 
 
 class ProtectedBranchError(Exception):

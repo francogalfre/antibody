@@ -80,6 +80,7 @@ version = "0.0.0"
 source = { editable = "packages/ai" }
 dependencies = [
     { name = "antibody-contracts" },
+    { name = "antibody-memory" },
     { name = "httpx" },
     { name = "pydantic-ai-slim", extra = ["openai", "typesafe"] },
     { name = "ruamel-yaml" },
@@ -89,6 +90,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "antibody-contracts", editable = "packages/contracts" },
+    { name = "antibody-memory", editable = "packages/memory" },
     { name = "httpx", specifier = "==0.28.1" },
     { name = "pydantic-ai-slim", extras = ["openai", "typesafe"], specifier = "==2.66.0" },
     { name = "ruamel-yaml", specifier = "==0.19.1" },

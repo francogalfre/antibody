@@ -22,6 +22,19 @@ NOTHING_RECURRED_TEXT = (
     "No problem repeated in at least {minimum}, so this pull request comes from the harness "
     "audit, not from review comments."
 )
+NOTHING_UNADDRESSED_TEXT = "Every comment read is covered by this change."
+UNADDRESSED_NO_PATH_TEXT = "No file path, so no harness file can answer it."
+UNADDRESSED_OUTSIDE_HARNESS_TEXT = (
+    "Outside the harness: product code or docs, not changed by Antibody."
+)
+UNADDRESSED_NOT_RECURRING_TEXT = "Appeared once, so it did not repeat enough to act on."
+NEXT_STEPS_TEXT = "\n".join(
+    [
+        "1. Review the files listed in What changes.",
+        "2. Run the checks locally. CI can start services, such as databases, a local run lacks.",
+        "3. Merge to apply the change, or close without merging to reject it.",
+    ]
+)
 RECURRED_TEXT = "{groups} repeated in at least {minimum}. This pull request addresses one of them."
 
 SOURCE_NAMES: dict[FindingSource, str] = {

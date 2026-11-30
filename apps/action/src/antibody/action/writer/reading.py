@@ -73,6 +73,13 @@ def render_source_table(reading: Reading) -> str:
     return "\n".join(["| Source | Read |", "| --- | --- |", *rows])
 
 
+def render_commented_count(reading: Reading) -> str:
+    """Count the pull requests that had at least one comment or CI failure read."""
+    commented = len({finding.pull_request_number for finding in reading.findings})
+
+    return count_noun(commented, "pull request")
+
+
 def render_facts(reading: Reading) -> str:
     """List the scan counts: pull requests scanned, what was ignored, what recurred."""
     ignored = (
@@ -84,7 +91,10 @@ def render_facts(reading: Reading) -> str:
 
     return "\n".join(
         [
-            f"- Pull requests scanned: {reading.scanned_pull_request_count}",
+            (
+                f"- Pull requests scanned: {reading.scanned_pull_request_count} "
+                f"({render_commented_count(reading)} with comments)"
+            ),
             f"- Ignored: {ignored}",
             f"- Recurring problems found: {reading.recurring_group_count}",
         ]

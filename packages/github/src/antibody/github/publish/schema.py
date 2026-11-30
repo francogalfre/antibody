@@ -48,7 +48,7 @@ class BranchReference(PublishModel):
 
 class TreeRequest(PublishModel):
     repository: str
-    base_tree_sha: str
+    base_tree_sha: str | None
     files: tuple[FileChange, ...]
 
 
@@ -56,4 +56,4 @@ class CommitCreation(PublishModel):
     repository: str
     message: str
     tree_sha: str
-    parent_sha: str
+    parent_sha: str | None

@@ -35,12 +35,16 @@ class GitHubKitAppTransport:
         return response.parsed_data.id
 
     async def create_installation_token(self, installation_id: int, repository: str) -> str:
-        """Create an installation token limited to one repository."""
+        """Create an installation token for one repository and two permissions."""
         _, name = split_repository(repository)
 
         try:
             response = await self._client.rest.apps.async_create_installation_access_token(
-                installation_id, data={"repositories": [name]}
+                installation_id,
+                data={
+                    "repositories": [name],
+                    "permissions": {"contents": "write", "pull_requests": "write"},
+                },
             )
 
         except GitHubException as error:

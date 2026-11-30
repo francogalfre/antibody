@@ -23,6 +23,10 @@ class GraphQLTransport(Protocol):
 
 
 class RestTransport(Protocol):
+    async def find_branch_head_sha(self, repository: str, branch_name: str) -> str | None:
+        """Return the commit sha a branch points at, or None when the branch does not exist."""
+        ...
+
     async def read_branch_head_sha(self, repository: str, branch_name: str) -> str:
         """Return the commit sha a branch points at."""
         ...
@@ -93,6 +97,12 @@ class FileTransport(Protocol):
 
     async def read_file_text(self, repository: str, path: str) -> str | None:
         """Return the text of a file on the default branch, or None when it is not a file."""
+        ...
+
+    async def read_branch_file_text(
+        self, repository: str, branch_name: str, path: str
+    ) -> str | None:
+        """Return the text of a file on a branch, or None when the file or the branch is missing."""
         ...
 
 

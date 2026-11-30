@@ -42,7 +42,7 @@ def test_body_lists_changes_cost_and_plain_instructions() -> None:
     body = render()
 
     assert "- `AGENTS.md` (create, 1 line): New scoped rule." in body
-    assert "Run cost: USD 0.04" in body
+    assert "Run cost" not in body
     assert "revert the merge commit" in body
     assert "/antibody" not in body
     assert "close the pull request without merging" in body
@@ -82,11 +82,11 @@ def test_notes_become_a_not_fixed_section() -> None:
 
     body = render_patch(patch)
 
-    assert "## Not fixed and why\n\n- formatter_configured: needs a new dependency." in body
+    assert "## 🚧 Not fixed and why\n\n- formatter_configured: needs a new dependency." in body
 
 
 def test_no_notes_still_answers_the_not_fixed_section() -> None:
-    assert "## Not fixed and why\n\nNothing was left out" in render()
+    assert "## 🚧 Not fixed and why\n\nNo harness problem was left out of this change" in render()
 
 
 def test_sensitive_patch_explains_the_risk() -> None:

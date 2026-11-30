@@ -60,15 +60,14 @@ def test_an_existing_merge_date_is_never_overwritten() -> None:
 def test_the_agent_inputs_carry_rejections_in_memory_and_merges_in_state(tmp_path: Path) -> None:
     collected = CollectedFindings(
         collected_until=NOW,
+        window_start=NOW,
         findings=(),
         open_pull_request_count=0,
         rejected_pull_request_titles=(REJECTED_TITLE,),
         merged_pull_requests=(MergedPullRequest(branch_name="antibody/x", merged_at=MERGED_AT),),
+        state=StateFile(tracked_rules=(build_rule("antibody/x"),)),
     )
     write_artifact(tmp_path, FINDINGS_FILE_NAME, collected)
-    (tmp_path / ".antibody").mkdir(exist_ok=True)
-    state = StateFile(tracked_rules=(build_rule("antibody/x"),))
-    (tmp_path / ".antibody" / "state.json").write_text(state.model_dump_json())
 
     inputs = load_agent_inputs(build_context(tmp_path))
 

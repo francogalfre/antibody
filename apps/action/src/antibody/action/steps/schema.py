@@ -26,3 +26,4 @@ class PipelineTools:
     transport: HttpTransport
     embedder: Embedder
     services: AgentServices | None = None
+    publish_client: GitHubClient | None = None

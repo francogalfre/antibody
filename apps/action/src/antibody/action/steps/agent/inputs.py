@@ -8,7 +8,6 @@ from antibody.action.steps.agent.seed.build import build_initial_memory, is_memo
 from antibody.action.steps.schema import StepContext
 from antibody.harness.inventory.scan import scan_harness_files
 from antibody.memory.file.read import read_memory_file
-from antibody.memory.state.read import read_state_file
 
 
 def load_agent_inputs(context: StepContext) -> AgentInputs:
@@ -26,9 +25,7 @@ def load_agent_inputs(context: StepContext) -> AgentInputs:
     return AgentInputs(
         collected=collected,
         configuration=load_configuration(context.file_system, directory),
-        state=apply_merged_pull_requests(
-            read_state_file(context.file_system, directory), collected.merged_pull_requests
-        ),
+        state=apply_merged_pull_requests(collected.state, collected.merged_pull_requests),
         memory=record_rejected_titles(starting_memory, collected.rejected_pull_request_titles),
         stored_memory=stored_memory,
         harness_files=harness_files,

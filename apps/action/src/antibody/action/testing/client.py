@@ -15,6 +15,7 @@ from antibody.github.publish.schema import (
     PullRequestRequest,
 )
 from antibody.github.pullrequests.schema import PullRequestSummary
+from antibody.github.state.schema import StateWrite
 
 OPENED_NUMBER = 77
 DEFAULT_BRANCH_NAME = "trunk"
@@ -29,6 +30,8 @@ class FakeGitHubClient:
         merged_pull_requests: tuple[PullRequestSummary, ...] = (),
         authorships: tuple[PullRequestAuthorship, ...] = (),
     ) -> None:
+        self.state_text: str | None = None
+        self.state_writes: list[StateWrite] = []
         self.pull_request_count = 0
         self.budget_checks: list[int] = []
         self.authorships = authorships
@@ -161,3 +164,20 @@ class FakeGitHubClient:
         self.read_calls.append(f"file {repository} {path}")
 
         return None
+
+    async def read_state_text(self, repository: str) -> str | None:
+        """Return the scripted state text."""
+        self.read_calls.append(f"state {repository}")
+
+        return self.state_text
+
+    async def write_state_text(self, request: StateWrite) -> str | None:
+        """Record the write, unless it is a dry run."""
+        if request.is_dry_run:
+            return None
+
+        self.write_calls.append("write_state")
+        self.state_writes.append(request)
+        self.state_text = request.text
+
+        return "b" * 40

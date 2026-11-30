@@ -43,6 +43,7 @@ async def test_collect_drops_ignored_authors_and_writes_the_artifact(tmp_path: P
 
     collected = read_artifact(tmp_path, FINDINGS_FILE_NAME, CollectedFindings)
     assert [finding.author_login for finding in collected.findings] == ["maintainer"]
+    assert collected.ignored_author_count == 1
     assert collected.open_pull_request_count == 0
     assert collected.collected_until == NOW
 
@@ -84,7 +85,8 @@ async def test_collect_reads_one_kind_after_the_other_never_together(tmp_path: P
     await run_collect_step(build_context(tmp_path), client)
 
     kinds = [call.split()[0] for call in client.read_calls]
-    assert kinds[:4] == ["threads", "reviews", "comments", "checks"]
+    assert kinds[0] == "state"
+    assert kinds[1:5] == ["threads", "reviews", "comments", "checks"]
 
 
 async def test_collect_flags_findings_of_agent_authored_pull_requests(tmp_path: Path) -> None:
@@ -102,4 +104,4 @@ async def test_collect_flags_findings_of_agent_authored_pull_requests(tmp_path: 
     collected = await run_collect_step(build_context(tmp_path), client)
 
     assert [finding.is_agent_authored for finding in collected.findings] == [True]
-    assert client.read_calls[4].startswith("authorship")
+    assert client.read_calls[5].startswith("authorship")

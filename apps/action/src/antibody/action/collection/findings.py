@@ -3,8 +3,8 @@ from datetime import datetime
 
 import structlog
 
+from antibody.action.collection.schema import FindingsCollection
 from antibody.contracts.configuration.schema import AntibodyConfiguration
-from antibody.contracts.finding.schema import Finding
 from antibody.github.client.schema import GitHubClient
 from antibody.sources.candidate.annotation import build_failed_check_candidates
 from antibody.sources.candidate.comment import build_comment_candidates
@@ -40,11 +40,18 @@ async def collect_findings(
     repository: str,
     since: datetime,
     configuration: AntibodyConfiguration,
-) -> tuple[Finding, ...]:
-    """Collect findings since a moment, dropping ignored and unrelated authors."""
+) -> FindingsCollection:
+    """Collect findings since a moment, dropping ignored and unrelated authors, and count them."""
     candidates = await collect_candidates(client, repository, since)
     findings = parse_candidates(candidates, repository, configuration)
 
-    logger.info("action.collect.done", candidates=len(candidates), findings=len(findings))
+    ignored_author_count = len(candidates) - len(findings)
 
-    return findings
+    logger.info(
+        "action.collect.done",
+        candidates=len(candidates),
+        findings=len(findings),
+        ignored=ignored_author_count,
+    )
+
+    return FindingsCollection(findings=findings, ignored_author_count=ignored_author_count)

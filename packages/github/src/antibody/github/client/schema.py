@@ -18,6 +18,7 @@ from antibody.github.publish.schema import (
     PullRequestRequest,
 )
 from antibody.github.pullrequests.schema import PullRequestSummary
+from antibody.github.state.schema import StateWrite
 
 
 class GitHubSettings(BaseModel):
@@ -116,4 +117,12 @@ class GitHubClient(Protocol):
 
     async def read_file_text(self, repository: str, path: str) -> str | None:
         """Read a text file from the default branch."""
+        ...
+
+    async def read_state_text(self, repository: str) -> str | None:
+        """Read the state file from the state branch, or None when it does not exist."""
+        ...
+
+    async def write_state_text(self, request: StateWrite) -> str | None:
+        """Commit the state file to the state branch, creating the orphan branch when missing."""
         ...

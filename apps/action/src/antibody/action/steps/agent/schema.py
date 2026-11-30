@@ -57,6 +57,7 @@ class Analysis:
     groups: tuple[Group, ...]
     selected_groups: tuple[Group, ...]
     skipped: tuple[GroupOutcome, ...]
+    environment_noise_count: int = 0
 
 
 @dataclass(frozen=True)

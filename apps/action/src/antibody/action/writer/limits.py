@@ -7,6 +7,7 @@ LINK_REMOVED_TEXT = "[link removed]"
 MENTION_BREAK = "@\u200b"
 ISSUE_REFERENCE_BREAK = "\u200b"
 COMMENTS_LISTED_MAX_COUNT = 30
+DESCRIPTION_COMMENTS_MAX_COUNT = 5
 EVIDENCE_LISTED_MAX_COUNT = 15
 NOTES_MAX_CHARACTERS = 300
 NOT_SUMMARIZED_TEXT = "not summarized"
@@ -21,6 +22,19 @@ NOTHING_READ_TEXT = (
 NOTHING_RECURRED_TEXT = (
     "No problem repeated in at least {minimum}, so this pull request comes from the harness "
     "audit, not from review comments."
+)
+NOTHING_UNADDRESSED_TEXT = "Every comment read is covered by this change."
+UNADDRESSED_NO_PATH_TEXT = "No file path, so no harness file can answer it."
+UNADDRESSED_OUTSIDE_HARNESS_TEXT = (
+    "Outside the harness: product code or docs, not changed by Antibody."
+)
+UNADDRESSED_NOT_RECURRING_TEXT = "Appeared once, so it did not repeat enough to act on."
+NEXT_STEPS_TEXT = "\n".join(
+    [
+        "1. Review the files listed in What changes.",
+        "2. Run the checks locally. CI can start services, such as databases, a local run lacks.",
+        "3. Merge to apply the change, or close without merging to reject it.",
+    ]
 )
 RECURRED_TEXT = "{groups} repeated in at least {minimum}. This pull request addresses one of them."
 
@@ -47,4 +61,4 @@ NOT_RUN_TEXT = (
     "Not run in the agent job: the agent job never executes repository code, so the rule "
     "has not been executed yet. The trial and the checks of your CI decide."
 )
-NO_LEFTOVER_TEXT = "Nothing was left out: every problem named above is covered by this change."
+NO_LEFTOVER_TEXT = "No harness problem was left out of this change."

@@ -2,7 +2,7 @@ from collections import Counter
 
 from antibody.action.writer.evidence import render_finding_lines
 from antibody.action.writer.limits import (
-    COMMENTS_LISTED_MAX_COUNT,
+    DESCRIPTION_COMMENTS_MAX_COUNT,
     NOTHING_READ_TEXT,
     NOTHING_RECURRED_TEXT,
     READ_INTRO_TEXT,
@@ -10,8 +10,10 @@ from antibody.action.writer.limits import (
     SOURCE_NAMES,
 )
 from antibody.action.writer.plural import count_noun
+from antibody.action.writer.priority import rank_findings
 from antibody.action.writer.schema import BodyInput, Reading
 from antibody.contracts.finding.enums import FindingSource
+from antibody.contracts.finding.schema import Finding
 
 
 def render_window(reading: Reading) -> tuple[str, str, str]:
@@ -73,6 +75,13 @@ def render_source_table(reading: Reading) -> str:
     return "\n".join(["| Source | Read |", "| --- | --- |", *rows])
 
 
+def render_commented_count(reading: Reading) -> str:
+    """Count the pull requests that had at least one comment or CI failure read."""
+    commented = len({finding.pull_request_number for finding in reading.findings})
+
+    return count_noun(commented, "pull request")
+
+
 def render_facts(reading: Reading) -> str:
     """List the scan counts: pull requests scanned, what was ignored, what recurred."""
     ignored = (
@@ -84,17 +93,34 @@ def render_facts(reading: Reading) -> str:
 
     return "\n".join(
         [
-            f"- Pull requests scanned: {reading.scanned_pull_request_count}",
+            (
+                f"- Pull requests scanned: {reading.scanned_pull_request_count} "
+                f"({render_commented_count(reading)} with comments)"
+            ),
             f"- Ignored: {ignored}",
             f"- Recurring problems found: {reading.recurring_group_count}",
         ]
     )
 
 
+def select_described_findings(body_input: BodyInput, reading: Reading) -> tuple[Finding, ...]:
+    """Pick the comments to name: the ones the change used, else the most important read."""
+    if body_input.group is not None:
+        return rank_findings(body_input.group.findings)
+
+    return rank_findings(reading.findings)
+
+
 def render_comments_considered(body_input: BodyInput, reading: Reading) -> str:
-    """Put every comment read in a collapsed list, so nothing is hidden and nothing is loud."""
-    lines = render_finding_lines(reading.findings, body_input.repository, COMMENTS_LISTED_MAX_COUNT)
-    summary = f"Comments considered ({len(reading.findings)})"
+    """List the comments behind this change, the most important first, in a collapsed list."""
+    selected = select_described_findings(body_input, reading)
+    lines = render_finding_lines(selected, body_input.repository, DESCRIPTION_COMMENTS_MAX_COUNT)
+
+    if body_input.group is not None:
+        summary = f"Comments used for this change ({len(selected)})"
+    else:
+        shown_count = min(len(selected), DESCRIPTION_COMMENTS_MAX_COUNT)
+        summary = f"Most important comments read ({shown_count} of {len(reading.findings)})"
 
     return "\n".join(["<details>", f"<summary>{summary}</summary>", "", *lines, "", "</details>"])
 

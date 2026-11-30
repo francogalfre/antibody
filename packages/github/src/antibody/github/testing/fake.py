@@ -5,6 +5,7 @@ from antibody.github.labels.schema import LabelAttachment, LabelCreation
 from antibody.github.publish.schema import (
     BranchReference,
     CommitCreation,
+    FileChange,
     OpenedPullRequest,
     PullRequestRequest,
     TreeRequest,
@@ -34,8 +35,19 @@ class FakeGraphQLTransport:
 
 
 class FakeRestTransport:
-    def __init__(self) -> None:
+    def __init__(self, missing_branch_names: Sequence[str] = ()) -> None:
+        self._missing_branch_names = tuple(missing_branch_names)
         self.operations: list[str] = []
+        self.committed_files: list[tuple[FileChange, ...]] = []
+
+    async def find_branch_head_sha(self, repository: str, branch_name: str) -> str | None:
+        """Record the read and return a fixed sha, or None for a scripted missing branch."""
+        self.operations.append(f"find_branch_head_sha:{repository}:{branch_name}")
+
+        if branch_name in self._missing_branch_names:
+            return None
+
+        return "head-sha"
 
     async def read_branch_head_sha(self, repository: str, branch_name: str) -> str:
         """Record the read and return a fixed commit sha."""
@@ -58,6 +70,7 @@ class FakeRestTransport:
     async def create_tree(self, request: TreeRequest) -> str:
         """Record the tree creation and return a fixed sha."""
         self.operations.append(f"create_tree:{request.base_tree_sha}:{len(request.files)}")
+        self.committed_files.append(request.files)
         return "new-tree-sha"
 
     async def create_commit(self, creation: CommitCreation) -> str:
@@ -161,3 +174,10 @@ class FakeFileTransport:
         """Record the read and return the scripted text, or None for an unknown path."""
         self.operations.append(f"read_file_text:{repository}:{path}")
         return self._texts_by_path.get(path)
+
+    async def read_branch_file_text(
+        self, repository: str, branch_name: str, path: str
+    ) -> str | None:
+        """Record the read and return the text scripted under `branch:path`, or None."""
+        self.operations.append(f"read_branch_file_text:{repository}:{branch_name}:{path}")
+        return self._texts_by_path.get(f"{branch_name}:{path}")

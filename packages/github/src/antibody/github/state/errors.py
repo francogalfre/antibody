@@ -1,0 +1,2 @@
+class StateTooLargeError(Exception):
+    pass

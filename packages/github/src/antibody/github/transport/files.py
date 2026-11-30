@@ -2,6 +2,8 @@ import base64
 
 from githubkit import GitHub, TokenAuthStrategy
 from githubkit.exception import GitHubException, RequestFailed
+from githubkit.typing import Missing
+from githubkit.utils import UNSET
 from githubkit_schemas.latest.models import ContentFile
 
 from antibody.github.transport.limits import NOT_FOUND_STATUS_CODE
@@ -45,10 +47,21 @@ class GitHubKitFileTransport:
 
     async def read_file_text(self, repository: str, path: str) -> str | None:
         """Return the text of a file on the default branch, or None when it is not a file."""
+        return await self._read_text(repository, path, UNSET)
+
+    async def read_branch_file_text(
+        self, repository: str, branch_name: str, path: str
+    ) -> str | None:
+        """Return the text of a file on a branch, or None when the file or the branch is missing."""
+        return await self._read_text(repository, path, branch_name)
+
+    async def _read_text(self, repository: str, path: str, reference: Missing[str]) -> str | None:
         owner, name = split_repository(repository)
 
         try:
-            response = await self._client.rest.repos.async_get_content(owner, name, path)
+            response = await self._client.rest.repos.async_get_content(
+                owner, name, path, ref=reference
+            )
 
         except RequestFailed as error:
             if error.response.status_code == NOT_FOUND_STATUS_CODE:

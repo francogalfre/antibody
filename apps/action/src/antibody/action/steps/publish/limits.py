@@ -10,3 +10,5 @@ TIER_MISMATCH_REASON = (
     "A pull request holds one risk tier and every path must have the tier the patch claims."
 )
 TOO_LARGE_REASON = "The patch writes more lines than one pull request may carry."
+
+FEEDBACK_PATH = "/feedback"

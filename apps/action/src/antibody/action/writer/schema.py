@@ -39,3 +39,4 @@ class BodyInput(BaseModel):
     trial: TrialResult | None
     audit: HarnessAudit | None = None
     reading: Reading | None = None
+    feedback_url: str = ""

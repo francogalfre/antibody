@@ -2,6 +2,7 @@ from antibody.action.artifact.paths import PATCH_FILE_NAME, TRIAL_FILE_NAME
 from antibody.action.artifact.read import read_artifact, read_optional_artifact
 from antibody.action.artifact.schema import PatchBundle, TrialBundle
 from antibody.action.configuration.load import load_configuration
+from antibody.action.steps.publish.feedback import build_feedback_url
 from antibody.action.steps.publish.schema import PublishInputs
 from antibody.action.steps.schema import StepContext
 from antibody.contracts.state.schema import StateFile
@@ -18,4 +19,7 @@ def load_publish_inputs(context: StepContext, state: StateFile) -> PublishInputs
         trials=() if trial_bundle is None else trial_bundle.results,
         trial_notes=() if trial_bundle is None else trial_bundle.notes,
         state=state,
+        feedback_url=build_feedback_url(
+            context.environment.api_url, context.environment.repository
+        ),
     )

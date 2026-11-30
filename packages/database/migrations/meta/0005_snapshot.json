@@ -1,5 +1,5 @@
 {
-  "id": "718651c2-3832-4f41-af26-2cd4fd87075e",
+  "id": "1cf4806c-018f-4b53-bc1a-db56305b7bf2",
   "prevId": "55189209-ed41-4481-ad25-081d1769ac20",
   "version": "7",
   "dialect": "postgresql",
@@ -311,6 +311,18 @@
           "primaryKey": false,
           "notNull": true
         },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pull_request_url": {
+          "name": "pull_request_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
         "message": {
           "name": "message",
           "type": "text",
@@ -341,6 +353,15 @@
           "tableFrom": "run_feedback",
           "tableTo": "runs",
           "columnsFrom": ["run_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "run_feedback_user_id_users_id_fk": {
+          "name": "run_feedback_user_id_users_id_fk",
+          "tableFrom": "run_feedback",
+          "tableTo": "users",
+          "columnsFrom": ["user_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
@@ -717,9 +738,15 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "name": {
-          "name": "name",
+        "metric": {
+          "name": "metric",
           "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "period_day": {
+          "name": "period_day",
+          "type": "date",
           "primaryKey": false,
           "notNull": true
         },
@@ -747,7 +774,13 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "platform_metrics_unique": {
+          "name": "platform_metrics_unique",
+          "nullsNotDistinct": false,
+          "columns": ["metric", "period_day", "dimensions"]
+        }
+      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": true

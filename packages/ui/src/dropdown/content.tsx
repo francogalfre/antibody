@@ -10,15 +10,17 @@ type DropdownContentProperties = ComponentProps<typeof DropdownPrimitive.Content
 
 export function DropdownContent({
   className,
-  sideOffset = 6,
+  sideOffset = 8,
+  align = "end",
   ...properties
 }: DropdownContentProperties) {
   return (
     <DropdownPrimitive.Portal>
       <DropdownPrimitive.Content
         sideOffset={sideOffset}
+        align={align}
         className={mergeClassNames(
-          "z-50 min-w-40 rounded-control border border-line-strong bg-surface p-1 text-bone",
+          "z-50 min-w-52 origin-(--radix-dropdown-menu-content-transform-origin) rounded-panel border border-line-strong bg-surface p-1.5 text-bone data-[state=closed]:animate-menu-out data-[state=open]:animate-menu-in",
           className,
         )}
         {...properties}

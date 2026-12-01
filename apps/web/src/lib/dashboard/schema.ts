@@ -1,5 +1,6 @@
 import type { problems } from "@antibody/database/schema/problems";
 import type { runs } from "@antibody/database/schema/runs";
+import type { ScheduleKind } from "@/lib/schedule/schema";
 import type { StoredDetectedTools } from "@antibody/database/schema/repositories";
 
 export type RepositoryRow = {
@@ -8,6 +9,10 @@ export type RepositoryRow = {
   name: string;
   auditScore: number | null;
   detectedTools: StoredDetectedTools;
+  isActive: boolean;
+  setupPullRequestUrl: string | null;
+  scheduleKind: ScheduleKind;
+  scheduleWeekday: number;
 };
 
 export type ProblemRow = typeof problems.$inferSelect;
@@ -29,6 +34,23 @@ export type PullRequestRow = {
   effect: string | null;
   findingsBeforeCount: number | null;
   findingsAfterCount: number | null;
+};
+
+export type RepositoryActivity = {
+  lastRunStatus: string | null;
+  lastRunAt: Date | null;
+  openPullRequestCount: number;
+  pullRequestCount: number;
+};
+
+export type ProjectCard = RepositoryActivity & {
+  owner: string;
+  name: string;
+  defaultBranch: string;
+  isAdded: boolean;
+  isActive: boolean;
+  auditScore: number | null;
+  tools: string[];
 };
 
 export type DashboardData = {

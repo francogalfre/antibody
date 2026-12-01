@@ -26,8 +26,14 @@ function buildDatabaseAdapter() {
   });
 }
 
+const GITHUB_NOREPLY_DOMAIN = "users.noreply.github.com";
+
+function buildFallbackEmail(profile: GithubProfile): string {
+  return `${profile.id}+${profile.login}@${GITHUB_NOREPLY_DOMAIN}`;
+}
+
 function mapGitHubProfile(profile: GithubProfile) {
-  return { githubLogin: profile.login };
+  return { githubLogin: profile.login, email: profile.email ?? buildFallbackEmail(profile) };
 }
 
 function buildGitHubProvider(environment: Environment) {
@@ -47,11 +53,20 @@ function createAuthentication() {
     database: buildDatabaseAdapter(),
     user: {
       additionalFields: {
-        githubLogin: { type: "string", required: true, input: false },
+        githubLogin: { type: "string", required: true },
       },
     },
     account: { encryptOAuthTokens: true },
     socialProviders: { github: buildGitHubProvider(environment) },
+    databaseHooks: {
+      user: {
+        update: {
+          before: async ({ githubLogin: _ignoredLogin, ...allowedChanges }) => ({
+            data: allowedChanges,
+          }),
+        },
+      },
+    },
     plugins: [nextCookies()],
   });
 }

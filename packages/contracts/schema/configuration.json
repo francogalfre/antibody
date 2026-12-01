@@ -81,8 +81,8 @@
     },
     "budget_in_dollars_per_run": {
       "default": 1.0,
-      "exclusiveMinimum": 0,
       "maximum": 100,
+      "minimum": 0.05,
       "title": "Budget In Dollars Per Run",
       "type": "number"
     },

@@ -15,7 +15,7 @@ export function Switch({ className, ...properties }: SwitchProperties) {
     <MotionConfig reducedMotion="user">
       <SwitchPrimitive.Root
         className={mergeClassNames(
-          "inline-flex h-5 w-9 shrink-0 cursor-pointer items-center justify-start rounded-full border border-line-strong p-0.5 transition-colors duration-150 data-[state=checked]:justify-end data-[state=checked]:border-bone-bright data-[state=checked]:bg-bone-bright disabled:cursor-not-allowed disabled:opacity-50",
+          "inline-flex h-5 w-9 shrink-0 cursor-pointer items-center justify-start rounded-full border border-line-strong p-0.5 motion-colors data-[state=checked]:justify-end data-[state=checked]:border-bone-bright data-[state=checked]:bg-bone-bright disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}
         {...properties}

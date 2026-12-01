@@ -50,7 +50,12 @@
       "rules": { "import/no-default-export": "off" }
     },
     {
-      "files": ["**/src/app/**/page.tsx", "**/src/app/**/layout.tsx"],
+      "files": [
+        "**/src/app/**/page.tsx",
+        "**/src/app/**/layout.tsx",
+        "**/src/app/**/loading.tsx",
+        "**/src/app/**/error.tsx"
+      ],
       "rules": { "import/no-default-export": "off" }
     },
     {

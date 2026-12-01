@@ -28,11 +28,15 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const provider = await readModelProvider(target.organizationId);
-  const apiKey = await readPlainApiKey(target.organizationId, provider);
+  const apiKey = await readPlainApiKey({
+    organizationId: target.organizationId,
+    repositoryId: target.repositoryId,
+    provider,
+  });
 
   if (!apiKey) {
     return Response.json(
-      { error: "No model key is saved for this organization." },
+      { error: "No model key is saved for this repository or its organization." },
       { status: STATUS_NOT_FOUND, headers: NO_STORE_HEADERS },
     );
   }

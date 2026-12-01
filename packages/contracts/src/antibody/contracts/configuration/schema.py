@@ -15,6 +15,7 @@ from antibody.contracts.configuration.defaults import (
     MAXIMUM_FREQUENCY_IN_DAYS,
     MAXIMUM_LOOKBACK_IN_DAYS,
     MAXIMUM_RUN_MINUTES,
+    MINIMUM_BUDGET_IN_DOLLARS_PER_RUN,
 )
 from antibody.contracts.configuration.enums import ModelPreset, ModelProvider, SupportedAgent
 from antibody.contracts.finding.enums import FindingSource
@@ -40,7 +41,9 @@ class AntibodyConfiguration(ContractModel):
     model_preset: ModelPreset = ModelPreset.ECONOMY
     model_provider: ModelProvider = ModelProvider.OPENROUTER
     budget_in_dollars_per_run: float = Field(
-        default=DEFAULT_BUDGET_IN_DOLLARS_PER_RUN, gt=0, le=MAXIMUM_BUDGET_IN_DOLLARS_PER_RUN
+        default=DEFAULT_BUDGET_IN_DOLLARS_PER_RUN,
+        ge=MINIMUM_BUDGET_IN_DOLLARS_PER_RUN,
+        le=MAXIMUM_BUDGET_IN_DOLLARS_PER_RUN,
     )
     maximum_run_minutes: int = Field(
         default=DEFAULT_MAXIMUM_RUN_MINUTES, ge=1, le=MAXIMUM_RUN_MINUTES

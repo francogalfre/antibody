@@ -28,6 +28,10 @@ async function selectRepository(
       name: repositories.name,
       auditScore: repositories.auditScore,
       detectedTools: repositories.detectedTools,
+      isActive: repositories.isActive,
+      setupPullRequestUrl: repositories.setupPullRequestUrl,
+      scheduleKind: repositories.scheduleKind,
+      scheduleWeekday: repositories.scheduleWeekday,
     })
     .from(repositories)
     .where(and(eq(repositories.owner, owner), eq(repositories.name, name)));
@@ -115,6 +119,10 @@ export async function listRepositoryRows(organizationId: string): Promise<Reposi
         name: repositories.name,
         auditScore: repositories.auditScore,
         detectedTools: repositories.detectedTools,
+        isActive: repositories.isActive,
+        setupPullRequestUrl: repositories.setupPullRequestUrl,
+        scheduleKind: repositories.scheduleKind,
+        scheduleWeekday: repositories.scheduleWeekday,
       })
       .from(repositories),
   );

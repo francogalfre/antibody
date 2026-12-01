@@ -9,7 +9,7 @@ export function Dot({ isResolved }: DotProperties) {
     <span
       aria-hidden="true"
       className={mergeClassNames(
-        "inline-block size-1.5 shrink-0 rounded-full transition-colors duration-250 ease-signature",
+        "inline-block size-1.5 shrink-0 rounded-full motion-colors",
         isResolved ? "bg-immune" : "bg-infection",
       )}
     />

@@ -43,6 +43,20 @@
       "when": 1796080604982,
       "tag": "0005_run_feedback_and_metrics",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796084302507,
+      "tag": "0006_repository_activation",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796090688313,
+      "tag": "0007_repository_keys_and_setup",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { ChevronIcon } from "@/app/(marketing)/components/github/icon";
+import { ChevronIcon } from "@/app/(marketing)/components/github/glyph";
 import { countLines, numberDiffLines } from "@/app/(marketing)/lib/diff";
 
 import type { DiffFile, DiffLineKind, NumberedDiffLine } from "@/app/(marketing)/lib/diff";

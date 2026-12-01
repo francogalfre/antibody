@@ -4,7 +4,6 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 const SIGN_IN_PATH = "/";
-const PROTECTED_PATH = "/feedback";
 
 export function proxy(request: NextRequest) {
   if (getSessionCookie(request)) {
@@ -19,5 +18,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [PROTECTED_PATH],
+  matcher: ["/feedback"],
 };

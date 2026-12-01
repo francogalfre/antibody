@@ -9,11 +9,14 @@ import {
   OrganizationAccessError,
   requireAdministeredOrganization,
 } from "@/lib/organization/authorize";
+import { saveRepositorySchedule } from "@/lib/schedule/store";
 import { saveSettings } from "@/lib/settings/save";
 import { buildPullRequestBody, SETUP_TITLE } from "@/lib/setup/body";
+import { resolveApiUrl } from "@/lib/setup/deployment";
 import { buildSetupFiles } from "@/lib/setup/files";
 import { openSetupPullRequest } from "@/lib/setup/pullrequest";
 import { buildSetupRedirect } from "@/lib/setup/redirect";
+import { recordSetupPullRequest } from "@/lib/setup/record";
 import { readTemplateSources } from "@/lib/setup/source";
 
 import type { AccessibleRepository } from "@/lib/github/schema";
@@ -26,7 +29,7 @@ async function renderSetupFiles(choices: SetupChoices): Promise<SetupFile[]> {
 
   return buildSetupFiles(choices, await readTemplateSources(), {
     actionReference: environment.ANTIBODY_ACTION_REFERENCE,
-    apiUrl: new URL(environment.ANTIBODY_PUBLIC_URL).origin,
+    apiUrl: resolveApiUrl(environment.ANTIBODY_PUBLIC_URL),
   });
 }
 
@@ -66,11 +69,22 @@ export async function performSetup(choices: SetupChoices): Promise<never> {
     );
   }
 
-  await saveSettings(organization.organizationId, choices);
-
   const files = await renderSetupFiles(choices);
 
+  await saveSettings(organization.organizationId, choices);
+  await saveRepositorySchedule(organization.organizationId, repository.owner, repository.name, {
+    kind: choices.scheduleKind,
+    weekday: choices.scheduleWeekday,
+  });
+
   const pullRequestUrl = await openPullRequestFor(repository, choices, files);
+
+  await recordSetupPullRequest(
+    organization.organizationId,
+    repository.owner,
+    repository.name,
+    pullRequestUrl,
+  );
 
   redirect(buildSetupRedirect(repository.owner, repository.name, pullRequestUrl));
 }

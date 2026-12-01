@@ -7,7 +7,7 @@ type SkeletonProperties = ComponentProps<"div">;
 export function Skeleton({ className, ...properties }: SkeletonProperties) {
   return (
     <div
-      className={mergeClassNames("animate-pulse rounded-control bg-line", className)}
+      className={mergeClassNames("animate-shimmer rounded-control bg-line", className)}
       {...properties}
     />
   );

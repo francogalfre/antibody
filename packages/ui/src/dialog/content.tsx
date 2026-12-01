@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { Cancel01Icon } from "hugeicons-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
 import { mergeClassNames } from "@antibody/ui/classnames";
@@ -26,7 +27,7 @@ export function DialogContent({ className, children, ...properties }: DialogCont
           <DialogPrimitive.Portal forceMount>
             <DialogPrimitive.Overlay asChild forceMount>
               <motion.div
-                className="fixed inset-0 z-50 bg-void/80"
+                className="fixed inset-0 z-50 bg-void/80 backdrop-blur-[2px]"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -45,6 +46,12 @@ export function DialogContent({ className, children, ...properties }: DialogCont
                 transition={STATE_TRANSITION}
               >
                 {children}
+                <DialogPrimitive.Close
+                  aria-label="Close"
+                  className="absolute top-4 right-4 inline-flex size-8 cursor-pointer items-center justify-center rounded-control text-muted motion-colors hover:bg-line hover:text-bone-bright"
+                >
+                  <Cancel01Icon className="size-4" aria-hidden="true" />
+                </DialogPrimitive.Close>
               </motion.div>
             </DialogPrimitive.Content>
           </DialogPrimitive.Portal>

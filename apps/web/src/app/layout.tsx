@@ -2,6 +2,8 @@ import "@/styles/globals.css";
 
 import { Toaster } from "@antibody/ui/toaster";
 
+import { readSiteUrl } from "@/lib/environment/site";
+
 import { DISPLAY_FONT, MONO_FONT, TEXT_FONT } from "@/styles/fonts";
 
 import type { Metadata } from "next";
@@ -15,7 +17,9 @@ const SOCIAL_IMAGE_WIDTH_IN_PIXELS = 1672;
 const SOCIAL_IMAGE_HEIGHT_IN_PIXELS = 941;
 
 export const metadata: Metadata = {
-  title: { default: SITE_TITLE, template: "%s, Antibody" },
+  metadataBase: readSiteUrl(),
+  title: { default: SITE_TITLE, template: "%s | Antibody" },
+  applicationName: "Antibody",
   description: SITE_DESCRIPTION,
   openGraph: {
     type: "website",

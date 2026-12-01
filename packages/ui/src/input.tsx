@@ -8,7 +8,7 @@ export function Input({ className, ...properties }: InputProperties) {
   return (
     <input
       className={mergeClassNames(
-        "h-10 w-full rounded-control border border-line-strong bg-transparent px-3 text-[15px] text-bone transition-colors duration-150 placeholder:text-muted focus-visible:border-bone",
+        "h-10 w-full rounded-control border border-line-strong bg-transparent px-3 text-[15px] text-bone outline-none motion-field placeholder:text-muted hover:border-muted focus-visible:border-bone focus-visible:ring-1 focus-visible:ring-bone/25 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-infection",
         className,
       )}
       {...properties}

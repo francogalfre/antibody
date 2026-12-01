@@ -1,3 +1,5 @@
+import { GitPullRequestIcon } from "hugeicons-react";
+
 import { Empty } from "@antibody/ui/empty";
 import { Badge } from "@antibody/ui/badge";
 
@@ -31,7 +33,13 @@ function describeCounts(row: PullRequestRow): string {
 
 export function PullRequests({ pullRequests }: PullRequestsProperties) {
   if (pullRequests.length === 0) {
-    return <Empty message="Antibody has not opened a pull request here yet." />;
+    return (
+      <Empty
+        icon={<GitPullRequestIcon className="size-6" />}
+        title="No pull request yet"
+        message="Antibody has not opened a pull request here yet. When it does, you can follow whether it worked."
+      />
+    );
   }
 
   return (

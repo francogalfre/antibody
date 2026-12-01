@@ -1,4 +1,4 @@
-import { PullRequestIcon } from "@/app/(marketing)/components/github/icon";
+import { PullRequestIcon } from "@/app/(marketing)/components/github/glyph";
 import {
   PATCH_AUTHOR,
   PATCH_BASE,

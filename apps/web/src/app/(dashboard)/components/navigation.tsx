@@ -1,23 +1,25 @@
-import Link from "next/link";
+import { NavigationLinks } from "@/app/(dashboard)/components/links";
+import { UserMenu } from "@/app/(dashboard)/components/usermenu";
+import { Logo } from "@/components/layout/logo";
 
-import { Button } from "@antibody/ui/button";
+type NavigationProperties = {
+  login: string;
+  name: string;
+};
 
-import { signOut } from "@/lib/auth/actions";
-
-export function Navigation() {
+export function Navigation({ login, name }: NavigationProperties) {
   return (
-    <nav className="flex items-center gap-6 text-[15px]">
-      <Link href="/repositories" className="text-bone no-underline hover:text-bone-bright">
-        Repositories
-      </Link>
-      <Link href="/settings" className="text-bone no-underline hover:text-bone-bright">
-        Settings
-      </Link>
-      <form action={signOut}>
-        <Button type="submit" variant="ghost" className="h-auto px-0">
-          Sign out
-        </Button>
-      </form>
-    </nav>
+    <header className="sticky top-0 z-40 border-b border-line bg-void">
+      <nav
+        aria-label="Main"
+        className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 pt-1 md:px-8"
+      >
+        <div className="flex items-center gap-6">
+          <Logo />
+          <NavigationLinks />
+        </div>
+        <UserMenu login={login} name={name} />
+      </nav>
+    </header>
   );
 }

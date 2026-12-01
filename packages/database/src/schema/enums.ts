@@ -8,6 +8,7 @@ export const MEMBERSHIP_ROLES = ["owner", "member"] as const;
 export const RUN_STATUSES = ["running", "succeeded", "failed"] as const;
 export const PROBLEM_STATUSES = ["active", "resolved"] as const;
 export const PULL_REQUEST_STATES = ["open", "merged", "closed"] as const;
+export const SCHEDULE_KINDS = ["daily", "weekly", "manual"] as const;
 
 export const RUN_MODES = patchSchema["shape"]["mode"].enum;
 export const RUNGS = patchSchema["shape"]["rung"].enum;
@@ -24,6 +25,7 @@ export const runStatus = pgEnum("run_status", RUN_STATUSES);
 export const runMode = pgEnum("run_mode", RUN_MODES);
 export const problemStatus = pgEnum("problem_status", PROBLEM_STATUSES);
 export const pullRequestState = pgEnum("pull_request_state", PULL_REQUEST_STATES);
+export const scheduleKind = pgEnum("schedule_kind", SCHEDULE_KINDS);
 export const effect = pgEnum("effect", EFFECTS);
 export const rung = pgEnum("rung", RUNGS);
 export const riskTier = pgEnum("risk_tier", RISK_TIERS);

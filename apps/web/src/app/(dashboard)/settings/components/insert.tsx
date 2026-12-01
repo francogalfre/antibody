@@ -13,19 +13,31 @@ import { submitApiKey } from "@/lib/keys/actions";
 
 type SaveKeyFormProperties = {
   owner: string;
+  repositoryName?: string;
+  submitLabel?: string;
 };
 
-export function SaveKeyForm({ owner }: SaveKeyFormProperties) {
-  const [state, action] = useActionState(submitApiKey, INITIAL_FORM_STATE);
+export function SaveKeyForm({
+  owner,
+  repositoryName,
+  submitLabel = "Save key",
+}: SaveKeyFormProperties) {
+  const [state, action, isPending] = useActionState(submitApiKey, INITIAL_FORM_STATE);
 
   return (
-    <form action={action} className="grid max-w-xl gap-4">
+    <form action={action} className="grid gap-4">
       <input type="hidden" name="owner" value={owner} />
+      {repositoryName ? <input type="hidden" name="name" value={repositoryName} /> : null}
       <Field identifier="provider" label="Provider">
-        <Select id="provider" name="provider" defaultValue="openrouter">
-          <option value="openrouter">OpenRouter</option>
-          <option value="vercel_ai_gateway">Vercel AI Gateway</option>
-        </Select>
+        <Select
+          id="provider"
+          name="provider"
+          defaultValue="openrouter"
+          options={[
+            { value: "openrouter", label: "OpenRouter" },
+            { value: "vercel_ai_gateway", label: "Vercel AI Gateway" },
+          ]}
+        />
       </Field>
       <Field identifier="apiKey" label="API key">
         <Input id="apiKey" name="apiKey" type="password" autoComplete="off" required />
@@ -36,7 +48,9 @@ export function SaveKeyForm({ owner }: SaveKeyFormProperties) {
       </p>
       <FormMessage state={state} />
       <div>
-        <Button type="submit">Save key</Button>
+        <Button type="submit" isLoading={isPending}>
+          {submitLabel}
+        </Button>
       </div>
     </form>
   );

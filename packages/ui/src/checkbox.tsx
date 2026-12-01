@@ -12,7 +12,7 @@ export function Checkbox({ className, ...properties }: CheckboxProperties) {
   return (
     <CheckboxPrimitive.Root
       className={mergeClassNames(
-        "flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border border-line-strong bg-transparent transition-colors duration-150 data-[state=checked]:border-bone-bright data-[state=checked]:bg-bone-bright disabled:cursor-not-allowed disabled:opacity-50",
+        "flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border border-line-strong bg-transparent motion-colors data-[state=checked]:border-bone-bright data-[state=checked]:bg-bone-bright disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...properties}

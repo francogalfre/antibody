@@ -17,14 +17,32 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-a {
-  color: inherit;
-  text-underline-offset: 4px;
-}
+@layer base {
+  a {
+    color: inherit;
+    text-underline-offset: 4px;
+  }
 
-:focus-visible {
-  outline: 2px solid var(--color-bone-bright);
-  outline-offset: 2px;
+  :focus-visible {
+    outline: 1px solid color-mix(in srgb, var(--color-bone-bright) 70%, transparent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-bone-bright) 22%, transparent);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
 }
 
 @theme {

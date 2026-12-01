@@ -23,6 +23,7 @@ const ROWS: RepositoryRow[] = [
     auditScore: 61,
     detectedTools: [],
     isActive: true,
+    setupPullRequestUrl: "https://github.com/acme/shop/pull/1",
     scheduleKind: "weekly",
     scheduleWeekday: 1,
   },
@@ -46,6 +47,13 @@ describe("project cards", () => {
     expect(docs?.isActive).toBe(false);
     expect(docs?.lastRunStatus).toBeNull();
     expect(docs?.defaultBranch).toBe("trunk");
+  });
+
+  test("a repository is added only after its setup pull request was opened", () => {
+    const [shop, docs] = buildProjectCards(REPOSITORIES, ROWS, SOURCES);
+
+    expect(shop?.isAdded).toBe(true);
+    expect(docs?.isAdded).toBe(false);
   });
 
   test("the last run is the most recent one", () => {

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { SCHEDULE_KINDS } from "@antibody/database/schema/enums";
 
 export const MAXIMUM_WEEKDAY = 6;
+export const SCHEDULE_HOUR = 6;
 
 export const WEEKDAY_NAMES = [
   "Sunday",

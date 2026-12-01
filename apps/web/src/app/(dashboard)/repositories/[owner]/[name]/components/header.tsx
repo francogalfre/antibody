@@ -12,6 +12,7 @@ type RepositoryHeaderProperties = {
   name: string;
   defaultBranch: string;
   isActive: boolean;
+  isAdded: boolean;
 };
 
 const AVATAR_SIZE_IN_PIXELS = 48;
@@ -21,6 +22,7 @@ export function RepositoryHeader({
   name,
   defaultBranch,
   isActive,
+  isAdded,
 }: RepositoryHeaderProperties) {
   return (
     <header>
@@ -49,25 +51,35 @@ export function RepositoryHeader({
             <a
               href={`https://github.com/${owner}/${name}`}
               aria-label={`Open ${owner}/${name} on GitHub, branch ${defaultBranch}`}
-              className="mt-2 inline-flex h-9 items-center gap-2 rounded-control border border-line-strong px-3 font-mono text-[14px] text-bone no-underline motion-colors hover:border-bone hover:bg-surface hover:text-bone-bright"
+              className="mt-2 inline-flex h-[30px] items-center gap-1.5 rounded-control border border-line-strong px-2.5 font-mono text-[13px] text-bone no-underline motion-colors hover:border-bone hover:bg-surface hover:text-bone-bright"
             >
-              <Github01Icon aria-hidden="true" className="size-5" />
+              <Github01Icon aria-hidden="true" className="size-4" />
               {defaultBranch}
-              <ArrowUpRight01Icon aria-hidden="true" className="size-5 text-muted" />
+              <ArrowUpRight01Icon aria-hidden="true" className="size-4 text-muted" />
             </a>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <ActivationToggle owner={owner} name={name} isActive={isActive} />
-          <Button asChild>
-            <Link href={`/repositories/${owner}/${name}/diagnosis`}>Diagnosis</Link>
-          </Button>
-          <Button asChild>
-            <Link href={`/repositories/${owner}/${name}/setup`}>
-              <PlusSignIcon aria-hidden="true" className="size-4" />
-              Add Antibody
-            </Link>
-          </Button>
+          {isAdded ? (
+            <>
+              <ActivationToggle owner={owner} name={name} isActive={isActive} />
+              <Button asChild>
+                <Link href={`/repositories/${owner}/${name}/diagnosis`}>Diagnosis</Link>
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button asChild>
+                <Link href={`/repositories/${owner}/${name}/diagnosis`}>Diagnosis</Link>
+              </Button>
+              <Button variant="primary" asChild>
+                <Link href={`/repositories/${owner}/${name}/setup`}>
+                  <PlusSignIcon aria-hidden="true" className="size-4" />
+                  Add Antibody
+                </Link>
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </header>

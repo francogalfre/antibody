@@ -29,6 +29,7 @@ export function buildProjectCards(
       owner: repository.owner,
       name: repository.name,
       defaultBranch: repository.defaultBranch,
+      isAdded: row?.setupPullRequestUrl != null,
       isActive: row?.isActive ?? false,
       auditScore: row?.auditScore ?? null,
       tools: row?.detectedTools.map((tool) => humanizeIdentifier(tool.name)) ?? [],

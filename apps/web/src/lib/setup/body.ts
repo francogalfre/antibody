@@ -1,3 +1,6 @@
+import { labelAgent } from "@/lib/agents/labels";
+import { describeSchedule } from "@/lib/schedule/describe";
+
 import type { SetupChoices, SetupFile } from "@/lib/setup/schema";
 
 export const SETUP_TITLE = "Antibody: add the setup workflow";
@@ -18,21 +21,22 @@ function describeFile(file: SetupFile): string {
   return `  ${file.path.padEnd(PATH_COLUMN_WIDTH)}${lineCount}`;
 }
 
-function describeFrequency(frequencyInDays: number): string {
-  return frequencyInDays === 1 ? "every day" : `every ${frequencyInDays} days`;
+function describeRuns(choices: SetupChoices): string {
+  const schedule = { kind: choices.scheduleKind, weekday: choices.scheduleWeekday };
+
+  return describeSchedule(schedule).replace(/\.$/, "");
 }
 
 export function buildPullRequestBody(choices: SetupChoices, files: SetupFile[]): string {
-  const frequency = describeFrequency(choices.frequencyInDays);
-
   return [
-    `Adds the Antibody workflow. It runs ${frequency}, reads review comments and CI failures, and opens one harness pull request per recurring problem. It never merges.`,
+    "Adds the Antibody workflow. It reads review comments and CI failures and opens one harness pull request per recurring problem. It never merges.",
     "",
     "Changes",
     ...files.map(describeFile),
     "",
     "Choices",
-    `  agents: ${choices.agents.join(", ")}`,
+    `  runs: ${describeRuns(choices)}`,
+    `  agents: ${choices.agents.map(labelAgent).join(", ")}`,
     `  model: ${choices.modelProvider}, ${choices.modelPreset} preset`,
     `  budget: USD ${choices.budgetInDollars} per run`,
     `  trial: ${choices.isTrialEnabled ? "on" : "off"}`,

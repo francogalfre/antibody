@@ -13,14 +13,21 @@ import { submitApiKey } from "@/lib/keys/actions";
 
 type SaveKeyFormProperties = {
   owner: string;
+  repositoryName?: string;
+  submitLabel?: string;
 };
 
-export function SaveKeyForm({ owner }: SaveKeyFormProperties) {
+export function SaveKeyForm({
+  owner,
+  repositoryName,
+  submitLabel = "Save key",
+}: SaveKeyFormProperties) {
   const [state, action, isPending] = useActionState(submitApiKey, INITIAL_FORM_STATE);
 
   return (
     <form action={action} className="grid gap-4">
       <input type="hidden" name="owner" value={owner} />
+      {repositoryName ? <input type="hidden" name="name" value={repositoryName} /> : null}
       <Field identifier="provider" label="Provider">
         <Select
           id="provider"
@@ -42,7 +49,7 @@ export function SaveKeyForm({ owner }: SaveKeyFormProperties) {
       <FormMessage state={state} />
       <div>
         <Button type="submit" isLoading={isPending}>
-          Save key
+          {submitLabel}
         </Button>
       </div>
     </form>

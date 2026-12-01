@@ -1,5 +1,4 @@
-import { WEEKDAY_NAMES } from "@/lib/schedule/schema";
-import { SCHEDULE_HOUR } from "@/lib/setup/template";
+import { SCHEDULE_HOUR, WEEKDAY_NAMES } from "@/lib/schedule/schema";
 
 import type { RepositorySchedule } from "@/lib/schedule/schema";
 

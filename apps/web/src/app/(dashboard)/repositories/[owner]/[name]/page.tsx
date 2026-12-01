@@ -1,17 +1,13 @@
 import { CheckmarkCircle02Icon } from "hugeicons-react";
 
 import { PageContainer } from "@/app/(dashboard)/components/container";
-import { Checklist } from "@/app/(dashboard)/repositories/[owner]/[name]/components/checklist";
 import { RepositoryHeader } from "@/app/(dashboard)/repositories/[owner]/[name]/components/header";
 import { Metrics } from "@/app/(dashboard)/repositories/[owner]/[name]/components/metrics";
 import { Sections } from "@/app/(dashboard)/repositories/[owner]/[name]/components/sections";
 import { loadDashboard } from "@/lib/dashboard/queries";
 import { listStoredKeys } from "@/lib/keys/store";
 import { requireRepositoryAccess } from "@/lib/organization/lookup";
-import { buildChecklist } from "@/lib/onboarding/steps";
 import { loadRunDetails } from "@/lib/runs/store";
-import { buildScheduleCron } from "@/lib/schedule/cron";
-import { describeSchedule } from "@/lib/schedule/describe";
 import { readSetupPullRequestUrl } from "@/lib/setup/redirect";
 
 import type { Metadata } from "next";
@@ -51,19 +47,14 @@ export default async function RepositoryPage(
   const runDetails = repositoryId
     ? await loadRunDetails(organization.organizationId, repositoryId)
     : [];
-  const storedKeys = await listStoredKeys(organization.organizationId);
+  const storedKeys = await listStoredKeys(organization.organizationId, repositoryId ?? null);
   const schedule: RepositorySchedule = {
     kind: dashboard?.repository.scheduleKind ?? "weekly",
     weekday: dashboard?.repository.scheduleWeekday ?? 1,
   };
 
   const isActive = dashboard?.repository.isActive ?? false;
-  const checklist = buildChecklist({
-    isActive,
-    hasKey: storedKeys.length > 0,
-    hasRun: runDetails.length > 0,
-    scheduleLabel: describeSchedule(schedule),
-  });
+  const isAdded = (dashboard?.repository.setupPullRequestUrl ?? null) !== null;
   const initialTab = search["tab"] === "settings" ? "settings" : "runs";
 
   const setupUrl = readSetupPullRequestUrl(search["setup"]);
@@ -79,11 +70,7 @@ export default async function RepositoryPage(
         name={repository.name}
         defaultBranch={repository.defaultBranch}
         isActive={isActive}
-      />
-      <Checklist
-        items={checklist}
-        repositoryPath={`/repositories/${repository.owner}/${repository.name}`}
-        cron={buildScheduleCron(schedule)}
+        isAdded={isAdded}
       />
       {setupUrl ? (
         <p

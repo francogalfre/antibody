@@ -29,6 +29,7 @@ async function selectRepository(
       auditScore: repositories.auditScore,
       detectedTools: repositories.detectedTools,
       isActive: repositories.isActive,
+      setupPullRequestUrl: repositories.setupPullRequestUrl,
       scheduleKind: repositories.scheduleKind,
       scheduleWeekday: repositories.scheduleWeekday,
     })
@@ -119,6 +120,7 @@ export async function listRepositoryRows(organizationId: string): Promise<Reposi
         auditScore: repositories.auditScore,
         detectedTools: repositories.detectedTools,
         isActive: repositories.isActive,
+        setupPullRequestUrl: repositories.setupPullRequestUrl,
         scheduleKind: repositories.scheduleKind,
         scheduleWeekday: repositories.scheduleWeekday,
       })

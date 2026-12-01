@@ -1,6 +1,6 @@
 import { CostEstimate } from "@/app/(dashboard)/repositories/[owner]/[name]/components/cost";
 import { ScheduleForm } from "@/app/(dashboard)/repositories/[owner]/[name]/components/schedule";
-import { Keys } from "@/app/(dashboard)/settings/components/keys";
+import { RepositoryKeys } from "@/app/(dashboard)/repositories/[owner]/[name]/components/keys";
 
 import type { RepositorySchedule } from "@/lib/schedule/schema";
 import type { StoredKeySummary } from "@/lib/keys/schema";
@@ -27,10 +27,11 @@ export function RepositorySettings({
           Model key
         </h2>
         <p className="mt-1 text-[13px] text-muted">
-          The key is shared by every repository of {owner}. Saving a key replaces the one for that
-          provider. Antibody never shows it back.
+          A key saved here is used only by this repository. Without one, it uses the key shared by{" "}
+          {owner}. Saving a key replaces the previous one for that provider. Antibody never shows it
+          back.
         </p>
-        <Keys owner={owner} storedKeys={storedKeys} />
+        <RepositoryKeys owner={owner} name={name} storedKeys={storedKeys} />
       </section>
       <section aria-labelledby="schedule-title">
         <h2 id="schedule-title" className={SECTION_TITLE}>

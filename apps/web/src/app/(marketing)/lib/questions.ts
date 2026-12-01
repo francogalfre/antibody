@@ -27,6 +27,6 @@ export const QUESTIONS: Question[] = [
     id: "tools",
     question: "Which tools does it work with?",
     answer:
-      "It reads comments from CodeRabbit, Greptile, Copilot, people and CI, and writes for Claude Code, Codex, Cursor, pi and Copilot.",
+      "It reads comments from CodeRabbit, Greptile, Copilot, people and CI, and writes for Claude Code, Codex, Cursor, Pi and Copilot.",
   },
 ];

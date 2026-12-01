@@ -1,4 +1,4 @@
-import { SCHEDULE_HOUR } from "@/lib/setup/template";
+import { SCHEDULE_HOUR } from "@/lib/schedule/schema";
 
 import type { RepositorySchedule } from "@/lib/schedule/schema";
 

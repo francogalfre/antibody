@@ -4,6 +4,7 @@ import Link from "next/link";
 import { GitBranchIcon, GitPullRequestIcon } from "hugeicons-react";
 
 import { Badge } from "@antibody/ui/badge";
+import { Button } from "@antibody/ui/button";
 import { mergeClassNames } from "@antibody/ui/classnames";
 
 import { ActivationToggle } from "@/app/(dashboard)/components/activation";
@@ -100,8 +101,19 @@ export function ProjectItem({ project, view }: ProjectCardProperties) {
           <span className="font-mono text-bone">{project.pullRequestCount}</span>
         </p>
       </div>
-      <div className="relative z-10 flex justify-end">
-        <ActivationToggle owner={project.owner} name={project.name} isActive={project.isActive} />
+      <div className="relative z-10 flex items-center justify-end gap-3">
+        {project.isAdded ? (
+          <ActivationToggle owner={project.owner} name={project.name} isActive={project.isActive} />
+        ) : (
+          <>
+            <span className="text-[13px] text-muted">Not added</span>
+            <Button size="small" asChild>
+              <Link href={`/repositories/${project.owner}/${project.name}/setup`}>
+                Add Antibody
+              </Link>
+            </Button>
+          </>
+        )}
       </div>
     </li>
   );

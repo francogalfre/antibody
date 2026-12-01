@@ -10,6 +10,7 @@ export type RepositoryRow = {
   auditScore: number | null;
   detectedTools: StoredDetectedTools;
   isActive: boolean;
+  setupPullRequestUrl: string | null;
   scheduleKind: ScheduleKind;
   scheduleWeekday: number;
 };
@@ -46,6 +47,7 @@ export type ProjectCard = RepositoryActivity & {
   owner: string;
   name: string;
   defaultBranch: string;
+  isAdded: boolean;
   isActive: boolean;
   auditScore: number | null;
   tools: string[];

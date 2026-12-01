@@ -3,9 +3,14 @@ import { listStoredKeys } from "@/lib/keys/store";
 import { loadWorkspace } from "@/lib/organization/workspace";
 import { Keys } from "@/app/(dashboard)/settings/components/keys";
 
+import type { Metadata } from "next";
+
 import type { OrganizationAccess } from "@/lib/organization/schema";
 
-export const metadata = { title: "Settings" };
+export const metadata: Metadata = {
+  title: "Settings",
+  description: "Model keys for each GitHub account Antibody is installed on.",
+};
 
 async function renderOrganization(access: OrganizationAccess) {
   const owner = access.installation.accountLogin;
@@ -27,7 +32,7 @@ export default async function SettingsPage() {
   const sections = await Promise.all(workspace.organizations.map(renderOrganization));
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-12 md:px-8">
+    <main className="mx-auto max-w-6xl px-4 py-12 md:px-8">
       <h1 className="text-3xl font-semibold tracking-tight text-bone-bright">Settings</h1>
       {sections.length === 0 ? (
         <Empty message="Install the GitHub App to save a model key." />

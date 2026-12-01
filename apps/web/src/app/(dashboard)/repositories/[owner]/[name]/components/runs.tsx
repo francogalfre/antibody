@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { Clock01Icon } from "hugeicons-react";
+
 import { Badge } from "@antibody/ui/badge";
 import { Empty } from "@antibody/ui/empty";
 import { Table } from "@antibody/ui/table/root";
@@ -36,7 +38,11 @@ export function Runs({ runs, repositoryUrl }: RunsProperties) {
 
   if (runs.length === 0) {
     return (
-      <Empty message="No run yet. The first run starts after the setup pull request is merged." />
+      <Empty
+        icon={<Clock01Icon className="size-6" />}
+        title="No runs yet"
+        message="The first run starts after the setup pull request is merged. Each run that opens a pull request appears here with its cost and evidence."
+      />
     );
   }
 

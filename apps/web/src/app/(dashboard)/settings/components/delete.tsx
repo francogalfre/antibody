@@ -15,13 +15,15 @@ type DeleteKeyFormProperties = {
 };
 
 export function DeleteKeyForm({ owner, provider }: DeleteKeyFormProperties) {
-  const [state, action] = useActionState(removeApiKey, INITIAL_FORM_STATE);
+  const [state, action, isPending] = useActionState(removeApiKey, INITIAL_FORM_STATE);
 
   return (
     <form action={action}>
       <input type="hidden" name="owner" value={owner} />
       <input type="hidden" name="provider" value={provider} />
-      <Button type="submit">Delete</Button>
+      <Button type="submit" variant="danger" size="small" isLoading={isPending}>
+        Delete
+      </Button>
       <FormMessage state={state} />
     </form>
   );

@@ -16,7 +16,7 @@ type SaveKeyFormProperties = {
 };
 
 export function SaveKeyForm({ owner }: SaveKeyFormProperties) {
-  const [state, action] = useActionState(submitApiKey, INITIAL_FORM_STATE);
+  const [state, action, isPending] = useActionState(submitApiKey, INITIAL_FORM_STATE);
 
   return (
     <form action={action} className="grid max-w-xl gap-4">
@@ -36,7 +36,9 @@ export function SaveKeyForm({ owner }: SaveKeyFormProperties) {
       </p>
       <FormMessage state={state} />
       <div>
-        <Button type="submit">Save key</Button>
+        <Button type="submit" isLoading={isPending}>
+          Save key
+        </Button>
       </div>
     </form>
   );

@@ -77,7 +77,7 @@ export function ScheduleForm({ owner, name, schedule }: ScheduleFormProperties) 
       </p>
       <FormMessage state={state} />
       <div>
-        <Button type="submit" disabled={isPending}>
+        <Button type="submit" isLoading={isPending}>
           {isPending ? "Saving" : "Save schedule"}
         </Button>
       </div>

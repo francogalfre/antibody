@@ -1,7 +1,13 @@
 import { requireRepositoryAccess } from "@/lib/organization/lookup";
 import { SetupForm } from "@/app/(dashboard)/repositories/[owner]/[name]/setup/components/form";
 
-export const metadata = { title: "Add Antibody" };
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Add Antibody",
+  description:
+    "Pick agents, schedule and model, then Antibody opens a setup pull request you review.",
+};
 
 export default async function SetupPage(
   properties: PageProps<"/repositories/[owner]/[name]/setup">,
@@ -11,7 +17,7 @@ export default async function SetupPage(
   const { repository } = await requireRepositoryAccess(owner, name);
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-12 md:px-8">
+    <main className="mx-auto max-w-6xl px-4 py-12 md:px-8">
       <h1 className="text-3xl font-semibold tracking-tight text-bone-bright">Add Antibody</h1>
       <p className="mt-2 max-w-xl text-bone">
         Opens one pull request on{" "}

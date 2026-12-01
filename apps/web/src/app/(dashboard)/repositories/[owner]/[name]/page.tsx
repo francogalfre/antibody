@@ -1,18 +1,33 @@
-import Link from "next/link";
+import { CheckmarkCircle02Icon } from "hugeicons-react";
 
-import { Button } from "@antibody/ui/button";
-
-import { ActivationToggle } from "@/app/(dashboard)/components/activation";
+import { RepositoryHeader } from "@/app/(dashboard)/repositories/[owner]/[name]/components/header";
 import { Metrics } from "@/app/(dashboard)/repositories/[owner]/[name]/components/metrics";
 import { Sections } from "@/app/(dashboard)/repositories/[owner]/[name]/components/sections";
 import { loadDashboard } from "@/lib/dashboard/queries";
 import { listStoredKeys } from "@/lib/keys/store";
 import { requireRepositoryAccess } from "@/lib/organization/lookup";
 import { loadRunDetails } from "@/lib/runs/store";
-import type { RepositorySchedule } from "@/lib/schedule/schema";
 import { readSetupPullRequestUrl } from "@/lib/setup/redirect";
 
+import type { Metadata } from "next";
+
+import type { RepositorySchedule } from "@/lib/schedule/schema";
+
 const GITHUB_URL_PREFIX = "https://github.com/";
+
+export async function generateMetadata(
+  properties: PageProps<"/repositories/[owner]/[name]">,
+): Promise<Metadata> {
+  const { owner, name } = await properties.params;
+  const fullName = `${owner}/${name}`;
+
+  return {
+    title: fullName,
+    description: `Runs, recurring review problems, schedule and estimated cost of Antibody on ${fullName}.`,
+    openGraph: { title: `${fullName} | Antibody`, url: `/repositories/${owner}/${name}` },
+    twitter: { title: `${fullName} | Antibody` },
+  };
+}
 
 export default async function RepositoryPage(
   properties: PageProps<"/repositories/[owner]/[name]">,
@@ -44,32 +59,22 @@ export default async function RepositoryPage(
   const repositoryUrl = `${GITHUB_URL_PREFIX}${repository.owner}/${repository.name}`;
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-12 md:px-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-mono text-3xl font-medium text-bone-bright">
-          {repository.owner}/{repository.name}
-        </h1>
-        <div className="flex flex-wrap items-center gap-3">
-          <ActivationToggle
-            owner={repository.owner}
-            name={repository.name}
-            isActive={dashboard?.repository.isActive ?? false}
-          />
-          <Button asChild>
-            <Link href={`/repositories/${repository.owner}/${repository.name}/diagnosis`}>
-              Diagnosis
-            </Link>
-          </Button>
-          <Button variant="primary" asChild>
-            <Link href={`/repositories/${repository.owner}/${repository.name}/setup`}>
-              Add Antibody
-            </Link>
-          </Button>
-        </div>
-      </div>
+    <main className="mx-auto max-w-6xl px-4 py-10 md:px-8 md:py-12">
+      <RepositoryHeader
+        owner={repository.owner}
+        name={repository.name}
+        defaultBranch={repository.defaultBranch}
+        isActive={dashboard?.repository.isActive ?? false}
+      />
       {setupUrl ? (
-        <p className="mt-6 text-bone">
-          Setup pull request opened: <a href={setupUrl}>{setupUrl}</a>
+        <p
+          role="status"
+          className="mt-6 flex items-center gap-2 rounded-panel border border-immune px-4 py-3 text-[14px] text-immune-text"
+        >
+          <CheckmarkCircle02Icon aria-hidden="true" className="size-4 shrink-0" />
+          <span>
+            Setup pull request opened: <a href={setupUrl}>{setupUrl}</a>
+          </span>
         </p>
       ) : null}
       <Metrics

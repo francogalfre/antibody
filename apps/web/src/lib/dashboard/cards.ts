@@ -1,21 +1,24 @@
+import { summarizeActivity } from "@/lib/dashboard/summarize";
 import { humanizeIdentifier } from "@/utils/format";
 
 import type { ProjectCard, RepositoryRow } from "@/lib/dashboard/schema";
 import type { AccessibleRepository } from "@/lib/github/schema";
 
-function summarizeTools(row: RepositoryRow | undefined): string {
-  if (!row || row.auditScore === null) {
-    return "Not diagnosed yet.";
-  }
+type ActivitySources = {
+  runSummaries: { repositoryId: string; status: string; startedAt: Date }[];
+  pullRequestSummaries: { repositoryId: string; state: string }[];
+};
 
-  const names = row.detectedTools.map((tool) => humanizeIdentifier(tool.name));
-
-  return names.length > 0 ? names.join(", ") : "No tools detected.";
-}
+export type ProjectTotals = {
+  repositoryCount: number;
+  activeCount: number;
+  pullRequestCount: number;
+};
 
 export function buildProjectCards(
   repositories: AccessibleRepository[],
   rows: RepositoryRow[],
+  sources: ActivitySources,
 ): ProjectCard[] {
   return repositories.map((repository) => {
     const row = rows.find(
@@ -25,9 +28,11 @@ export function buildProjectCards(
     return {
       owner: repository.owner,
       name: repository.name,
+      defaultBranch: repository.defaultBranch,
       isActive: row?.isActive ?? false,
       auditScore: row?.auditScore ?? null,
-      toolsSummary: summarizeTools(row),
+      tools: row?.detectedTools.map((tool) => humanizeIdentifier(tool.name)) ?? [],
+      ...summarizeActivity(row?.id ?? "", sources.runSummaries, sources.pullRequestSummaries),
     };
   });
 }
@@ -45,4 +50,12 @@ export function filterProjectCards(
 
     return isOwnerMatch && isSearchMatch;
   });
+}
+
+export function totalProjects(cards: ProjectCard[]): ProjectTotals {
+  return {
+    repositoryCount: cards.length,
+    activeCount: cards.filter((card) => card.isActive).length,
+    pullRequestCount: cards.reduce((total, card) => total + card.pullRequestCount, 0),
+  };
 }

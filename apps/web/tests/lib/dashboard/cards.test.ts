@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
-import { buildProjectCards, filterProjectCards } from "@/lib/dashboard/cards";
+import { buildProjectCards, filterProjectCards, totalProjects } from "@/lib/dashboard/cards";
 
 import type { RepositoryRow } from "@/lib/dashboard/schema";
 
 const REPOSITORIES = [
   { id: 1, owner: "acme", name: "shop", defaultBranch: "main", installationId: 9 },
-  { id: 2, owner: "acme", name: "docs", defaultBranch: "main", installationId: 9 },
+  { id: 2, owner: "acme", name: "docs", defaultBranch: "trunk", installationId: 9 },
   { id: 3, owner: "zeta", name: "api", defaultBranch: "main", installationId: 8 },
 ];
 
@@ -23,30 +23,53 @@ const ROWS: RepositoryRow[] = [
   },
 ];
 
+const SOURCES = {
+  runSummaries: [
+    { repositoryId: "row-1", status: "failed", startedAt: new Date("2026-11-01T00:00:00Z") },
+    { repositoryId: "row-1", status: "succeeded", startedAt: new Date("2026-11-20T00:00:00Z") },
+  ],
+  pullRequestSummaries: [
+    { repositoryId: "row-1", state: "open" },
+    { repositoryId: "row-1", state: "merged" },
+  ],
+};
+
 describe("project cards", () => {
-  test("a repository without a stored row is inactive and not diagnosed", () => {
-    const [, docs] = buildProjectCards(REPOSITORIES, ROWS);
+  test("a repository without a stored row is inactive and has no activity", () => {
+    const [, docs] = buildProjectCards(REPOSITORIES, ROWS, SOURCES);
 
     expect(docs?.isActive).toBe(false);
-    expect(docs?.toolsSummary).toBe("Not diagnosed yet.");
+    expect(docs?.lastRunStatus).toBeNull();
+    expect(docs?.defaultBranch).toBe("trunk");
   });
 
-  test("a stored activation is kept", () => {
-    const [shop] = buildProjectCards(REPOSITORIES, ROWS);
+  test("the last run is the most recent one", () => {
+    const [shop] = buildProjectCards(REPOSITORIES, ROWS, SOURCES);
 
-    expect(shop?.isActive).toBe(true);
-    expect(shop?.auditScore).toBe(61);
+    expect(shop?.lastRunStatus).toBe("succeeded");
+    expect(shop?.openPullRequestCount).toBe(1);
+    expect(shop?.pullRequestCount).toBe(2);
   });
 
   test("the search matches the owner and the name", () => {
-    const cards = buildProjectCards(REPOSITORIES, ROWS);
+    const cards = buildProjectCards(REPOSITORIES, ROWS, SOURCES);
 
     expect(filterProjectCards(cards, "ACME/do", "").map((card) => card.name)).toEqual(["docs"]);
   });
 
   test("the owner filter keeps only that owner", () => {
-    const cards = buildProjectCards(REPOSITORIES, ROWS);
+    const cards = buildProjectCards(REPOSITORIES, ROWS, SOURCES);
 
     expect(filterProjectCards(cards, "", "zeta").map((card) => card.name)).toEqual(["api"]);
+  });
+
+  test("the totals count repositories, active ones and pull requests", () => {
+    const cards = buildProjectCards(REPOSITORIES, ROWS, SOURCES);
+
+    expect(totalProjects(cards)).toEqual({
+      repositoryCount: 3,
+      activeCount: 1,
+      pullRequestCount: 2,
+    });
   });
 });

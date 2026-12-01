@@ -35,12 +35,20 @@ export type PullRequestRow = {
   findingsAfterCount: number | null;
 };
 
-export type ProjectCard = {
+export type RepositoryActivity = {
+  lastRunStatus: string | null;
+  lastRunAt: Date | null;
+  openPullRequestCount: number;
+  pullRequestCount: number;
+};
+
+export type ProjectCard = RepositoryActivity & {
   owner: string;
   name: string;
+  defaultBranch: string;
   isActive: boolean;
   auditScore: number | null;
-  toolsSummary: string;
+  tools: string[];
 };
 
 export type DashboardData = {

@@ -21,7 +21,7 @@ type FeedbackFormProperties = {
 };
 
 export function FeedbackForm({ owner, name, runs }: FeedbackFormProperties) {
-  const [state, action] = useActionState(submitFeedback, INITIAL_FORM_STATE);
+  const [state, action, isPending] = useActionState(submitFeedback, INITIAL_FORM_STATE);
 
   return (
     <form action={action} className="grid max-w-xl gap-4">
@@ -48,7 +48,9 @@ export function FeedbackForm({ owner, name, runs }: FeedbackFormProperties) {
       </Field>
       <FormMessage state={state} />
       <div>
-        <Button type="submit">Send feedback</Button>
+        <Button type="submit" variant="primary" isLoading={isPending}>
+          Send feedback
+        </Button>
       </div>
     </form>
   );

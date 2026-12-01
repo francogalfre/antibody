@@ -1,3 +1,5 @@
+import { Alert02Icon } from "hugeicons-react";
+
 import { Dot } from "@antibody/ui/dot";
 import { Empty } from "@antibody/ui/empty";
 import { Badge } from "@antibody/ui/badge";
@@ -14,7 +16,11 @@ type ProblemsProperties = {
 export function Problems({ problems, evidence }: ProblemsProperties) {
   if (problems.length === 0) {
     return (
-      <Empty message="No recurring comments yet. The next run reads new review comments and CI failures." />
+      <Empty
+        icon={<Alert02Icon className="size-6" />}
+        title="No recurring comments yet"
+        message="The next run reads new review comments and CI failures and groups the ones that repeat."
+      />
     );
   }
 

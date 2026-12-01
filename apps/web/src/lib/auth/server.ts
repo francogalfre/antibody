@@ -36,6 +36,14 @@ function mapGitHubProfile(profile: GithubProfile) {
   return { githubLogin: profile.login, email: profile.email ?? buildFallbackEmail(profile) };
 }
 
+async function preserveGitHubLogin<UserChanges extends { githubLogin?: string }>(
+  user: UserChanges,
+) {
+  const { githubLogin: _ignoredLogin, ...allowedChanges } = user;
+
+  return { data: allowedChanges };
+}
+
 function buildGitHubProvider(environment: Environment) {
   return {
     clientId: environment.GITHUB_CLIENT_ID,
@@ -53,11 +61,12 @@ function createAuthentication() {
     database: buildDatabaseAdapter(),
     user: {
       additionalFields: {
-        githubLogin: { type: "string", required: true, input: false },
+        githubLogin: { type: "string", required: true },
       },
     },
     account: { encryptOAuthTokens: true },
     socialProviders: { github: buildGitHubProvider(environment) },
+    databaseHooks: { user: { update: { before: preserveGitHubLogin } } },
     plugins: [nextCookies()],
   });
 }

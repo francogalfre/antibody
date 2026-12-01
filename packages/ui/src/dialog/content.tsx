@@ -48,7 +48,7 @@ export function DialogContent({ className, children, ...properties }: DialogCont
                 {children}
                 <DialogPrimitive.Close
                   aria-label="Close"
-                  className="absolute top-4 right-4 inline-flex size-8 cursor-pointer items-center justify-center rounded-control text-muted transition-colors duration-150 hover:bg-line hover:text-bone-bright"
+                  className="absolute top-4 right-4 inline-flex size-8 cursor-pointer items-center justify-center rounded-control text-muted motion-colors hover:bg-line hover:text-bone-bright"
                 >
                   <Cancel01Icon className="size-4" aria-hidden="true" />
                 </DialogPrimitive.Close>

@@ -8,7 +8,7 @@ import type { VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 
 const buttonVariants = cva(
-  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-control font-medium whitespace-nowrap no-underline transition-[color,background-color,border-color,opacity] duration-150 ease-signature disabled:pointer-events-none disabled:opacity-50 aria-busy:pointer-events-none aria-busy:opacity-70 [&_svg]:shrink-0",
+  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-control font-medium whitespace-nowrap no-underline motion-button disabled:pointer-events-none disabled:opacity-50 aria-busy:pointer-events-none aria-busy:opacity-70 [&_svg]:shrink-0",
   {
     variants: {
       variant: {

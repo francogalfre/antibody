@@ -26,10 +26,13 @@
   --radius-panel: 12px;
 
   --ease-signature: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-ui: cubic-bezier(0, 0, 0.2, 1);
+  --duration-ui: 250ms;
+  --duration-slow: 400ms;
   --animate-rise: rise 250ms var(--ease-signature) both;
   --animate-reveal: reveal 400ms var(--ease-signature) both;
-  --animate-menu-in: menu-in 160ms var(--ease-signature) both;
-  --animate-menu-out: menu-out 120ms var(--ease-signature) both;
+  --animate-menu-in: menu-in var(--duration-ui) var(--ease-ui) both;
+  --animate-menu-out: menu-out 180ms var(--ease-ui) both;
   --animate-shimmer: shimmer 1.6s ease-in-out infinite;
 
   @keyframes menu-in {
@@ -97,8 +100,74 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    transform: none !important;
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
+
+  .animate-menu-in {
+    animation-name: fade-only;
+    animation-duration: var(--duration-ui);
+  }
+
+  .animate-menu-out {
+    animation-name: fade-away;
+    animation-duration: var(--duration-ui);
+  }
+
+  @keyframes fade-away {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade-only {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+@utility motion-colors {
+  transition-property: color, background-color, border-color, text-decoration-color;
+  transition-duration: var(--duration-ui);
+  transition-timing-function: var(--ease-ui);
+}
+
+@utility motion-button {
+  transition-property: color, background-color, border-color, opacity;
+  transition-duration: var(--duration-ui);
+  transition-timing-function: var(--ease-ui);
+}
+
+@utility motion-field {
+  transition-property: border-color, box-shadow;
+  transition-duration: var(--duration-ui);
+  transition-timing-function: var(--ease-ui);
+}
+
+@utility motion-lift {
+  transition-property: border-color, background-color, transform, box-shadow;
+  transition-duration: var(--duration-ui);
+  transition-timing-function: var(--ease-ui);
+}
+
+@utility motion-transform {
+  transition-property: transform;
+  transition-duration: var(--duration-ui);
+  transition-timing-function: var(--ease-ui);
+}
+
+@utility motion-width {
+  transition-property: width;
+  transition-duration: var(--duration-slow);
+  transition-timing-function: var(--ease-ui);
 }

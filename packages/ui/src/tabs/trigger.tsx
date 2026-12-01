@@ -20,7 +20,7 @@ export function TabsTrigger({ className, children, value, ...properties }: TabsT
     <TabsPrimitive.Trigger
       value={value}
       className={mergeClassNames(
-        "relative cursor-pointer whitespace-nowrap pb-3 outline-offset-4 text-[15px] font-medium text-muted transition-colors duration-150 hover:text-bone-bright data-[state=active]:text-bone-bright",
+        "relative cursor-pointer whitespace-nowrap pb-3 outline-offset-4 text-[15px] font-medium text-muted motion-colors hover:text-bone-bright data-[state=active]:text-bone-bright",
         className,
       )}
       {...properties}

@@ -53,7 +53,7 @@ mkdir -p .github/workflows .antibody
 
 Copy `references/workflow.yml` and replace:
 
-- `__ANTIBODY_SCHEDULE__` with a cron built from `frequency_in_days`. Use `0 6 * * *` for 1 day, otherwise `0 6 */N * *` with `N` the number of days. Keep the quotes around it.
+- `__ANTIBODY_TRIGGERS__` with the trigger lines, indented two spaces. For a daily run write `  schedule:`, then `    - cron: "0 6 * * *"`, then `  workflow_dispatch:`. For a weekly run use `0 6 * * N` with `N` the weekday (0 is Sunday). For manual runs write only `  workflow_dispatch:`. Never use `*/N` in the day of month field: it restarts every month. Keep the quotes around the cron.
 - `__ANTIBODY_ACTION_REFERENCE__` with the pinned reference, in all four places. Add a trailing comment with the version when known, like the other pinned actions.
 - `__ANTIBODY_API_URL__` with the Antibody web app origin, for example `https://antibody.example`, in both places. It must be `https`. When the user keeps the model key only as a repository secret and does not use the web app, use the same origin anyway: the run report is then simply not accepted.
 
@@ -64,7 +64,7 @@ Change nothing else. Do not add triggers, widen `permissions`, or unpin actions.
 Copy `references/config.yml` and replace:
 
 - `__ANTIBODY_SUPPORTED_AGENTS__` with a YAML flow list, for example `[claude_code, codex]`.
-- `__ANTIBODY_FREQUENCY_IN_DAYS__` with the integer.
+- `__ANTIBODY_FREQUENCY_IN_DAYS__` with 1 for daily, 7 for weekly and 30 for manual runs.
 - `__ANTIBODY_MODEL_PROVIDER__` and `__ANTIBODY_MODEL_PRESET__` with the chosen values, unquoted.
 - `__ANTIBODY_BUDGET_IN_DOLLARS__` with a number such as `1.0`.
 - `__ANTIBODY_TRIAL_ENABLED__` with `true` or `false`.

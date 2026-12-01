@@ -1,9 +1,7 @@
 name: antibody
 
 on:
-  schedule:
-    - cron: "__ANTIBODY_SCHEDULE__"
-  workflow_dispatch:
+__ANTIBODY_TRIGGERS__
 
 permissions: {}
 
@@ -112,7 +110,8 @@ jobs:
     timeout-minutes: 15
     environment: antibody-publish
     permissions:
-      contents: read
+      contents: write
+      pull-requests: write
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

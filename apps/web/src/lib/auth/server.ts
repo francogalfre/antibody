@@ -26,8 +26,14 @@ function buildDatabaseAdapter() {
   });
 }
 
+const GITHUB_NOREPLY_DOMAIN = "users.noreply.github.com";
+
+function buildFallbackEmail(profile: GithubProfile): string {
+  return `${profile.id}+${profile.login}@${GITHUB_NOREPLY_DOMAIN}`;
+}
+
 function mapGitHubProfile(profile: GithubProfile) {
-  return { githubLogin: profile.login };
+  return { githubLogin: profile.login, email: profile.email ?? buildFallbackEmail(profile) };
 }
 
 function buildGitHubProvider(environment: Environment) {

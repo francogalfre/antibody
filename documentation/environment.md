@@ -28,7 +28,7 @@ Models are chosen by the **engine**, not by the web app. The web app never calls
 | `ANTIBODY_REVIEWER_MODEL` | `openrouter:qwen/qwen3.8-flash` | the reviewer when no decision key is set. A different family from the engineer |
 | `ANTIBODY_DECISION_MODEL` | `typesafe:jev-latest` | the decision model for the reviewer checklist and the judge |
 
-A role model must use the provider prefix of the effective provider and needs a price in `packages/ai/src/antibody/ai/models/prices.py`, because the dollar budget needs it. The decision model must start with `typesafe:`.
+A role model must use the provider prefix of the effective provider and needs a price in `packages/ai/src/antibody/ai/shared/models/prices.py`, because the dollar budget needs it. The decision model must start with `typesafe:`.
 
 ## Keys
 

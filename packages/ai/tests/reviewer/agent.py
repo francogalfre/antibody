@@ -4,10 +4,10 @@ from pydantic import JsonValue
 from pydantic_ai.messages import ModelMessage, ModelRequest, UserPromptPart
 from pydantic_ai.models.function import FunctionModel
 
-from antibody.ai.budget.schema import ModelPrices, SequentialBudget
-from antibody.ai.models.schema import ModelAssignment
 from antibody.ai.reviewer.agent import review_patch
 from antibody.ai.reviewer.schema import ReviewRequest, ReviewVerdict
+from antibody.ai.shared.budget.schema import ModelPrices, SequentialBudget
+from antibody.ai.shared.models.schema import ModelAssignment
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.patch.schema import Patch
 

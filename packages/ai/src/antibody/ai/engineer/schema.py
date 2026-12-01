@@ -5,12 +5,12 @@ from typing import Protocol
 from pydantic import Field
 from pydantic_ai.messages import ModelMessage
 
-from antibody.ai.budget.schema import SequentialBudget
-from antibody.ai.clock.schema import RunDeadline
 from antibody.ai.engineer.enums import CheckKind
 from antibody.ai.engineer.limits import NO_CHANGE_REASON_MAX_CHARACTERS
-from antibody.ai.models.schema import ModelAssignment
-from antibody.ai.research.schema import DocumentationClient, RegistryClient, ResearchUsage
+from antibody.ai.engineer.research.schema import DocumentationClient, RegistryClient, ResearchUsage
+from antibody.ai.shared.budget.schema import SequentialBudget
+from antibody.ai.shared.clock.schema import RunDeadline
+from antibody.ai.shared.models.schema import ModelAssignment
 from antibody.contracts.base.model import ContractModel
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.group.enums import FailureCause

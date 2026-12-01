@@ -6,8 +6,8 @@ from antibody.action.overrides.load import build_model_overrides, load_environme
 from antibody.action.steps.agent.key import export_decision_key, export_model_key
 from antibody.action.steps.agent.mask import mask_secret
 from antibody.action.steps.schema import StepContext
-from antibody.ai.models.schema import RoleAssignments
-from antibody.ai.models.select import select_role_assignments
+from antibody.ai.shared.models.schema import RoleAssignments
+from antibody.ai.shared.models.select import select_role_assignments
 from antibody.contracts.configuration.enums import ModelProvider
 from antibody.contracts.configuration.schema import AntibodyConfiguration
 

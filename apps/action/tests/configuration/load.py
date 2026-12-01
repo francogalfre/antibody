@@ -5,8 +5,8 @@ from pydantic import ValidationError
 
 from antibody.action.configuration.load import load_configuration
 from antibody.action.configuration.parse import parse_configuration_text
+from antibody.ai.memory.storage.local import LocalTextFileSystem
 from antibody.contracts.configuration.enums import ModelPreset, ModelProvider
-from antibody.memory.storage.local import LocalTextFileSystem
 
 TEMPLATE_PATH = Path(__file__).resolve().parents[2] / "template" / "config.yml"
 

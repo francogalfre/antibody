@@ -6,8 +6,8 @@ from antibody.ai.reviewer.limits import (
     REVIEW_MEMORY_MAX_CHARACTERS,
 )
 from antibody.ai.reviewer.truncate import truncate_text
-from antibody.ai.safety.block import escape_untrusted_text, render_untrusted_block
-from antibody.ai.safety.evidence import render_audit, render_group
+from antibody.ai.shared.safety.block import escape_untrusted_text, render_untrusted_block
+from antibody.ai.shared.safety.evidence import render_audit, render_group
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.patch.schema import Patch
 

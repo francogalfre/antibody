@@ -1,6 +1,6 @@
 from antibody.action.artifact.schema import UnpublishedPatch
 from antibody.ai.engineer.schema import NoChangeNeeded
-from antibody.ai.loop.schema import BudgetExceeded, CaseOutcome, PatchDropped, PatchReady
+from antibody.ai.shared.loop.schema import BudgetExceeded, CaseOutcome, PatchDropped, PatchReady
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.patch.schema import Patch
 from antibody.contracts.report.enums import GroupOutcomeKind

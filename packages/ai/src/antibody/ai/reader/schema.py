@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
-from antibody.ai.budget.schema import SequentialBudget
-from antibody.ai.models.schema import ModelAssignment
+from antibody.ai.shared.budget.schema import SequentialBudget
+from antibody.ai.shared.models.schema import ModelAssignment
 from antibody.contracts.base.model import ContractModel
 from antibody.contracts.finding.schema import Finding, Interpretation
 

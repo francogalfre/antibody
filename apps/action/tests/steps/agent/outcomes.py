@@ -2,8 +2,8 @@ from antibody.action.cli.render import render_outcome
 from antibody.action.steps.agent.outcomes import extract_patches, extract_unpublished_patches
 from antibody.action.steps.publish.schema import PublishOutcome
 from antibody.action.testing.builders import build_bundle, build_group, build_patch
-from antibody.ai.loop.reasons import BUDGET_BEFORE_REVIEW_REASON
-from antibody.ai.loop.schema import PatchDropped
+from antibody.ai.shared.loop.reasons import BUDGET_BEFORE_REVIEW_REASON
+from antibody.ai.shared.loop.schema import PatchDropped
 
 GROUP = build_group((1, 2, 3))
 

@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from antibody.ai.research.schema import DocumentationClient, RegistryClient, ResearchUsage
+from antibody.ai.engineer.research.schema import DocumentationClient, RegistryClient, ResearchUsage
 from antibody.contracts.case.schema import CaseFile
 from antibody.trial.command.schema import CommandRunner
 

@@ -3,7 +3,7 @@ import os
 from antibody.action.environment.load import load_step_environment
 from antibody.action.steps.clock import read_current_time
 from antibody.action.steps.schema import StepContext
-from antibody.memory.storage.local import LocalTextFileSystem
+from antibody.ai.memory.storage.local import LocalTextFileSystem
 
 
 def build_step_context() -> StepContext:

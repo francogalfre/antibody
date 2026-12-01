@@ -18,7 +18,7 @@ from antibody.ai.engineer.schema import (
     HistoryOutcome,
     SearchOutcome,
 )
-from antibody.ai.safety.block import render_untrusted_block
+from antibody.ai.shared.safety.block import render_untrusted_block
 
 
 def read_file(run_context: RunContext[EngineerDependencies], path: str) -> FileReadOutcome:

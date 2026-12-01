@@ -4,10 +4,10 @@ from pydantic import JsonValue
 from pydantic_ai.messages import ModelMessage
 from pydantic_ai.models.function import FunctionModel
 
-from antibody.ai.budget.schema import ModelPrices, SequentialBudget
 from antibody.ai.judge.agent import decide_if_problem_repeated
 from antibody.ai.judge.schema import DeterministicSignal, JudgeRequest, ModelJudgment
-from antibody.ai.models.schema import ModelAssignment
+from antibody.ai.shared.budget.schema import ModelPrices, SequentialBudget
+from antibody.ai.shared.models.schema import ModelAssignment
 from antibody.contracts.trial.enums import JudgeMethod
 
 type Step = tuple[str, dict[str, JsonValue]]

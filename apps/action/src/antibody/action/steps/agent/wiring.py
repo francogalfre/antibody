@@ -3,9 +3,9 @@ from antibody.action.adapters.workflows import list_created_workflow_paths
 from antibody.action.manifests.collect import collect_dependency_names
 from antibody.action.steps.agent.schema import AgentInputs, AgentServices, CaseTools
 from antibody.action.steps.schema import StepContext
-from antibody.ai.budget.schema import SequentialBudget
-from antibody.ai.clock.schema import RunDeadline
-from antibody.ai.research.schema import ResearchUsage
+from antibody.ai.engineer.research.schema import ResearchUsage
+from antibody.ai.shared.budget.schema import SequentialBudget
+from antibody.ai.shared.clock.schema import RunDeadline
 
 
 def build_case_tools(

@@ -2,8 +2,8 @@ from pathlib import Path
 
 from antibody.action.configuration.parse import parse_configuration_text
 from antibody.action.configuration.paths import CONFIGURATION_FILE_PATH
+from antibody.ai.memory.storage.schema import TextFileSystem
 from antibody.contracts.configuration.schema import AntibodyConfiguration
-from antibody.memory.storage.schema import TextFileSystem
 
 
 def load_configuration(

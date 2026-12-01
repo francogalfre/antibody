@@ -102,7 +102,7 @@ Vendored code (`tools/`, `.agents/skills/`) is third party and exempt.
 
 ## Imports
 
-- **No relative imports.** Python: `from antibody.memory.file.read import read_memory_file`, never `from .read import`. TypeScript: the package name (`@antibody/contracts/finding`) or the app alias (`@/`), never `./`.
+- **No relative imports.** Python: `from antibody.ai.memory.file.read import read_memory_file`, never `from .read import`. TypeScript: the package name (`@antibody/contracts/finding`) or the app alias (`@/`), never `./`.
 - Python groups, sorted by Ruff: standard library, third party, first party (`antibody`).
 - TypeScript groups, one blank line between them: Node built-ins, external packages, workspace packages, own package. `import type` for types.
 - No barrel files and no re-exports for convenience. `__init__.py` files hold only the package docstring.

@@ -9,7 +9,7 @@ import { PRESET_MODELS, PRESET_NAMES } from "@/lib/cost/presets";
 import { MODEL_ROLES } from "@/lib/cost/schema";
 
 const PRESETS_URL = new URL(
-  "../../../../../packages/ai/src/antibody/ai/models/presets.json",
+  "../../../../../packages/ai/src/antibody/ai/shared/models/presets.json",
   import.meta.url,
 );
 

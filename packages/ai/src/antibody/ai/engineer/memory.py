@@ -12,7 +12,7 @@ from antibody.ai.engineer.schema import (
     MemoryUpdateOutcome,
 )
 from antibody.ai.engineer.stage import stage_file
-from antibody.ai.safety.block import render_untrusted_block
+from antibody.ai.shared.safety.block import render_untrusted_block
 from antibody.contracts.memory.enums import MemorySectionName
 from antibody.contracts.patch.enums import PatchAction
 from antibody.contracts.patch.schema import PatchFile

@@ -4,7 +4,6 @@ from pydantic import JsonValue
 from pydantic_ai.messages import ModelMessage, ModelRequest, ToolReturnPart
 from pydantic_ai.models.function import FunctionModel
 
-from antibody.ai.budget.schema import ModelPrices
 from antibody.ai.engineer.agent import build_engineer
 from antibody.ai.engineer.case import render_case_file
 from antibody.ai.engineer.messages import CHECK_ALREADY_ASKED_REASON
@@ -15,7 +14,8 @@ from antibody.ai.engineer.schema import (
     Submission,
 )
 from antibody.ai.engineer.testing.texts import SAMPLE_REASONING, SAMPLE_SUMMARY
-from antibody.ai.models.schema import ModelAssignment
+from antibody.ai.shared.budget.schema import ModelPrices
+from antibody.ai.shared.models.schema import ModelAssignment
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.harness.enums import RiskTier
 from antibody.contracts.patch.enums import GuardrailRung, PatchAction

@@ -10,8 +10,8 @@ from antibody.action.steps.agent.key import export_decision_key
 from antibody.action.steps.agent.mask import mask_secret
 from antibody.action.steps.judge.rejudge import rejudge_bundle
 from antibody.action.steps.schema import StepContext
-from antibody.ai.budget.schema import SequentialBudget
-from antibody.ai.models.select import build_model_assignment
+from antibody.ai.shared.budget.schema import SequentialBudget
+from antibody.ai.shared.models.select import build_model_assignment
 
 
 async def run_judge_step(context: StepContext) -> TrialBundle | None:

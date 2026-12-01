@@ -4,8 +4,8 @@ from antibody.action.steps.agent.schema import AgentInputs, AnalysisRequest
 from antibody.action.testing.builders import NOW, REPOSITORY, build_finding
 from antibody.action.testing.embedder import ConstantEmbedder
 from antibody.action.testing.model import ScriptedRole, refuse_every_call
-from antibody.ai.budget.schema import ModelPrices, SequentialBudget
-from antibody.ai.models.schema import ModelAssignment, RoleAssignments
+from antibody.ai.shared.budget.schema import ModelPrices, SequentialBudget
+from antibody.ai.shared.models.schema import ModelAssignment, RoleAssignments
 from antibody.contracts.configuration.schema import AntibodyConfiguration
 from antibody.contracts.finding.enums import FindingSource
 from antibody.contracts.finding.schema import Finding

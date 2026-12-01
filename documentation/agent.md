@@ -18,7 +18,7 @@ Few roles, each with the right model, and Python as the director. Agents never c
 | judge | decides whether the problem came back in the trial | a lint rule or test when one exists. A run no check can decide goes to the decision model when `ANTIBODY_DECISION_KEY` is set, and stays undetermined otherwise |
 | writer | renders the pull request body from the structured outputs | none, a template |
 
-The reader, engineer, reviewer and judge run on Pydantic AI with the user's OpenRouter or Vercel AI Gateway key. Model names live in a versioned presets file (`packages/ai/src/antibody/ai/models/presets.json`), never in code. The environment can override any role model (`ANTIBODY_READER_MODEL`, `ANTIBODY_ENGINEER_MODEL`, `ANTIBODY_LIGHT_ENGINEER_MODEL`, `ANTIBODY_REVIEWER_MODEL`), the provider (`ANTIBODY_MODEL_PROVIDER`) and the preset (`ANTIBODY_MODEL_PRESET`). A model must be named `provider:name` and have a price in `prices.py`, because the budget needs it. Prices include the cached input rate.
+The reader, engineer, reviewer and judge run on Pydantic AI with the user's OpenRouter or Vercel AI Gateway key. Model names live in a versioned presets file (`packages/ai/src/antibody/ai/shared/models/presets.json`), never in code. The environment can override any role model (`ANTIBODY_READER_MODEL`, `ANTIBODY_ENGINEER_MODEL`, `ANTIBODY_LIGHT_ENGINEER_MODEL`, `ANTIBODY_REVIEWER_MODEL`), the provider (`ANTIBODY_MODEL_PROVIDER`) and the preset (`ANTIBODY_MODEL_PRESET`). A model must be named `provider:name` and have a price in `prices.py`, because the budget needs it. Prices include the cached input rate.
 
 The presets are open-weight models, `economy` is the default. Each preset also has a `light_engineer`, the cheaper model that revises the cheap rungs (see section 8). Ids on OpenRouter, with the Vercel AI Gateway ids differing only in the vendor prefix (`zai/`, `alibaba/`, `spacexai/`):
 
@@ -141,7 +141,7 @@ The engineer never runs commands itself. `run_check` is executed by the pipeline
 
 ## 6. Agent skills
 
-The engineer's own playbooks are Pydantic AI capabilities loaded on demand (`defer_loading=True`). The base prompt stays small: identity, boundaries, safety and routing. Each skill is a markdown file in `packages/ai/src/antibody/ai/skills/`, one word per name:
+The engineer's own playbooks are Pydantic AI capabilities loaded on demand (`defer_loading=True`). The base prompt stays small: identity, boundaries, safety and routing. Each skill is a markdown file in `packages/ai/src/antibody/ai/engineer/skills/`, one word per name:
 
 | skill | covers |
 | --- | --- |

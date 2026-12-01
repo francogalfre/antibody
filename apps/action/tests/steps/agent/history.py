@@ -7,9 +7,9 @@ from antibody.action.artifact.write import write_artifact
 from antibody.action.steps.agent.history import apply_merged_pull_requests, record_rejected_titles
 from antibody.action.steps.agent.inputs import load_agent_inputs
 from antibody.action.testing.builders import NOW, build_context
+from antibody.ai.memory.file.parse import parse_memory_text
+from antibody.ai.memory.rejected.check import was_topic_rejected
 from antibody.contracts.state.schema import MergedPullRequest, StateFile, TrackedRule
-from antibody.memory.file.parse import parse_memory_text
-from antibody.memory.rejected.check import was_topic_rejected
 
 MERGED_AT = datetime(2026, 11, 18, tzinfo=UTC)
 REJECTED_TITLE = "Antibody: stop any in the api"

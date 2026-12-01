@@ -4,8 +4,6 @@ from typing import Annotated
 from pydantic import Field
 from pydantic_ai import BoolCriteria
 
-from antibody.ai.budget.schema import SequentialBudget
-from antibody.ai.models.schema import ModelAssignment
 from antibody.ai.reviewer.questions import (
     ADDRESSES_GROUP_FALSE,
     ADDRESSES_GROUP_QUESTION,
@@ -29,6 +27,8 @@ from antibody.ai.reviewer.questions import (
     TESTABLE_QUESTION,
     TESTABLE_TRUE,
 )
+from antibody.ai.shared.budget.schema import SequentialBudget
+from antibody.ai.shared.models.schema import ModelAssignment
 from antibody.contracts.base.model import ContractModel
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.patch.schema import Patch

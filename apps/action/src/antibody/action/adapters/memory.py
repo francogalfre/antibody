@@ -1,9 +1,9 @@
 from antibody.ai.engineer.schema import MemoryRevision
+from antibody.ai.memory.file.edit import replace_section_lines
+from antibody.ai.memory.file.render import render_memory_text
+from antibody.ai.memory.file.schema import SectionEdit
 from antibody.contracts.memory.enums import MemorySectionName
 from antibody.contracts.memory.schema import MemoryFile
-from antibody.memory.file.edit import replace_section_lines
-from antibody.memory.file.render import render_memory_text
-from antibody.memory.file.schema import SectionEdit
 
 
 class RunMemoryStore:

@@ -7,8 +7,8 @@ from antibody.action.steps.agent.outcomes import (
 from antibody.action.steps.agent.reading import build_reading
 from antibody.action.steps.agent.report import build_run_report
 from antibody.action.steps.agent.schema import BundleInput, ReportInput
+from antibody.ai.memory.file.render import render_memory_text
 from antibody.contracts.report.schema import GroupOutcome, RunReport
-from antibody.memory.file.render import render_memory_text
 from antibody.sources.measure.build import measure_rules
 from antibody.sources.remember.convert import remember_findings
 

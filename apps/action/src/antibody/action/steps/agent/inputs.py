@@ -6,8 +6,8 @@ from antibody.action.steps.agent.history import apply_merged_pull_requests, reco
 from antibody.action.steps.agent.schema import AgentInputs
 from antibody.action.steps.agent.seed.build import build_initial_memory, is_memory_empty
 from antibody.action.steps.schema import StepContext
+from antibody.ai.memory.file.read import read_memory_file
 from antibody.harness.inventory.scan import scan_harness_files
-from antibody.memory.file.read import read_memory_file
 
 
 def load_agent_inputs(context: StepContext) -> AgentInputs:

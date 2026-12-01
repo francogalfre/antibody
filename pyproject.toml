@@ -23,10 +23,9 @@ members = [
   "packages/github",
   "packages/sources",
   "packages/harness",
-  "packages/memory",
   "packages/ai",
   "packages/trial",
-  "packages/evals",
+  "packages/ai/evals",
   "apps/action",
 ]
 
@@ -35,7 +34,6 @@ antibody-contracts = { workspace = true }
 antibody-github = { workspace = true }
 antibody-sources = { workspace = true }
 antibody-harness = { workspace = true }
-antibody-memory = { workspace = true }
 antibody-ai = { workspace = true }
 antibody-trial = { workspace = true }
 antibody-evals = { workspace = true }
@@ -97,7 +95,7 @@ containers = ["antibody"]
 layers = [
   "(action)",
   "(ai)",
-  "(sources) | (harness) | (memory)",
+  "(sources) | (harness)",
   "(github) | (trial)",
   "contracts",
 ]

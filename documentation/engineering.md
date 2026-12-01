@@ -8,7 +8,7 @@ Updated on 2026-11-24. Every package and app in the layout below exists and pass
 
 - Python: `contracts`, `github`, `sources`, `harness`, `memory`, `agent`, `trial` and `apps/action` (pipeline steps, CLI, diagnosis service, Docker image).
 - TypeScript: `packages/database` (Drizzle, row level security, encrypted keys) and `apps/web` (sign in, diagnosis, setup pull request, run API, dashboard).
-- `packages/skills` (the setup skill) and `packages/evals` (fixtures and measurements).
+- `packages/skills` (the setup skill) and `packages/ai/evals` (fixtures and measurements).
 - Engine v2 (2026-11-24): the reader only sees findings the parsers could not interpret, failure cause hints and rung table, a revision loop with a deterministic recheck, research tools (Context7 and package registries), open-weight presets with a light engineer, language packs for every mainstream language, the `.claude/settings.json` content guard and harness coverage by embeddings.
 - Not done yet: the final logo files, the deploy (GitHub App, database, Vercel, the published Action image) and the uninstall webhook.
 
@@ -47,14 +47,12 @@ packages/
   github/          GitHub client: GraphQL collection, branches, pull requests
   sources/         collectors and parsers: coderabbit, greptile, copilot, humans, ci
   harness/         harness inventory, tool detection, audit and score, write allowlist with risk tiers
-  memory/          .antibody/memory.md and .antibody/state.json
-  ai/              Pydantic AI roles, one folder each (reader, engineer, reviewer, judge), plus models, budget, safety, skills and loop
+  ai/              Pydantic AI agents, one folder each (reader, engineer, reviewer, judge), plus shared/ (models, budget, safety, loop, clock, syntax, cause) and memory/. evals/ is a nested workspace package
   trial/           sandbox trial: git worktrees, headless coding agent, run checks
   database/        Drizzle schema, migrations and row level security (web phase)
   configuration/   shared tsconfig, Oxlint, Oxfmt, commitlint config
   ui/              @antibody/ui: shadcn and Animate UI primitives, design tokens, one component per file
   skills/          the setup-antibody skill for coding agents
-  evals/           fixtures from real public repos to measure the agent
 tools/
   oxlint/          vendored anti-slop plugin
 documentation/     this folder, the only source of truth
@@ -106,7 +104,7 @@ Enforced by import-linter contracts in the root `pyproject.toml`. Higher layers 
 
 1. `antibody.action` wires everything.
 2. `antibody.ai`.
-3. `antibody.sources`, `antibody.harness`, `antibody.memory`, independent of each other.
+3. `antibody.sources`, `antibody.harness`, independent of each other.
 4. `antibody.github`, `antibody.trial`.
 5. `antibody.contracts`, which imports nothing from the repo.
 
@@ -146,7 +144,7 @@ Do not reopen these. Extend what exists.
 - **2026-11-16. Python tool config lives in the root `pyproject.toml`.** It is required at the root for the uv workspace anyway, and every Python tool discovers it there.
 - **2026-11-16. Python test files are one word and mirror the source.** pytest collects every `*.py` under `tests/` with `--import-mode=importlib`, so two packages can both have `tests/check.py`.
 - **2026-11-16. `apps/web` has no workspace entry yet.** Superseded on 2026-11-19: the workspace exists.
-- **2026-11-16. Everything code-related lives in `packages/`.** The setup skill is `packages/skills` and the agent fixtures are `packages/evals`, so the root has no extra top-level folders.
+- **2026-11-16. Everything code-related lives in `packages/`.** The setup skill is `packages/skills` and the agent fixtures are `packages/ai/evals`, so the root has no extra top-level folders.
 - **2026-11-16. Docstrings only on functions.** No module, class or package docstrings, so files stay short and the names carry the meaning. Ruff ignores `D100`, `D101`, `D104`, `D105`, `D106` and `D107`. This replaces the three-part module docstring from the first plan.
 - **2026-11-16. Enums live in `enums.py`.** Each feature keeps its enums next to `schema.py`, never inside it.
 - **2026-11-16. No pull requests before the user reviews the code.** An agent finishes the work, runs the checks, and stops. It opens a pull request only after the user has read the code and said yes.
@@ -154,7 +152,7 @@ Do not reopen these. Extend what exists.
 - **2026-11-18. Roles with different models.** Reader (cheap), engineer (strongest), reviewer (different family), judge (deterministic first). Programmatic hand-off from the pipeline, agents never call each other. Models come from OpenRouter or Vercel AI Gateway with the user's key.
 - **2026-11-18. The team's coding agent is used only as the agent under test.** Claude Code or Codex run headless in `antibody.trial`, with the user's subscription, tools limited to read and edit. The thinking roles stay on Pydantic AI.
 - **2026-11-18. No third-party skill registries.** Antibody writes its own repository skills from the repo's history. skills.sh lookup is removed.
-- **2026-11-18. Agent skills are Pydantic AI capabilities.** Markdown playbooks in `packages/ai/src/antibody/ai/skills/`, loaded on demand with `defer_loading=True`.
+- **2026-11-18. Agent skills are Pydantic AI capabilities.** Markdown playbooks in `packages/ai/src/antibody/ai/engineer/skills/`, loaded on demand with `defer_loading=True`.
 - **2026-11-18. The engine runs in the user's CI.** Source code never reaches Antibody servers. The one exception is the free diagnosis, which reads harness files, manifests and review comments through the GitHub API on Antibody's diagnosis service and stores none of them. A managed plan that runs on Antibody infrastructure is a later option.
 - **2026-11-18. The repository is the source of truth.** Harness and memory live in the repo. The database is a mirror for the dashboard and can be rebuilt. When they disagree, the repo wins.
 - **2026-11-18. The web app is part of the MVP.** GitHub sign in, repository list with detection, free diagnosis, the "Add Antibody" button that opens the setup pull request, a simple dashboard and API keys. Its workspace is created in the web phase of [plan.md](./plan.md).
@@ -185,3 +183,4 @@ Do not reopen these. Extend what exists.
 - **2026-11-24. The coverage ignore is anchored.** `.gitignore` uses `/coverage`, `apps/*/coverage/` and `packages/*/coverage/`. A bare `coverage` silently dropped the source folder `apps/action/src/antibody/action/coverage`.
 - **2026-11-24. Harness coverage lives in `apps/action` for now.** Comparing groups with harness files by embeddings needs the embedder of `antibody.sources` and the files of `antibody.harness`, which are independent layers, so only `apps/action` can wire both. Moving it to a package is a later decision.
 - **2026-11-24. The audit gained `structural_rules_configured` (weight 3).** A structural rule engine (ast-grep or Semgrep) is configured. Strict types and the linter weigh 12 each, the formatter 5.
+- **2026-12-01. `antibody.ai` is organized as agents plus shared code.** Each agent folder (`reader`, `engineer`, `reviewer`, `judge`) owns its prompt, schema, tools and skills: `research` and `skills` live in `engineer/`. Code several agents use lives in `shared/` (`models`, `budget`, `clock`, `safety`, `loop`, `syntax`, `cause`). `antibody.memory` is now `antibody.ai.memory` and its import-linter layer is gone. `packages/evals` is now `packages/ai/evals`, still the module `antibody.evals`, a uv and Bun workspace member whose scripts run `uv run --project ../../..` because uv does not discover a workspace from inside another project. Its tests live in `packages/ai/tests/evals` and `antibody-evals` is a dev dependency of `antibody-ai`, with `packages/ai/turbo.json` hashing the evals sources. `antibody.trial` stays a separate package because `antibody.ai` may not import `subprocess`.

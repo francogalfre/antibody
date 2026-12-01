@@ -1,7 +1,9 @@
 name: antibody
 
 on:
-__ANTIBODY_TRIGGERS__
+  schedule:
+    - cron: "__ANTIBODY_SCHEDULE__"
+  workflow_dispatch:
 
 permissions: {}
 

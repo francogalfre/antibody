@@ -17,7 +17,7 @@ export const configurationSchema = z
     ignored_authors: z.array(z.string()).default([]),
     model_preset: z.enum(["economy", "balanced", "max"]).default("economy"),
     model_provider: z.enum(["openrouter", "vercel_ai_gateway"]).default("openrouter"),
-    budget_in_dollars_per_run: z.number().gt(0).lte(100).default(1),
+    budget_in_dollars_per_run: z.number().gte(0.05).lte(100).default(1),
     maximum_run_minutes: z.number().int().gte(1).lte(120).default(12),
     is_trial_enabled: z.boolean().default(false),
     trial_agent: z.enum(["claude_code", "codex"]).default("claude_code"),

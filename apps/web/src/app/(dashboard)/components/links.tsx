@@ -24,7 +24,7 @@ export function NavigationLinks() {
               href={link.href}
               aria-current={isActive ? "page" : undefined}
               className={mergeClassNames(
-                "inline-flex h-8 items-center rounded-control px-3 text-[14px] no-underline transition-colors duration-150",
+                "inline-flex h-8 items-center rounded-control px-3 text-[14px] no-underline motion-colors",
                 isActive
                   ? "bg-line text-bone-bright"
                   : "text-muted hover:bg-surface hover:text-bone-bright",

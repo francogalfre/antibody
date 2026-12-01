@@ -1,12 +1,17 @@
 import { CheckmarkCircle02Icon } from "hugeicons-react";
 
+import { PageContainer } from "@/app/(dashboard)/components/container";
+import { Checklist } from "@/app/(dashboard)/repositories/[owner]/[name]/components/checklist";
 import { RepositoryHeader } from "@/app/(dashboard)/repositories/[owner]/[name]/components/header";
 import { Metrics } from "@/app/(dashboard)/repositories/[owner]/[name]/components/metrics";
 import { Sections } from "@/app/(dashboard)/repositories/[owner]/[name]/components/sections";
 import { loadDashboard } from "@/lib/dashboard/queries";
 import { listStoredKeys } from "@/lib/keys/store";
 import { requireRepositoryAccess } from "@/lib/organization/lookup";
+import { buildChecklist } from "@/lib/onboarding/steps";
 import { loadRunDetails } from "@/lib/runs/store";
+import { buildScheduleCron } from "@/lib/schedule/cron";
+import { describeSchedule } from "@/lib/schedule/describe";
 import { readSetupPullRequestUrl } from "@/lib/setup/redirect";
 
 import type { Metadata } from "next";
@@ -52,6 +57,15 @@ export default async function RepositoryPage(
     weekday: dashboard?.repository.scheduleWeekday ?? 1,
   };
 
+  const isActive = dashboard?.repository.isActive ?? false;
+  const checklist = buildChecklist({
+    isActive,
+    hasKey: storedKeys.length > 0,
+    hasRun: runDetails.length > 0,
+    scheduleLabel: describeSchedule(schedule),
+  });
+  const initialTab = search["tab"] === "settings" ? "settings" : "runs";
+
   const setupUrl = readSetupPullRequestUrl(search["setup"]);
   const problems = dashboard?.problems ?? [];
   const recurringCount = problems.filter((problem) => problem.status === "active").length;
@@ -59,12 +73,17 @@ export default async function RepositoryPage(
   const repositoryUrl = `${GITHUB_URL_PREFIX}${repository.owner}/${repository.name}`;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 md:px-8 md:py-12">
+    <PageContainer>
       <RepositoryHeader
         owner={repository.owner}
         name={repository.name}
         defaultBranch={repository.defaultBranch}
-        isActive={dashboard?.repository.isActive ?? false}
+        isActive={isActive}
+      />
+      <Checklist
+        items={checklist}
+        repositoryPath={`/repositories/${repository.owner}/${repository.name}`}
+        cron={buildScheduleCron(schedule)}
       />
       {setupUrl ? (
         <p
@@ -90,7 +109,8 @@ export default async function RepositoryPage(
         runDetails={runDetails}
         schedule={schedule}
         storedKeys={storedKeys}
+        initialTab={initialTab}
       />
-    </main>
+    </PageContainer>
   );
 }

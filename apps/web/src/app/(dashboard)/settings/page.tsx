@@ -1,4 +1,5 @@
 import { Empty } from "@antibody/ui/empty";
+import { PageContainer } from "@/app/(dashboard)/components/container";
 import { listStoredKeys } from "@/lib/keys/store";
 import { loadWorkspace } from "@/lib/organization/workspace";
 import { Keys } from "@/app/(dashboard)/settings/components/keys";
@@ -32,13 +33,13 @@ export default async function SettingsPage() {
   const sections = await Promise.all(workspace.organizations.map(renderOrganization));
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-12 md:px-8">
+    <PageContainer size="narrow">
       <h1 className="text-3xl font-semibold tracking-tight text-bone-bright">Settings</h1>
       {sections.length === 0 ? (
         <Empty message="Install the GitHub App to save a model key." />
       ) : (
         sections
       )}
-    </main>
+    </PageContainer>
   );
 }

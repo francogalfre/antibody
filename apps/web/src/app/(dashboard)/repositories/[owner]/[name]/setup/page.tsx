@@ -1,3 +1,4 @@
+import { PageContainer } from "@/app/(dashboard)/components/container";
 import { requireRepositoryAccess } from "@/lib/organization/lookup";
 import { SetupForm } from "@/app/(dashboard)/repositories/[owner]/[name]/setup/components/form";
 
@@ -17,9 +18,9 @@ export default async function SetupPage(
   const { repository } = await requireRepositoryAccess(owner, name);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-12 md:px-8">
+    <PageContainer size="narrow">
       <h1 className="text-3xl font-semibold tracking-tight text-bone-bright">Add Antibody</h1>
-      <p className="mt-2 max-w-xl text-bone">
+      <p className="mt-2 text-bone">
         Opens one pull request on{" "}
         <span className="font-mono">
           {repository.owner}/{repository.name}
@@ -29,6 +30,6 @@ export default async function SetupPage(
         settings and the agent job fetches it with the GitHub OIDC token.
       </p>
       <SetupForm owner={repository.owner} name={repository.name} />
-    </main>
+    </PageContainer>
   );
 }

@@ -21,7 +21,7 @@ export function RepositorySettings({
   storedKeys,
 }: RepositorySettingsProperties) {
   return (
-    <div className="grid gap-12 pt-8">
+    <div className="mx-auto grid w-full max-w-3xl gap-10 pt-8">
       <section aria-labelledby="key-title">
         <h2 id="key-title" className={SECTION_TITLE}>
           Model key

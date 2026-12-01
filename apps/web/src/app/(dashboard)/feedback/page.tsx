@@ -1,5 +1,6 @@
 import { Empty } from "@antibody/ui/empty";
 
+import { PageContainer } from "@/app/(dashboard)/components/container";
 import { FeedbackForm } from "@/app/(dashboard)/feedback/components/form";
 import { feedbackSearchSchema } from "@/lib/feedback/schema";
 import { listPullRequestRuns } from "@/lib/feedback/store";
@@ -21,10 +22,10 @@ export default async function FeedbackPage(properties: PageProps<"/feedback">) {
 
   if (!owner || !name || rest.length > 0) {
     return (
-      <main className="mx-auto max-w-6xl px-4 py-12 md:px-8">
+      <PageContainer size="narrow">
         <h1 className="text-3xl font-semibold tracking-tight text-bone-bright">Feedback</h1>
         <Empty message="Open the link from a pull request opened by Antibody." />
-      </main>
+      </PageContainer>
     );
   }
 
@@ -36,7 +37,7 @@ export default async function FeedbackPage(properties: PageProps<"/feedback">) {
   );
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-12 md:px-8">
+    <PageContainer size="narrow">
       <h1 className="text-3xl font-semibold tracking-tight text-bone-bright">Feedback</h1>
       <p className="mt-2 text-[13px] text-muted">
         Tell us what you think of a pull request Antibody opened in {accessible.owner}/
@@ -54,6 +55,6 @@ export default async function FeedbackPage(properties: PageProps<"/feedback">) {
           <FeedbackForm owner={accessible.owner} name={accessible.name} runs={runs} />
         )}
       </div>
-    </main>
+    </PageContainer>
   );
 }

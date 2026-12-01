@@ -23,6 +23,7 @@ type ProjectBrowserProperties = {
 };
 
 const SEARCH_SHORTCUT = "/";
+const ALL_OWNERS = "__all__";
 const TYPING_TAGS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
 
 const VIEWS = [
@@ -75,7 +76,7 @@ function ViewToggle({
           aria-label={label}
           onClick={() => onChange(value)}
           className={mergeClassNames(
-            "inline-flex size-8 cursor-pointer items-center justify-center rounded-[6px] transition-colors duration-150",
+            "inline-flex size-8 cursor-pointer items-center justify-center rounded-[6px] motion-colors",
             view === value ? "bg-line text-bone-bright" : "text-muted hover:text-bone-bright",
           )}
         >
@@ -100,7 +101,7 @@ export function ProjectBrowser({ projects, owners }: ProjectBrowserProperties) {
   }
 
   return (
-    <section aria-label="Repositories" className="mt-6">
+    <section id="repositories" aria-label="Repositories" className="mt-8 scroll-mt-20">
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
           <Search01Icon
@@ -126,18 +127,15 @@ export function ProjectBrowser({ projects, owners }: ProjectBrowserProperties) {
           </kbd>
         </div>
         <Select
-          value={owner}
-          onChange={(event) => setOwner(event.target.value)}
+          value={owner === "" ? ALL_OWNERS : owner}
+          onValueChange={(next) => setOwner(next === ALL_OWNERS ? "" : next)}
           aria-label="Filter by owner"
           className="sm:w-52"
-        >
-          <option value="">All owners</option>
-          {owners.map((candidate) => (
-            <option key={candidate} value={candidate}>
-              {candidate}
-            </option>
-          ))}
-        </Select>
+          options={[
+            { value: ALL_OWNERS, label: "All owners" },
+            ...owners.map((candidate) => ({ value: candidate, label: candidate })),
+          ]}
+        />
         <ViewToggle view={view} onChange={changeView} />
       </div>
       <p className="sr-only" role="status">

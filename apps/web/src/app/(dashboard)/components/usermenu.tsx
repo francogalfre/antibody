@@ -27,7 +27,7 @@ export function UserMenu({ login, name }: UserMenuProperties) {
         <button
           type="button"
           aria-label={`Account menu for ${login}`}
-          className="group inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-line pr-2 pl-1 transition-colors duration-150 hover:border-line-strong hover:bg-surface data-[state=open]:border-line-strong data-[state=open]:bg-surface"
+          className="group inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-line pr-2 pl-1 motion-colors hover:border-line-strong hover:bg-surface data-[state=open]:border-line-strong data-[state=open]:bg-surface"
         >
           <Image
             src={`https://github.com/${login}.png?size=64`}
@@ -39,7 +39,7 @@ export function UserMenu({ login, name }: UserMenuProperties) {
           />
           <ArrowDown01Icon
             aria-hidden="true"
-            className="size-3.5 text-muted transition-transform duration-150 group-data-[state=open]:rotate-180"
+            className="size-3.5 text-muted motion-transform group-data-[state=open]:rotate-180"
           />
         </button>
       </DropdownTrigger>

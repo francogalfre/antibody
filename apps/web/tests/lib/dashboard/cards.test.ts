@@ -1,6 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
-import { buildProjectCards, filterProjectCards, totalProjects } from "@/lib/dashboard/cards";
+import {
+  buildProjectCards,
+  filterProjectCards,
+  pickCardTone,
+  totalProjects,
+} from "@/lib/dashboard/cards";
 
 import type { RepositoryRow } from "@/lib/dashboard/schema";
 
@@ -71,5 +76,25 @@ describe("project cards", () => {
       activeCount: 1,
       pullRequestCount: 2,
     });
+  });
+});
+
+describe("card tone", () => {
+  const [shop, docs] = buildProjectCards(REPOSITORIES, ROWS, SOURCES);
+
+  test("a succeeded last run is immune", () => {
+    expect(shop && pickCardTone(shop)).toBe("immune");
+  });
+
+  test("a failed last run is a problem", () => {
+    expect(shop && pickCardTone({ ...shop, lastRunStatus: "failed" })).toBe("problem");
+  });
+
+  test("no run and no score is neutral", () => {
+    expect(docs && pickCardTone(docs)).toBe("neutral");
+  });
+
+  test("a low score without runs is a problem", () => {
+    expect(docs && pickCardTone({ ...docs, auditScore: 30 })).toBe("problem");
   });
 });

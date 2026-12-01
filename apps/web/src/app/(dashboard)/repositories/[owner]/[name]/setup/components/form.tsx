@@ -40,11 +40,11 @@ export function SetupForm({ owner, name }: SetupFormProperties) {
   const [state, action] = useActionState(submitSetup, INITIAL_FORM_STATE);
 
   return (
-    <form action={action} className="mt-8 grid max-w-xl gap-6">
+    <form action={action} className="mt-8 grid gap-6">
       <input type="hidden" name="owner" value={owner} />
       <input type="hidden" name="name" value={name} />
-      <fieldset className="grid gap-3">
-        <legend className="mb-2 text-[13px] font-medium text-muted">Agents to support</legend>
+      <fieldset className="grid gap-3 sm:grid-cols-2">
+        <legend className="mb-3 text-[13px] font-medium text-muted">Agents to support</legend>
         {AGENT_OPTIONS.map((option) => (
           <Option
             key={option.value}
@@ -55,47 +55,47 @@ export function SetupForm({ owner, name }: SetupFormProperties) {
           />
         ))}
       </fieldset>
-      <Field identifier="frequencyInDays" label="Run every (days)">
-        <Input
-          id="frequencyInDays"
-          name="frequencyInDays"
-          type="number"
-          min={1}
-          max={30}
-          defaultValue={3}
-          required
-        />
-      </Field>
-      <Field identifier="modelProvider" label="Model provider">
-        <Select id="modelProvider" name="modelProvider" defaultValue="openrouter">
-          {PROVIDER_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      <Field identifier="modelPreset" label="Model preset">
-        <Select id="modelPreset" name="modelPreset" defaultValue="balanced">
-          {PRESET_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      <Field identifier="budgetInDollars" label="Budget per run (USD)">
-        <Input
-          id="budgetInDollars"
-          name="budgetInDollars"
-          type="number"
-          min={0.1}
-          max={100}
-          step={0.1}
-          defaultValue={1}
-          required
-        />
-      </Field>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field identifier="frequencyInDays" label="Run every (days)">
+          <Input
+            id="frequencyInDays"
+            name="frequencyInDays"
+            type="number"
+            min={1}
+            max={30}
+            defaultValue={3}
+            required
+          />
+        </Field>
+        <Field identifier="modelProvider" label="Model provider">
+          <Select
+            id="modelProvider"
+            name="modelProvider"
+            defaultValue="openrouter"
+            options={PROVIDER_OPTIONS}
+          />
+        </Field>
+        <Field identifier="modelPreset" label="Model preset">
+          <Select
+            id="modelPreset"
+            name="modelPreset"
+            defaultValue="balanced"
+            options={PRESET_OPTIONS}
+          />
+        </Field>
+        <Field identifier="budgetInDollars" label="Budget per run (USD)">
+          <Input
+            id="budgetInDollars"
+            name="budgetInDollars"
+            type="number"
+            min={0.1}
+            max={100}
+            step={0.1}
+            defaultValue={1}
+            required
+          />
+        </Field>
+      </div>
       <Option
         name="isTrialEnabled"
         label="Trial"

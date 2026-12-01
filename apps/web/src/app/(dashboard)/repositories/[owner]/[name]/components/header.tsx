@@ -48,11 +48,12 @@ export function RepositoryHeader({
             </h1>
             <a
               href={`https://github.com/${owner}/${name}`}
-              className="inline-flex items-center gap-1.5 font-mono text-[12px] text-muted no-underline hover:text-bone-bright"
+              aria-label={`Open ${owner}/${name} on GitHub, branch ${defaultBranch}`}
+              className="mt-2 inline-flex h-9 items-center gap-2 rounded-control border border-line-strong px-3 font-mono text-[14px] text-bone no-underline motion-colors hover:border-bone hover:bg-surface hover:text-bone-bright"
             >
-              <Github01Icon aria-hidden="true" className="size-3.5" />
+              <Github01Icon aria-hidden="true" className="size-5" />
               {defaultBranch}
-              <ArrowUpRight01Icon aria-hidden="true" className="size-3.5" />
+              <ArrowUpRight01Icon aria-hidden="true" className="size-5 text-muted" />
             </a>
           </div>
         </div>
@@ -61,7 +62,7 @@ export function RepositoryHeader({
           <Button asChild>
             <Link href={`/repositories/${owner}/${name}/diagnosis`}>Diagnosis</Link>
           </Button>
-          <Button variant="primary" asChild>
+          <Button asChild>
             <Link href={`/repositories/${owner}/${name}/setup`}>
               <PlusSignIcon aria-hidden="true" className="size-4" />
               Add Antibody

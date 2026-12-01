@@ -59,3 +59,28 @@ export function totalProjects(cards: ProjectCard[]): ProjectTotals {
     pullRequestCount: cards.reduce((total, card) => total + card.pullRequestCount, 0),
   };
 }
+
+const HEALTHY_SCORE = 70;
+const FAILING_SCORE = 50;
+
+export type CardTone = "problem" | "immune" | "neutral";
+
+export function pickCardTone(card: ProjectCard): CardTone {
+  if (card.lastRunStatus === "failed") {
+    return "problem";
+  }
+
+  if (card.lastRunStatus === "succeeded") {
+    return "immune";
+  }
+
+  if (card.auditScore === null) {
+    return "neutral";
+  }
+
+  if (card.auditScore < FAILING_SCORE) {
+    return "problem";
+  }
+
+  return card.auditScore >= HEALTHY_SCORE ? "immune" : "neutral";
+}

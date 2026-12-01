@@ -7,6 +7,7 @@ import { Badge } from "@antibody/ui/badge";
 import { mergeClassNames } from "@antibody/ui/classnames";
 
 import { ActivationToggle } from "@/app/(dashboard)/components/activation";
+import { pickCardTone } from "@/lib/dashboard/cards";
 import { ScoreBar } from "@/app/(dashboard)/repositories/components/score";
 import { RunStatus } from "@/app/(dashboard)/repositories/components/runstatus";
 
@@ -19,6 +20,14 @@ type ProjectCardProperties = {
 };
 
 const AVATAR_SIZE_IN_PIXELS = 40;
+
+const TONE_CLASSES = {
+  problem:
+    "before:bg-infection hover:shadow-[0_8px_32px_-16px_rgba(215,38,30,0.35)] focus-within:shadow-[0_8px_32px_-16px_rgba(215,38,30,0.35)]",
+  immune:
+    "before:bg-immune hover:shadow-[0_8px_32px_-16px_rgba(110,135,168,0.35)] focus-within:shadow-[0_8px_32px_-16px_rgba(110,135,168,0.35)]",
+  neutral: "before:bg-line-strong",
+};
 const TOOLS_SHOWN = 3;
 
 function ProjectTools({ tools }: { tools: string[] }) {
@@ -44,11 +53,13 @@ function ProjectTools({ tools }: { tools: string[] }) {
 
 export function ProjectItem({ project, view }: ProjectCardProperties) {
   const isList = view === "list";
+  const tone = pickCardTone(project);
 
   return (
     <li
       className={mergeClassNames(
-        "group relative gap-4 rounded-panel border border-line p-4 transition-[border-color,background-color,transform] duration-200 ease-signature hover:-translate-y-px hover:border-line-strong hover:bg-surface focus-within:border-line-strong",
+        "group relative gap-4 rounded-panel before:absolute before:inset-x-4 before:top-0 before:h-px before:content-[''] border border-line p-4 motion-lift hover:-translate-y-px hover:border-line-strong hover:bg-surface focus-within:border-line-strong",
+        TONE_CLASSES[tone],
         isList
           ? "grid items-center md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
           : "flex flex-col justify-between",

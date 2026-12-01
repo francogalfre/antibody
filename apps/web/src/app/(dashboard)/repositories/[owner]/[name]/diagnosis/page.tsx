@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 import { Button } from "@antibody/ui/button";
+import { PageContainer } from "@/app/(dashboard)/components/container";
 import { loadDiagnosis } from "@/lib/diagnosis/load";
 import { Report } from "@/app/(dashboard)/repositories/[owner]/[name]/diagnosis/components/report";
 import { requireRepositoryAccess } from "@/lib/organization/lookup";
@@ -25,7 +26,7 @@ export default async function DiagnosisPage(
   const repositoryUrl = `https://github.com/${repository.owner}/${repository.name}`;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-12 md:px-8">
+    <PageContainer size="narrow">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-3xl font-semibold tracking-tight text-bone-bright">Diagnosis</h1>
         <Button variant="primary" asChild>
@@ -44,6 +45,6 @@ export default async function DiagnosisPage(
           {outcome.message}
         </p>
       )}
-    </main>
+    </PageContainer>
   );
 }

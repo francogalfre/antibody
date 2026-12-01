@@ -21,64 +21,66 @@ type ScheduleFormProperties = {
   schedule: RepositorySchedule;
 };
 
+const KIND_OPTIONS = [
+  { value: "daily", label: "Every day" },
+  { value: "weekly", label: "Every week" },
+  { value: "manual", label: "Manual only" },
+];
+
+const WEEKDAY_OPTIONS = WEEKDAY_NAMES.map((weekdayName, index) => ({
+  value: String(index),
+  label: weekdayName,
+}));
+
 export function ScheduleForm({ owner, name, schedule }: ScheduleFormProperties) {
   const [state, action, isPending] = useActionState(submitSchedule, INITIAL_FORM_STATE);
   const [draft, setDraft] = useState(schedule);
 
   const cron = buildScheduleCron(draft);
+  const isWeekly = draft.kind === "weekly";
 
   return (
-    <form action={action} className="grid max-w-xl gap-4">
+    <form action={action} className="grid gap-5">
       <input type="hidden" name="owner" value={owner} />
       <input type="hidden" name="name" value={name} />
-      <Field identifier="kind" label="How often">
-        <Select
-          id="kind"
-          name="kind"
-          value={draft.kind}
-          onChange={(event) =>
-            setDraft({ ...draft, kind: scheduleKindSchema.parse(event.target.value) })
-          }
-        >
-          <option value="daily">Every day</option>
-          <option value="weekly">Every week</option>
-          <option value="manual">Manual only</option>
-        </Select>
-      </Field>
-      <Field identifier="weekday" label="Weekday">
-        <Select
-          id="weekday"
-          name="weekday"
-          value={draft.weekday}
-          disabled={draft.kind !== "weekly"}
-          onChange={(event) => setDraft({ ...draft, weekday: Number(event.target.value) })}
-        >
-          {WEEKDAY_NAMES.map((weekdayName, index) => (
-            <option key={weekdayName} value={index}>
-              {weekdayName}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      {draft.kind === "weekly" ? null : (
-        <input type="hidden" name="weekday" value={draft.weekday} />
-      )}
-      <p className="text-[13px] text-muted">
-        {describeSchedule(draft)}{" "}
+      {isWeekly ? null : <input type="hidden" name="weekday" value={draft.weekday} />}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field identifier="kind" label="How often">
+          <Select
+            id="kind"
+            name="kind"
+            value={draft.kind}
+            onValueChange={(next) => setDraft({ ...draft, kind: scheduleKindSchema.parse(next) })}
+            options={KIND_OPTIONS}
+          />
+        </Field>
+        <Field identifier="weekday" label="Weekday">
+          <Select
+            id="weekday"
+            name={isWeekly ? "weekday" : undefined}
+            value={String(draft.weekday)}
+            disabled={!isWeekly}
+            onValueChange={(next) => setDraft({ ...draft, weekday: Number(next) })}
+            options={WEEKDAY_OPTIONS}
+          />
+        </Field>
+      </div>
+      <div className="grid gap-1 rounded-control border border-line px-4 py-3 text-[14px]">
+        <p className="text-bone">{describeSchedule(draft)}</p>
         {cron ? (
-          <>
+          <p className="text-muted">
             Cron: <code className="font-mono text-bone">{cron}</code>
-          </>
+          </p>
         ) : null}
-      </p>
-      <p className="text-[13px] text-muted">
-        The cron expression is saved here. To change when the Action runs, set the same value in{" "}
-        <code className="font-mono">.github/workflows/antibody.yml</code>.
-      </p>
+        <p className="text-[13px] text-muted">
+          To change when the Action runs, set the same value in{" "}
+          <code className="font-mono">.github/workflows/antibody.yml</code>.
+        </p>
+      </div>
       <FormMessage state={state} />
       <div>
-        <Button type="submit" isLoading={isPending}>
-          {isPending ? "Saving" : "Save schedule"}
+        <Button type="submit" variant="primary" isLoading={isPending}>
+          Save schedule
         </Button>
       </div>
     </form>

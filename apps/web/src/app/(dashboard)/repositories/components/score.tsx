@@ -25,7 +25,7 @@ export function ScoreBar({ score }: ScoreBarProperties) {
       >
         <div
           className={mergeClassNames(
-            "h-full rounded-full transition-[width] duration-400 ease-signature",
+            "h-full rounded-full motion-width",
             isHealthy ? "bg-immune" : "bg-infection",
           )}
           style={{ width: `${score}%` }}

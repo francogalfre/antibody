@@ -30,7 +30,7 @@ export function CostEstimate({ scheduleKind }: CostEstimateProperties) {
   );
 
   return (
-    <div className="grid max-w-2xl gap-4">
+    <div className="grid gap-4">
       <ul className="divide-y divide-line rounded-panel border border-line">
         {estimates.map(({ preset, estimate }) => {
           const range = pickRange(estimate.perRun, estimate.perMonth);

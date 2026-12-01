@@ -21,6 +21,7 @@ type SectionsProperties = {
   runDetails: RunDetail[];
   schedule: RepositorySchedule;
   storedKeys: StoredKeySummary[];
+  initialTab: "runs" | "settings";
 };
 
 export function Sections({
@@ -31,10 +32,11 @@ export function Sections({
   runDetails,
   schedule,
   storedKeys,
+  initialTab,
 }: SectionsProperties) {
   return (
-    <Tabs defaultValue="runs" className="mt-12">
-      <TabsList className="overflow-x-auto">
+    <Tabs defaultValue={initialTab} className="mt-12">
+      <TabsList className="overflow-x-auto overflow-y-hidden [scrollbar-width:none] sm:overflow-visible [&::-webkit-scrollbar]:hidden">
         <TabsTrigger value="runs">Runs</TabsTrigger>
         <TabsTrigger value="problems">Problems</TabsTrigger>
         <TabsTrigger value="pullrequests">Pull requests</TabsTrigger>

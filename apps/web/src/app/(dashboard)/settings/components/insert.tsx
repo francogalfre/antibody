@@ -19,13 +19,18 @@ export function SaveKeyForm({ owner }: SaveKeyFormProperties) {
   const [state, action, isPending] = useActionState(submitApiKey, INITIAL_FORM_STATE);
 
   return (
-    <form action={action} className="grid max-w-xl gap-4">
+    <form action={action} className="grid gap-4">
       <input type="hidden" name="owner" value={owner} />
       <Field identifier="provider" label="Provider">
-        <Select id="provider" name="provider" defaultValue="openrouter">
-          <option value="openrouter">OpenRouter</option>
-          <option value="vercel_ai_gateway">Vercel AI Gateway</option>
-        </Select>
+        <Select
+          id="provider"
+          name="provider"
+          defaultValue="openrouter"
+          options={[
+            { value: "openrouter", label: "OpenRouter" },
+            { value: "vercel_ai_gateway", label: "Vercel AI Gateway" },
+          ]}
+        />
       </Field>
       <Field identifier="apiKey" label="API key">
         <Input id="apiKey" name="apiKey" type="password" autoComplete="off" required />

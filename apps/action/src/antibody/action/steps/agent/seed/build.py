@@ -4,13 +4,13 @@ from pathlib import Path
 from antibody.action.steps.agent.limits import MAXIMUM_REPOSITORY_PATHS
 from antibody.action.steps.agent.seed.lines import build_overview_lines, build_stack_lines
 from antibody.action.steps.agent.seed.scripts import build_command_lines
+from antibody.ai.memory.file.limits import MAXIMUM_LINES_PER_SECTION
 from antibody.contracts.harness.schema import HarnessFile
 from antibody.contracts.memory.enums import MemorySectionName
 from antibody.contracts.memory.schema import MemoryFile, MemorySection
 from antibody.harness.detect.tools import detect_tools
 from antibody.harness.inventory.walk import list_relative_file_paths
 from antibody.harness.language.detect import detect_languages_from_paths
-from antibody.memory.file.limits import MAXIMUM_LINES_PER_SECTION
 
 
 def is_memory_empty(memory: MemoryFile) -> bool:

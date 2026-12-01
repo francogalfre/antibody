@@ -4,9 +4,9 @@ from antibody.ai.engineer.check import run_check
 from antibody.ai.engineer.harness import list_harness, write_harness_file
 from antibody.ai.engineer.memory import read_memory, update_memory
 from antibody.ai.engineer.repository import read_file, read_history, search_code
+from antibody.ai.engineer.research.docs import read_library_docs
+from antibody.ai.engineer.research.version import lookup_latest_version
 from antibody.ai.engineer.submit import decline_changes, submit_changes
-from antibody.ai.research.docs import read_library_docs
-from antibody.ai.research.version import lookup_latest_version
 
 ENGINEER_TOOLS = [
     read_memory,

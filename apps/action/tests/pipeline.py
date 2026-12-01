@@ -22,9 +22,9 @@ from antibody.action.testing.model import (
     write_then_submit,
 )
 from antibody.action.testing.transport import FakeHttpTransport
-from antibody.ai.budget.schema import ModelPrices
-from antibody.ai.models.schema import ModelAssignment, RoleAssignments
-from antibody.ai.research.fake import FakeDocumentationClient, FakeRegistryClient
+from antibody.ai.engineer.research.fake import FakeDocumentationClient, FakeRegistryClient
+from antibody.ai.shared.budget.schema import ModelPrices
+from antibody.ai.shared.models.schema import ModelAssignment, RoleAssignments
 from antibody.contracts.state.schema import StateFile
 from antibody.github.collect.schema import (
     Actor,

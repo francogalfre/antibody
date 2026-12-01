@@ -2,11 +2,11 @@ from antibody.action.steps.agent.enrich import enrich_groups
 from antibody.action.steps.agent.interpret import interpret_pending_findings
 from antibody.action.steps.agent.limits import REJECTED_TOPIC_REASON
 from antibody.action.steps.agent.schema import Analysis, AnalysisRequest
+from antibody.ai.memory.rejected.check import was_topic_rejected
 from antibody.contracts.finding.schema import Finding
 from antibody.contracts.group.schema import Group
 from antibody.contracts.report.enums import GroupOutcomeKind
 from antibody.contracts.report.schema import GroupOutcome
-from antibody.memory.rejected.check import was_topic_rejected
 from antibody.sources.grouping.group import group_findings
 from antibody.sources.grouping.limits import ENVIRONMENT_NOISE_REASON
 from antibody.sources.grouping.select import select_groups_for_engineer

@@ -6,17 +6,17 @@ Antibody's own agents, built with Pydantic AI. The reader labels comments, the e
 
 - Four roles, each in its own folder with its prompt, schema and agent:
   - `reader/`: turns findings into the same findings with `interpretation` set. Cheap language model. Only sees findings the parsers could not interpret. Labels only, never drops a finding, batches up to `FINDINGS_PER_CALL_MAX_COUNT` per call.
-  - `engineer/`: one `CaseFile` (improvement or initial vaccine) to a `Patch` or a `NoChangeNeeded`. Strongest language model, high reasoning. Its tools live here too, with no hands. Each one calls a Protocol from `engineer/schema.py` that the action implements with `antibody.harness`, `antibody.memory` and `antibody.trial`.
+  - `engineer/`: one `CaseFile` (improvement or initial vaccine) to a `Patch` or a `NoChangeNeeded`. Strongest language model, high reasoning. Its tools live here too, with no hands. Each one calls a Protocol from `engineer/schema.py` that the action implements with `antibody.harness`, `antibody.ai.memory` and `antibody.trial`.
   - `reviewer/`: approves or rejects a patch against the evidence and the memory. With a decision key it runs on a decision model (Jev) that answers one yes or no question per checklist item, and the rejection reasons are fixed sentences. Without one it runs on a language model of a different family from the engineer.
   - `judge/`: decides if the problem repeated in a trial. A lint rule or test result passed in as a `DeterministicSignal` decides first. Runs no check could decide can go to the decision model, which answers one yes or no question with the original problem as its criteria.
-- `loop/`: Python as director for one case file: up to 3 revisions, stopping on approval, budget exhaustion or a proposal identical to the previous one. The deterministic recheck runs in this order: path, tier, settings content guard, failure cause, syntax. Revisions of the cheap rungs use the light engineer.
-- `cause/`: the table from each `FailureCause` to the rungs it allows, and the check that rejects a patch whose rung contradicts its cause.
-- `syntax/`: parses staged YAML, JSON, TOML and markdown frontmatter before the reviewer sees them.
-- `research/`: `read_library_docs` (Context7) and `lookup_latest_version` (npm, PyPI, crates.io, Go proxy, Maven Central, RubyGems, Packagist, NuGet). Fixed hosts, no redirects, names restricted to manifest dependencies, topic of at most 100 characters, capped untrusted output, 6 network calls per run.
-- `models/`: `presets.json` maps `ModelPreset` times role to a model id for OpenRouter and Vercel AI Gateway. `ModelOverrides` replaces a role model by name, and `decision` names the decision model. `prices.py` holds the dollars per million tokens of every model. `fake.py` has `ScriptedDecisionModel`, a decision model for tests that needs no network.
-- `budget/`: `UsageLimits` per role plus a token limit derived from the remaining dollars, and the hard dollar budget per run (`SequentialBudget`, `run_with_budget`).
-- `safety/`: escaping and untrusted blocks. Every comment, file, search result and agent report reaches a model inside an escaped block.
-- `skills/`: playbooks (`analyze`, `lint`, `hooks`, `skill`, `prune`, `pullrequest`) as Pydantic AI capabilities with `defer_loading=True`.
+- `shared/loop/`: Python as director for one case file: up to 3 revisions, stopping on approval, budget exhaustion or a proposal identical to the previous one. The deterministic recheck runs in this order: path, tier, settings content guard, failure cause, syntax. Revisions of the cheap rungs use the light engineer.
+- `shared/cause/`: the table from each `FailureCause` to the rungs it allows, and the check that rejects a patch whose rung contradicts its cause.
+- `shared/syntax/`: parses staged YAML, JSON, TOML and markdown frontmatter before the reviewer sees them.
+- `engineer/research/`: `read_library_docs` (Context7) and `lookup_latest_version` (npm, PyPI, crates.io, Go proxy, Maven Central, RubyGems, Packagist, NuGet). Fixed hosts, no redirects, names restricted to manifest dependencies, topic of at most 100 characters, capped untrusted output, 6 network calls per run.
+- `shared/models/`: `presets.json` maps `ModelPreset` times role to a model id for OpenRouter and Vercel AI Gateway. `ModelOverrides` replaces a role model by name, and `decision` names the decision model. `prices.py` holds the dollars per million tokens of every model. `fake.py` has `ScriptedDecisionModel`, a decision model for tests that needs no network.
+- `shared/budget/`: `UsageLimits` per role plus a token limit derived from the remaining dollars, and the hard dollar budget per run (`SequentialBudget`, `run_with_budget`).
+- `shared/safety/`: escaping and untrusted blocks. Every comment, file, search result and agent report reaches a model inside an escaped block.
+- `engineer/skills/`: playbooks (`analyze`, `lint`, `hooks`, `skill`, `prune`, `pullrequest`) as Pydantic AI capabilities with `defer_loading=True`.
 
 | engineer tool                                | calls                                  | notes                                                                                                                                                              |
 | -------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -25,7 +25,7 @@ Antibody's own agents, built with Pydantic AI. The reader labels comments, the e
 | `read_file`, `search_code`, `read_history`   | `RepositoryReader`                     | output is escaped, quoted and capped                                                                                                                               |
 | `write_harness_file`                         | `PathPolicy`                           | stages only when the policy returns standard or sensitive. Report only and never get a typed refusal. One risk tier per patch (the memory file may join any patch) |
 | `run_check`                                  | `CheckRunner`                          | returns a `CheckOutcome`; the agent job refuses (no repository code runs with the key)                                                                             |
-| `read_library_docs`, `lookup_latest_version` | `DocumentationClient`, `VersionClient` | see `research/`; the Context7 key exists only in the agent job                                                                                                     |
+| `read_library_docs`, `lookup_latest_version` | `DocumentationClient`, `VersionClient` | see `engineer/research/`; the Context7 key exists only in the agent job                                                                                            |
 | `submit_changes`, `decline_changes`          | none                                   | output tools. `submit_changes` builds the `Patch` from the staged files, with the highest staged tier, and only accepts evidence that is in the case file          |
 
 ## Never
@@ -46,11 +46,11 @@ src/antibody/ai/
   engineer/   agent.py prompt.md tools.py schema.py the nine tools and their Protocols
   reviewer/   agent.py decision.py prompt.md schema.py checklist.py questions.py
   judge/      agent.py decision.py prompt.md schema.py
-  skills/     six markdown playbooks and load.py
-  models/     presets.json, prices, selection, overrides, fake decision model
-  budget/     usage limits, dollars, run_with_budget, exceptions
-  safety/     escaping and untrusted blocks
-  loop/       engineer, checks, reviewer, one revision
+  memory/     .antibody/memory.md and state.json
+  shared/     models, budget, clock, safety, loop, syntax, cause
+  engineer/skills/    six markdown playbooks and load.py
+  engineer/research/  library docs and version lookup
+evals/        fixtures and the antibody-evals runner (module antibody.evals)
 ```
 
 ## What the action wires

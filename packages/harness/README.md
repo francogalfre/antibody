@@ -86,7 +86,7 @@ The `settings/` module is the content guard for `.claude/settings.json` and `.cu
 
 - Write files itself. It only answers whether a path may be written, and at which tier.
 - Look up skills in third-party registries. Antibody writes its own repository skills.
-- Import `antibody.ai`, `antibody.sources`, `antibody.memory` or `antibody.github`.
+- Import `antibody.ai`, `antibody.sources` or `antibody.github`.
 
 ## Depends on
 

@@ -18,7 +18,7 @@ from antibody.action.steps.publish.identity.select import select_publish_token
 from antibody.action.steps.schema import StepContext
 from antibody.action.testing.builders import build_context
 from antibody.action.testing.transport import FakeHttpTransport
-from antibody.memory.storage.schema import TextFileSystem
+from antibody.ai.memory.storage.schema import TextFileSystem
 
 APP_CREDENTIAL = "ghs_app_installation_token"
 WORKFLOW_CREDENTIAL = "ghs_workflow_token"

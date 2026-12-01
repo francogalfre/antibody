@@ -6,10 +6,10 @@ from antibody.action.artifact.write import write_artifact
 from antibody.action.steps.agent.inputs import load_agent_inputs
 from antibody.action.steps.agent.seed.build import build_initial_memory, is_memory_empty
 from antibody.action.testing.builders import NOW, REPOSITORY, build_context
+from antibody.ai.memory.file.limits import MAXIMUM_LINES_PER_SECTION, MAXIMUM_TOTAL_LINES
+from antibody.ai.memory.file.parse import parse_memory_text
 from antibody.contracts.memory.enums import MemorySectionName
 from antibody.contracts.memory.schema import MemoryFile
-from antibody.memory.file.limits import MAXIMUM_LINES_PER_SECTION, MAXIMUM_TOTAL_LINES
-from antibody.memory.file.parse import parse_memory_text
 
 PACKAGE_JSON = """{
   "scripts": {"lint": "oxlint apps packages", "test": "bun test", "postinstall": "secret"},

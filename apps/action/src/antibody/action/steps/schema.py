@@ -6,8 +6,8 @@ from pathlib import Path
 from antibody.action.environment.schema import StepEnvironment
 from antibody.action.oidc.schema import HttpTransport
 from antibody.action.steps.agent.schema import AgentServices
+from antibody.ai.memory.storage.schema import TextFileSystem
 from antibody.github.client.schema import GitHubClient
-from antibody.memory.storage.schema import TextFileSystem
 from antibody.sources.grouping.schema import Embedder
 
 

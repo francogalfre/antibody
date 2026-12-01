@@ -23,7 +23,7 @@ Parallel branches, one subagent each.
 | --- | --- | --- |
 | `feature/collection` | `packages/github`, `packages/sources` | collection works against a real public repo with a token; each parser has anonymized fixture tests; pagination and rate limits handled |
 | `feature/harness` | `packages/harness` | inventory and tool detection work; audit and score work; the allowlist with risk tiers is tested for `..`, symlinks, absolute paths and every forbidden path |
-| `feature/memory` | `packages/memory` | memory read, section edit and line budget tested; state read and write tested |
+| `feature/memory` | `packages/ai/src/antibody/ai/memory` | memory read, section edit and line budget tested; state read and write tested |
 
 ## Phase 3: the agent
 
@@ -54,7 +54,7 @@ Branches `feature/database` and `feature/web`.
 
 ## Phase 6: measurement and evals
 
-- `packages/evals`: fixtures from real public repositories, the run measuring fixed groups, cost and reviewer rejections.
+- `packages/ai/evals`: fixtures from real public repositories, the run measuring fixed groups, cost and reviewer rejections.
 - The measure step of the run: did a comment stop coming back. Shown on the dashboard.
 
 ## Phase 7: integration, review, launch

@@ -1,9 +1,9 @@
 from antibody.action.artifact.schema import TrialBundle, UndeterminedRun
 from antibody.action.steps.judge.verdicts import replace_verdicts
-from antibody.ai.budget.schema import SequentialBudget
 from antibody.ai.judge.decision import try_judge_with_decision_model
 from antibody.ai.judge.schema import DecisionJudgeRequest
-from antibody.ai.models.schema import ModelAssignment
+from antibody.ai.shared.budget.schema import SequentialBudget
+from antibody.ai.shared.models.schema import ModelAssignment
 from antibody.contracts.trial.schema import JudgeVerdict
 
 

@@ -3,7 +3,7 @@ from collections.abc import Awaitable, Callable
 from pydantic import BaseModel, ConfigDict, SecretStr
 
 from antibody.action.environment.schema import StepEnvironment
-from antibody.memory.storage.schema import TextFileSystem
+from antibody.ai.memory.storage.schema import TextFileSystem
 
 type AppTokenMinter = Callable[[StepEnvironment, TextFileSystem], Awaitable[SecretStr | None]]
 

@@ -3,7 +3,7 @@ from pathlib import Path
 from pydantic import SecretStr
 
 from antibody.action.steps.publish.identity.limits import PRIVATE_KEY_MISSING_MESSAGE
-from antibody.memory.storage.schema import TextFileSystem
+from antibody.ai.memory.storage.schema import TextFileSystem
 
 
 def read_private_key(file_system: TextFileSystem, path: str) -> SecretStr:

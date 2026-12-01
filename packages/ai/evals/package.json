@@ -1,0 +1,18 @@
+{
+  "name": "@antibody/evals",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "uv run --project ../../.. ruff check src",
+    "format": "uv run --project ../../.. ruff format src",
+    "check:format": "uv run --project ../../.. ruff format --check src",
+    "check:types": "NODE_OPTIONS=--max-old-space-size=6144 uv run --project ../../.. pyright src"
+  },
+  "dependencies": {
+    "@antibody/action": "workspace:*",
+    "@antibody/ai": "workspace:*",
+    "@antibody/contracts": "workspace:*",
+    "@antibody/harness": "workspace:*",
+    "@antibody/sources": "workspace:*"
+  }
+}

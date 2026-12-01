@@ -16,7 +16,6 @@
     "@antibody/contracts": "workspace:*",
     "@antibody/github": "workspace:*",
     "@antibody/harness": "workspace:*",
-    "@antibody/memory": "workspace:*",
     "@antibody/sources": "workspace:*",
     "@antibody/trial": "workspace:*"
   }

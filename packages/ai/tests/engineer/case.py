@@ -2,7 +2,7 @@ from collections.abc import Callable
 
 from antibody.ai.engineer.case import render_case_file, render_case_prefix
 from antibody.ai.reviewer.render import render_review_prefix, render_review_request
-from antibody.ai.safety.evidence import render_group
+from antibody.ai.shared.safety.evidence import render_group
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.finding.schema import Finding
 from antibody.contracts.group.enums import FailureCause

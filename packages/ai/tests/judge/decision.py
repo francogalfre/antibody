@@ -3,12 +3,12 @@ from collections.abc import Iterator
 import pytest
 from pydantic_ai.models import override_allow_model_requests
 
-from antibody.ai.budget.schema import ModelPrices, SequentialBudget
 from antibody.ai.judge.decision import judge_with_decision_model
 from antibody.ai.judge.messages import DECISION_NOT_REPEATED_EXPLANATION
 from antibody.ai.judge.schema import DecisionJudgeRequest
-from antibody.ai.models.fake import ScriptedDecisionModel
-from antibody.ai.models.schema import ModelAssignment
+from antibody.ai.shared.budget.schema import ModelPrices, SequentialBudget
+from antibody.ai.shared.models.fake import ScriptedDecisionModel
+from antibody.ai.shared.models.schema import ModelAssignment
 from antibody.contracts.trial.enums import JudgeMethod
 
 PROBLEM = "Never use any in the api."

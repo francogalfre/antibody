@@ -1,7 +1,7 @@
 from collections.abc import Mapping
 
 from antibody.action.overrides.schema import EnvironmentOverrides
-from antibody.ai.models.schema import ModelOverrides
+from antibody.ai.shared.models.schema import ModelOverrides
 
 
 def load_environment_overrides(environment: Mapping[str, str]) -> EnvironmentOverrides:

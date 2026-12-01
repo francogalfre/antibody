@@ -1,0 +1,12 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "check:types": {
+      "inputs": ["$TURBO_DEFAULT$", "evals/src/**", "evals/fixtures/**"]
+    },
+    "test": {
+      "inputs": ["$TURBO_DEFAULT$", "evals/src/**", "evals/fixtures/**"]
+    }
+  }
+}

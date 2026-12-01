@@ -8,7 +8,7 @@ from antibody.action.artifact.write import write_artifact
 from antibody.action.environment.load import load_step_environment
 from antibody.action.steps.judge.run import run_judge_step
 from antibody.action.steps.schema import StepContext
-from antibody.memory.storage.local import LocalTextFileSystem
+from antibody.ai.memory.storage.local import LocalTextFileSystem
 
 
 def build_context(tmp_path: Path, environment: dict[str, str]) -> StepContext:

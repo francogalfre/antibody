@@ -5,10 +5,10 @@ from antibody.action.steps.agent.services import build_agent_services
 from antibody.action.steps.schema import StepContext
 from antibody.action.testing.builders import NOW, REPOSITORY
 from antibody.action.testing.transport import FakeHttpTransport
-from antibody.ai.research.context7 import Context7Client
-from antibody.ai.research.registry import HttpRegistryClient
+from antibody.ai.engineer.research.context7 import Context7Client
+from antibody.ai.engineer.research.registry import HttpRegistryClient
+from antibody.ai.memory.storage.local import LocalTextFileSystem
 from antibody.contracts.configuration.schema import AntibodyConfiguration
-from antibody.memory.storage.local import LocalTextFileSystem
 
 
 def build_context(variables: dict[str, str], process_environment: dict[str, str]) -> StepContext:

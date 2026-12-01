@@ -2,10 +2,10 @@ from pydantic import SecretStr
 
 from antibody.action.environment.schema import StepEnvironment
 from antibody.action.steps.publish.identity.key import read_private_key
+from antibody.ai.memory.storage.schema import TextFileSystem
 from antibody.github.client.authenticate import request_installation_token
 from antibody.github.client.schema import GitHubAppSettings
 from antibody.github.transport.errors import GitHubRequestError, TransientGitHubError
-from antibody.memory.storage.schema import TextFileSystem
 
 
 def is_app_configured(environment: StepEnvironment) -> bool:

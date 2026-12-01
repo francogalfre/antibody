@@ -3,11 +3,11 @@ from datetime import datetime
 from pathlib import Path
 
 from antibody.action.artifact.schema import CollectedFindings
-from antibody.ai.budget.schema import SequentialBudget
-from antibody.ai.clock.schema import RunDeadline
-from antibody.ai.loop.schema import CaseOutcome
-from antibody.ai.models.schema import RoleAssignments
-from antibody.ai.research.schema import DocumentationClient, RegistryClient, ResearchUsage
+from antibody.ai.engineer.research.schema import DocumentationClient, RegistryClient, ResearchUsage
+from antibody.ai.shared.budget.schema import SequentialBudget
+from antibody.ai.shared.clock.schema import RunDeadline
+from antibody.ai.shared.loop.schema import CaseOutcome
+from antibody.ai.shared.models.schema import RoleAssignments
 from antibody.contracts.audit.schema import HarnessAudit
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.configuration.enums import SupportedAgent

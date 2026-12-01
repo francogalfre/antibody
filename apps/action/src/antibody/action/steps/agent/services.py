@@ -5,8 +5,8 @@ from antibody.action.steps.agent.mask import mask_secret
 from antibody.action.steps.agent.roles import prepare_role_assignments
 from antibody.action.steps.agent.schema import AgentServices
 from antibody.action.steps.schema import StepContext
-from antibody.ai.research.context7 import Context7Client
-from antibody.ai.research.registry import HttpRegistryClient
+from antibody.ai.engineer.research.context7 import Context7Client
+from antibody.ai.engineer.research.registry import HttpRegistryClient
 from antibody.contracts.configuration.schema import AntibodyConfiguration
 
 

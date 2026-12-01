@@ -8,10 +8,9 @@ from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models import Model, override_allow_model_requests
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
-from antibody.ai.budget.schema import ModelPrices, SequentialBudget
-from antibody.ai.clock.create import create_run_deadline
-from antibody.ai.clock.fake import FakeClock
 from antibody.ai.engineer.enums import CheckKind
+from antibody.ai.engineer.research.fake import FakeDocumentationClient, FakeRegistryClient
+from antibody.ai.engineer.research.schema import ResearchUsage
 from antibody.ai.engineer.schema import (
     CheckOutcome,
     CoChange,
@@ -20,10 +19,11 @@ from antibody.ai.engineer.schema import (
     MemoryRevision,
     SearchHit,
 )
-from antibody.ai.loop.schema import CaseRunInput
-from antibody.ai.models.schema import ModelAssignment, RoleAssignments
-from antibody.ai.research.fake import FakeDocumentationClient, FakeRegistryClient
-from antibody.ai.research.schema import ResearchUsage
+from antibody.ai.shared.budget.schema import ModelPrices, SequentialBudget
+from antibody.ai.shared.clock.create import create_run_deadline
+from antibody.ai.shared.clock.fake import FakeClock
+from antibody.ai.shared.loop.schema import CaseRunInput
+from antibody.ai.shared.models.schema import ModelAssignment, RoleAssignments
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.configuration.enums import SupportedAgent
 from antibody.contracts.finding.enums import FindingOrigin, FindingSource

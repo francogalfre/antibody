@@ -3,8 +3,6 @@ from dataclasses import replace
 from pydantic_ai import Agent
 from pydantic_ai.capabilities import Caching
 
-from antibody.ai.budget.call import run_with_budget
-from antibody.ai.budget.schema import BudgetedCall
 from antibody.ai.engineer.paths import PROMPT_PATH
 from antibody.ai.engineer.schema import (
     EngineerActivity,
@@ -13,10 +11,12 @@ from antibody.ai.engineer.schema import (
     NoChangeNeeded,
     Proposal,
 )
+from antibody.ai.engineer.skills.load import load_skill_capabilities
 from antibody.ai.engineer.tools import ENGINEER_OUTPUTS, ENGINEER_TOOLS
-from antibody.ai.models.enums import AgentRole
-from antibody.ai.models.schema import ModelAssignment
-from antibody.ai.skills.load import load_skill_capabilities
+from antibody.ai.shared.budget.call import run_with_budget
+from antibody.ai.shared.budget.schema import BudgetedCall
+from antibody.ai.shared.models.enums import AgentRole
+from antibody.ai.shared.models.schema import ModelAssignment
 from antibody.contracts.patch.schema import Patch
 
 

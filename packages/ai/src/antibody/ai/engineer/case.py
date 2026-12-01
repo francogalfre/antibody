@@ -1,6 +1,6 @@
 from antibody.ai.engineer.limits import PREFIX_HARNESS_PATHS_MAX_COUNT
-from antibody.ai.safety.block import escape_untrusted_text
-from antibody.ai.safety.evidence import render_audit, render_group
+from antibody.ai.shared.safety.block import escape_untrusted_text
+from antibody.ai.shared.safety.evidence import render_audit, render_group
 from antibody.contracts.case.schema import CaseFile
 
 

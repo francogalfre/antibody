@@ -4,9 +4,9 @@ from antibody.action.overrides.messages import (
     DECISION_PREFIX_MESSAGE,
     INVALID_MODEL_NAME_MESSAGE,
 )
-from antibody.ai.models.exceptions import InvalidModelNameError
-from antibody.ai.models.parse import parse_model_name
-from antibody.ai.models.providers import DECISION_MODEL_PREFIX, DEFAULT_DECISION_MODEL
+from antibody.ai.shared.models.exceptions import InvalidModelNameError
+from antibody.ai.shared.models.parse import parse_model_name
+from antibody.ai.shared.models.providers import DECISION_MODEL_PREFIX, DEFAULT_DECISION_MODEL
 from antibody.contracts.configuration.enums import ModelPreset, ModelProvider
 
 

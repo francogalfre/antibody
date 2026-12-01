@@ -1,8 +1,8 @@
 from antibody.action.adapters.dependencies import build_engineer_dependencies
 from antibody.action.adapters.schema import DependenciesRequest
 from antibody.action.steps.agent.schema import CaseTools
-from antibody.ai.loop.run import handle_case_file
-from antibody.ai.loop.schema import CaseOutcome, CaseRunInput
+from antibody.ai.shared.loop.run import handle_case_file
+from antibody.ai.shared.loop.schema import CaseOutcome, CaseRunInput
 from antibody.contracts.case.schema import CaseFile
 
 

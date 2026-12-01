@@ -1,6 +1,6 @@
 from antibody.action.adapters.memory import RunMemoryStore
+from antibody.ai.memory.file.parse import parse_memory_text
 from antibody.contracts.memory.enums import MemorySectionName
-from antibody.memory.file.parse import parse_memory_text
 
 COMMENT = "Please never use the any type anywhere in the api package again"
 

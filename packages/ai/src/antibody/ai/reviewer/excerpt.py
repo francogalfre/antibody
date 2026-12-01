@@ -3,7 +3,7 @@ from antibody.ai.reviewer.limits import (
     REVIEW_EXCERPT_MAX_CHARACTERS,
 )
 from antibody.ai.reviewer.truncate import truncate_text
-from antibody.ai.safety.block import render_untrusted_block
+from antibody.ai.shared.safety.block import render_untrusted_block
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.patch.schema import Patch
 

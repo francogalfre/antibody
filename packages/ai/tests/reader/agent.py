@@ -4,11 +4,11 @@ from pydantic import JsonValue
 from pydantic_ai.messages import ModelMessage
 from pydantic_ai.models.function import FunctionModel
 
-from antibody.ai.budget.schema import ModelPrices, SequentialBudget
-from antibody.ai.models.schema import ModelAssignment
 from antibody.ai.reader.agent import interpret_findings
 from antibody.ai.reader.limits import FINDINGS_PER_CALL_MAX_COUNT
 from antibody.ai.reader.schema import FindingLabel, ReaderOutput, ReaderRequest
+from antibody.ai.shared.budget.schema import ModelPrices, SequentialBudget
+from antibody.ai.shared.models.schema import ModelAssignment
 from antibody.contracts.finding.enums import Severity
 from antibody.contracts.finding.schema import Finding, Interpretation
 from antibody.contracts.harness.enums import HarnessLayer

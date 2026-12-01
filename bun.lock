@@ -25,7 +25,6 @@
         "@antibody/contracts": "workspace:*",
         "@antibody/github": "workspace:*",
         "@antibody/harness": "workspace:*",
-        "@antibody/memory": "workspace:*",
         "@antibody/sources": "workspace:*",
         "@antibody/trial": "workspace:*",
       },
@@ -65,6 +64,17 @@
         "@antibody/contracts": "workspace:*",
       },
     },
+    "packages/ai/evals": {
+      "name": "@antibody/evals",
+      "version": "0.0.0",
+      "dependencies": {
+        "@antibody/action": "workspace:*",
+        "@antibody/ai": "workspace:*",
+        "@antibody/contracts": "workspace:*",
+        "@antibody/harness": "workspace:*",
+        "@antibody/sources": "workspace:*",
+      },
+    },
     "packages/configuration": {
       "name": "@antibody/configuration",
       "version": "0.0.0",
@@ -97,30 +107,12 @@
         "drizzle-kit": "0.31.11",
       },
     },
-    "packages/evals": {
-      "name": "@antibody/evals",
-      "version": "0.0.0",
-      "dependencies": {
-        "@antibody/action": "workspace:*",
-        "@antibody/ai": "workspace:*",
-        "@antibody/contracts": "workspace:*",
-        "@antibody/harness": "workspace:*",
-        "@antibody/sources": "workspace:*",
-      },
-    },
     "packages/github": {
       "name": "@antibody/github",
       "version": "0.0.0",
     },
     "packages/harness": {
       "name": "@antibody/harness",
-      "version": "0.0.0",
-      "dependencies": {
-        "@antibody/contracts": "workspace:*",
-      },
-    },
-    "packages/memory": {
-      "name": "@antibody/memory",
       "version": "0.0.0",
       "dependencies": {
         "@antibody/contracts": "workspace:*",
@@ -175,13 +167,11 @@
 
     "@antibody/database": ["@antibody/database@workspace:packages/database"],
 
-    "@antibody/evals": ["@antibody/evals@workspace:packages/evals"],
+    "@antibody/evals": ["@antibody/evals@workspace:packages/ai/evals"],
 
     "@antibody/github": ["@antibody/github@workspace:packages/github"],
 
     "@antibody/harness": ["@antibody/harness@workspace:packages/harness"],
-
-    "@antibody/memory": ["@antibody/memory@workspace:packages/memory"],
 
     "@antibody/sources": ["@antibody/sources@workspace:packages/sources"],
 

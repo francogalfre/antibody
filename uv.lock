@@ -13,7 +13,6 @@ members = [
     "antibody-evals",
     "antibody-github",
     "antibody-harness",
-    "antibody-memory",
     "antibody-sources",
     "antibody-trial",
     "antibody-workspace",
@@ -46,7 +45,6 @@ dependencies = [
     { name = "antibody-contracts" },
     { name = "antibody-github" },
     { name = "antibody-harness" },
-    { name = "antibody-memory" },
     { name = "antibody-sources" },
     { name = "antibody-trial" },
     { name = "httpx" },
@@ -63,7 +61,6 @@ requires-dist = [
     { name = "antibody-contracts", editable = "packages/contracts" },
     { name = "antibody-github", editable = "packages/github" },
     { name = "antibody-harness", editable = "packages/harness" },
-    { name = "antibody-memory", editable = "packages/memory" },
     { name = "antibody-sources", editable = "packages/sources" },
     { name = "antibody-trial", editable = "packages/trial" },
     { name = "httpx", specifier = "==0.28.1" },
@@ -80,22 +77,28 @@ version = "0.0.0"
 source = { editable = "packages/ai" }
 dependencies = [
     { name = "antibody-contracts" },
-    { name = "antibody-memory" },
     { name = "httpx" },
     { name = "pydantic-ai-slim", extra = ["openai", "typesafe"] },
     { name = "ruamel-yaml" },
     { name = "structlog" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "antibody-evals" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "antibody-contracts", editable = "packages/contracts" },
-    { name = "antibody-memory", editable = "packages/memory" },
     { name = "httpx", specifier = "==0.28.1" },
     { name = "pydantic-ai-slim", extras = ["openai", "typesafe"], specifier = "==2.66.0" },
     { name = "ruamel-yaml", specifier = "==0.19.1" },
     { name = "structlog", specifier = "==26.1.0" },
 ]
+
+[package.metadata.requires-dev]
+dev = [{ name = "antibody-evals", editable = "packages/ai/evals" }]
 
 [[package]]
 name = "antibody-contracts"
@@ -111,7 +114,7 @@ requires-dist = [{ name = "pydantic", specifier = "==2.14.3" }]
 [[package]]
 name = "antibody-evals"
 version = "0.0.0"
-source = { editable = "packages/evals" }
+source = { editable = "packages/ai/evals" }
 dependencies = [
     { name = "antibody-action" },
     { name = "antibody-ai" },
@@ -123,11 +126,11 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "antibody-action", editable = "apps/action" },
-    { name = "antibody-ai", editable = "packages/ai" },
-    { name = "antibody-contracts", editable = "packages/contracts" },
-    { name = "antibody-harness", editable = "packages/harness" },
-    { name = "antibody-sources", editable = "packages/sources" },
+    { name = "antibody-action" },
+    { name = "antibody-ai" },
+    { name = "antibody-contracts" },
+    { name = "antibody-harness" },
+    { name = "antibody-sources" },
     { name = "typer", specifier = "==0.28.0" },
 ]
 
@@ -164,17 +167,6 @@ requires-dist = [
     { name = "antibody-contracts", editable = "packages/contracts" },
     { name = "pydantic", specifier = "==2.14.3" },
 ]
-
-[[package]]
-name = "antibody-memory"
-version = "0.0.0"
-source = { editable = "packages/memory" }
-dependencies = [
-    { name = "antibody-contracts" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "antibody-contracts", editable = "packages/contracts" }]
 
 [[package]]
 name = "antibody-sources"

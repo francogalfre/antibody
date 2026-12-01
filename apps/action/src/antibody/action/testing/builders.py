@@ -4,6 +4,7 @@ from pathlib import Path
 from antibody.action.artifact.schema import PatchBundle
 from antibody.action.environment.load import load_step_environment
 from antibody.action.steps.schema import StepContext
+from antibody.ai.memory.storage.local import LocalTextFileSystem
 from antibody.contracts.finding.enums import FindingOrigin, FindingSource, Severity
 from antibody.contracts.finding.schema import Finding, Interpretation
 from antibody.contracts.group.schema import Group
@@ -11,7 +12,6 @@ from antibody.contracts.harness.enums import RiskTier
 from antibody.contracts.patch.enums import GuardrailRung, PatchAction, RunMode
 from antibody.contracts.patch.schema import Patch, PatchFile
 from antibody.contracts.report.schema import RunReport
-from antibody.memory.storage.local import LocalTextFileSystem
 from antibody.sources.fingerprint.compute import compute_group_fingerprint
 
 REPOSITORY = "acme/widgets"

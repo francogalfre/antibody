@@ -22,7 +22,11 @@ export function Keys({ owner, storedKeys }: KeysProperties) {
           {storedKeys.map((stored) => (
             <li key={stored.provider} className="flex items-center justify-between gap-4 py-4">
               <span>{humanizeIdentifier(stored.provider)}</span>
-              <span className="font-mono text-[14px] text-muted">ending in {stored.lastFour}</span>
+              <span className="font-mono text-[14px] text-muted">
+                <span aria-hidden="true">•••• </span>
+                <span className="sr-only">ending in </span>
+                {stored.lastFour}
+              </span>
               <DeleteKeyForm owner={owner} provider={stored.provider} />
             </li>
           ))}

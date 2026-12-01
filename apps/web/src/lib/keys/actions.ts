@@ -11,6 +11,7 @@ import { requireAdministeredOrganization } from "@/lib/organization/authorize";
 import type { FormState } from "@/lib/forms/state";
 
 const SETTINGS_PATH = "/settings";
+const REPOSITORY_PAGE_PATH = "/repositories/[owner]/[name]";
 
 export async function submitApiKey(_previous: FormState, form: FormData): Promise<FormState> {
   const parsed = apiKeyFormSchema.safeParse({
@@ -30,6 +31,7 @@ export async function submitApiKey(_previous: FormState, form: FormData): Promis
   });
 
   revalidatePath(SETTINGS_PATH);
+  revalidatePath(REPOSITORY_PAGE_PATH, "page");
 
   return state;
 }
@@ -51,6 +53,7 @@ export async function removeApiKey(_previous: FormState, form: FormData): Promis
   });
 
   revalidatePath(SETTINGS_PATH);
+  revalidatePath(REPOSITORY_PAGE_PATH, "page");
 
   return state;
 }

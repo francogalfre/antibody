@@ -8,7 +8,7 @@ export function Navigation() {
   return (
     <nav className="flex items-center gap-6 text-[15px]">
       <Link href="/repositories" className="text-bone no-underline hover:text-bone-bright">
-        Repositories
+        Projects
       </Link>
       <Link href="/settings" className="text-bone no-underline hover:text-bone-bright">
         Settings

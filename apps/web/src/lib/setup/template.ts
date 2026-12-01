@@ -1,7 +1,7 @@
 import type { SetupChoices, SetupDeployment } from "@/lib/setup/schema";
 
 const PLACEHOLDER_PATTERN = /__ANTIBODY_[A-Z_]+__/g;
-const SCHEDULE_HOUR = 6;
+export const SCHEDULE_HOUR = 6;
 
 export function buildCronSchedule(frequencyInDays: number): string {
   if (frequencyInDays === 1) {

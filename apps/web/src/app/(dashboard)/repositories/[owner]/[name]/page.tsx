@@ -2,10 +2,14 @@ import Link from "next/link";
 
 import { Button } from "@antibody/ui/button";
 
+import { ActivationToggle } from "@/app/(dashboard)/components/activation";
 import { Metrics } from "@/app/(dashboard)/repositories/[owner]/[name]/components/metrics";
 import { Sections } from "@/app/(dashboard)/repositories/[owner]/[name]/components/sections";
 import { loadDashboard } from "@/lib/dashboard/queries";
+import { listStoredKeys } from "@/lib/keys/store";
 import { requireRepositoryAccess } from "@/lib/organization/lookup";
+import { loadRunDetails } from "@/lib/runs/store";
+import type { RepositorySchedule } from "@/lib/schedule/schema";
 import { readSetupPullRequestUrl } from "@/lib/setup/redirect";
 
 const GITHUB_URL_PREFIX = "https://github.com/";
@@ -23,6 +27,16 @@ export default async function RepositoryPage(
     repository.name,
   );
 
+  const repositoryId = dashboard?.repository.id;
+  const runDetails = repositoryId
+    ? await loadRunDetails(organization.organizationId, repositoryId)
+    : [];
+  const storedKeys = await listStoredKeys(organization.organizationId);
+  const schedule: RepositorySchedule = {
+    kind: dashboard?.repository.scheduleKind ?? "weekly",
+    weekday: dashboard?.repository.scheduleWeekday ?? 1,
+  };
+
   const setupUrl = readSetupPullRequestUrl(search["setup"]);
   const problems = dashboard?.problems ?? [];
   const recurringCount = problems.filter((problem) => problem.status === "active").length;
@@ -35,7 +49,12 @@ export default async function RepositoryPage(
         <h1 className="font-mono text-3xl font-medium text-bone-bright">
           {repository.owner}/{repository.name}
         </h1>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <ActivationToggle
+            owner={repository.owner}
+            name={repository.name}
+            isActive={dashboard?.repository.isActive ?? false}
+          />
           <Button asChild>
             <Link href={`/repositories/${repository.owner}/${repository.name}/diagnosis`}>
               Diagnosis
@@ -58,7 +77,15 @@ export default async function RepositoryPage(
         resolvedCount={resolvedCount}
         runs={dashboard?.runs ?? []}
       />
-      <Sections dashboard={dashboard} repositoryUrl={repositoryUrl} />
+      <Sections
+        dashboard={dashboard}
+        owner={repository.owner}
+        name={repository.name}
+        repositoryUrl={repositoryUrl}
+        runDetails={runDetails}
+        schedule={schedule}
+        storedKeys={storedKeys}
+      />
     </main>
   );
 }

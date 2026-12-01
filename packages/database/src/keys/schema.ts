@@ -1,6 +1,7 @@
 export type EncryptionContext = {
   organizationId: string;
   provider: string;
+  repositoryId?: string | null;
 };
 
 export type WrappedDataKey = {

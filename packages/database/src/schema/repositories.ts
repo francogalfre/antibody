@@ -24,6 +24,7 @@ export const repositories = pgTable(
     defaultBranch: text("default_branch").notNull().default("main"),
     detectedTools: jsonb("detected_tools").$type<StoredDetectedTools>().notNull().default([]),
     auditScore: integer("audit_score"),
+    setupPullRequestUrl: text("setup_pull_request_url"),
     isActive: boolean("is_active").notNull().default(false),
     scheduleKind: scheduleKind("schedule_kind").notNull().default("weekly"),
     scheduleWeekday: integer("schedule_weekday").notNull().default(1),

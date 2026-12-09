@@ -2,6 +2,7 @@ from antibody.ai.engineer.change import find_change_problem
 from antibody.ai.engineer.paths import MEMORY_PATH
 from antibody.ai.engineer.schema import PathPolicy
 from antibody.ai.shared.cause.check import find_cause_contradiction
+from antibody.ai.shared.dead.check import find_dead_change_reason
 from antibody.ai.shared.loop.directory import is_antibody_directory_write
 from antibody.ai.shared.loop.memory import find_memory_damage
 from antibody.ai.shared.loop.missing import find_missing_reference_reason
@@ -157,12 +158,16 @@ def recheck_patch(run_input: CaseRunInput, patch: Patch) -> CaseOutcome:
     if structure_problem is not None:
         return PatchDropped(reasons=(structure_problem,))
 
-    missing_reference_reason = find_missing_reference_reason(
-        run_input.dependencies.repository_reader, patch
-    )
+    reader = run_input.dependencies.repository_reader
+    missing_reference_reason = find_missing_reference_reason(reader, patch)
 
     if missing_reference_reason is not None:
         return PatchDropped(reasons=(missing_reference_reason,))
+
+    dead_reason = find_dead_change_reason(reader, patch)
+
+    if dead_reason is not None:
+        return PatchDropped(reasons=(dead_reason,))
 
     meaning_problem = find_meaning_problem(run_input, patch)
 

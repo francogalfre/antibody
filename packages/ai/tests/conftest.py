@@ -94,6 +94,10 @@ class FakeRepositoryReader:
         """Return the stored file, or None."""
         return self.files.get(path)
 
+    def list_files(self, directory: str) -> tuple[str, ...]:
+        """Return the stored files under the directory."""
+        return tuple(path for path in self.files if path.startswith(f"{directory}/"))
+
     def search_code(self, query: str) -> tuple[SearchHit, ...]:
         """Return one hit per stored file that contains the query."""
         return tuple(

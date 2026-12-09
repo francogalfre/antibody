@@ -6,6 +6,7 @@ from antibody.ai.engineer.schema import CoChange, SearchHit
 from antibody.harness.allowlist.escape import find_escape_reason
 from antibody.harness.allowlist.secret import is_path_secret
 from antibody.harness.inventory.read import read_regular_text_file
+from antibody.harness.inventory.walk import list_relative_file_paths
 from antibody.trial.command.schema import CommandRunner
 from antibody.trial.history.read import read_history
 from antibody.trial.history.schema import CoChangePair, HistoryRequest
@@ -34,6 +35,16 @@ class CheckoutRepositoryReader:
             return None
 
         return read_regular_text_file(self.checkout_directory, path)
+
+    def list_files(self, directory: str) -> tuple[str, ...]:
+        """List the files under a directory of the checkout, never outside it."""
+        if find_escape_reason(directory) is not None:
+            return ()
+
+        prefix = f"{directory.rstrip('/')}/"
+        paths = list_relative_file_paths(self.checkout_directory)
+
+        return tuple(path for path in paths if path.startswith(prefix) and not is_path_secret(path))
 
     def search_code(self, query: str) -> tuple[SearchHit, ...]:
         """Search the checkout for text, with bounded work."""

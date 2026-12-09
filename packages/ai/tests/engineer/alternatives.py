@@ -14,6 +14,10 @@ class SingleFileReader:
         """Return the current text for AGENTS.md only."""
         return CURRENT_TEXT if path == "AGENTS.md" else None
 
+    def list_files(self, directory: str) -> tuple[str, ...]:
+        """Return the one file when it sits under the directory."""
+        return tuple(path for path in ("AGENTS.md",) if path.startswith(f"{directory}/"))
+
     def search_code(self, query: str) -> tuple[SearchHit, ...]:
         """Return a hit only for the text of the one file."""
         return (SearchHit(path="AGENTS.md", line=1, text=query),) if query in CURRENT_TEXT else ()

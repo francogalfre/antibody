@@ -18,6 +18,10 @@ class HostileRepositoryReader:
         """Return hostile text for one path and nothing for the rest."""
         return HOSTILE_TEXT + "x" * FILE_READ_MAX_CHARACTERS if path == "notes.md" else None
 
+    def list_files(self, directory: str) -> tuple[str, ...]:
+        """Return the one file when it sits under the directory."""
+        return tuple(path for path in ("notes.md",) if path.startswith(f"{directory}/"))
+
     def search_code(self, query: str) -> tuple[SearchHit, ...]:
         """Return more hits than the cap, each carrying hostile text."""
         return tuple(

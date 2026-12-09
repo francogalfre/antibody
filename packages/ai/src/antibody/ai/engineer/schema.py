@@ -147,6 +147,10 @@ class RepositoryReader(Protocol):
         """Return a file inside the checkout, or None when missing or outside it."""
         ...
 
+    def list_files(self, directory: str) -> tuple[str, ...]:
+        """Return the files under a directory of the checkout, relative to its root."""
+        ...
+
     def search_code(self, query: str) -> tuple[SearchHit, ...]:
         """Return text matches inside the checkout."""
         ...

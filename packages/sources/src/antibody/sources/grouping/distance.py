@@ -1,12 +1,35 @@
 from collections.abc import Sequence
 
-from sklearn.metrics.pairwise import cosine_distances
-
 from antibody.contracts.finding.schema import Finding
+from antibody.sources.grouping.central import compute_norm
 from antibody.sources.grouping.folder import is_same_folder
 from antibody.sources.grouping.lexical import compute_stem_overlap, extract_content_stems
 from antibody.sources.grouping.limits import SAME_FOLDER_BONUS, WORD_OVERLAP_BONUS
 from antibody.sources.grouping.words import select_embedding_text
+
+
+def build_cosine_distance_matrix(vectors: list[list[float]]) -> list[list[float]]:
+    """Measure the cosine distance between every pair of vectors.
+
+    Args:
+        vectors: One embedding per finding.
+
+    Returns:
+        A symmetric matrix with zeros on the diagonal.
+    """
+    unit_vectors = [[value / compute_norm(vector) for value in vector] for vector in vectors]
+    size = len(vectors)
+    distances = [[0.0] * size for _ in range(size)]
+
+    for row in range(size):
+        for column in range(row):
+            dot_product = sum(
+                left * right
+                for left, right in zip(unit_vectors[row], unit_vectors[column], strict=True)
+            )
+            distances[row][column] = distances[column][row] = max(0.0, 1.0 - dot_product)
+
+    return distances
 
 
 def build_distance_matrix(
@@ -25,7 +48,7 @@ def build_distance_matrix(
     Returns:
         A symmetric matrix of distances from 0 up, with zeros on the diagonal.
     """
-    distances = cosine_distances(vectors).tolist()
+    distances = build_cosine_distance_matrix(vectors)
     stems = [extract_content_stems(select_embedding_text(finding)) for finding in findings]
 
     for row, first in enumerate(findings):

@@ -64,6 +64,8 @@ def build_patch(dependencies: EngineerDependencies, submission: Submission) -> P
         title=remove_em_dashes(submission.title),
         summary=remove_em_dashes(submission.summary),
         reasoning=remove_em_dashes(submission.reasoning),
+        agent_before=remove_em_dashes(submission.agent_before),
+        agent_after=remove_em_dashes(submission.agent_after),
         files=tuple(staged.files.values()),
         evidence_urls=submission.evidence_urls,
         audit_check_ids=submission.audit_check_ids,

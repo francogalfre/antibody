@@ -253,6 +253,8 @@ export const reportSchema = z
           title: z.string().max(72),
           summary: z.string().max(4000),
           reasoning: z.string().max(4000),
+          agent_before: z.string().max(400).default(""),
+          agent_after: z.string().max(400).default(""),
           files: z
             .array(
               z

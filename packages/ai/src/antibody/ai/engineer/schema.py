@@ -18,6 +18,7 @@ from antibody.contracts.harness.enums import HarnessFileKind, RiskTier
 from antibody.contracts.memory.enums import MemorySectionName
 from antibody.contracts.patch.enums import GuardrailRung
 from antibody.contracts.patch.limits import (
+    AGENT_BEHAVIOR_MAX_LENGTH,
     EVIDENCE_URLS_MAX_COUNT,
     REASONING_MAX_LENGTH,
     REPORT_ONLY_NOTES_MAX_COUNT,
@@ -106,6 +107,8 @@ class Submission(ContractModel):
     summary: str = Field(min_length=1, max_length=SUMMARY_MAX_LENGTH)
     reasoning: str = Field(min_length=1, max_length=REASONING_MAX_LENGTH)
     rung: GuardrailRung
+    agent_before: str = Field(default="", max_length=AGENT_BEHAVIOR_MAX_LENGTH)
+    agent_after: str = Field(default="", max_length=AGENT_BEHAVIOR_MAX_LENGTH)
     failure_cause: FailureCause = FailureCause.UNDETERMINED
     evidence_urls: tuple[str, ...] = Field(max_length=EVIDENCE_URLS_MAX_COUNT)
     audit_check_ids: tuple[str, ...] = ()

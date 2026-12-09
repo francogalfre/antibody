@@ -4,7 +4,12 @@ from pydantic import JsonValue
 from pydantic_ai.models.function import FunctionModel
 
 from antibody.ai.engineer.schema import NoChangeReason, Submission
-from antibody.ai.engineer.testing.texts import SAMPLE_REASONING, SAMPLE_SUMMARY
+from antibody.ai.engineer.testing.texts import (
+    SAMPLE_AGENT_AFTER,
+    SAMPLE_AGENT_BEFORE,
+    SAMPLE_REASONING,
+    SAMPLE_SUMMARY,
+)
 from antibody.ai.reviewer.schema import ReviewVerdict
 from antibody.ai.shared.models.schema import RoleAssignments
 from antibody.contracts.configuration.enums import ModelPreset, ModelProvider
@@ -43,6 +48,8 @@ def submit_step() -> Step:
         title="Forbid any",
         summary=SAMPLE_SUMMARY,
         reasoning=SAMPLE_REASONING,
+        agent_before=SAMPLE_AGENT_BEFORE,
+        agent_after=SAMPLE_AGENT_AFTER,
         rung=GuardrailRung.SCOPED_INSTRUCTION,
         evidence_urls=("https://github.com/acme/widgets/pull/1#a1",),
     )

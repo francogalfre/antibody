@@ -538,6 +538,18 @@
             "title": "Reasoning",
             "type": "string"
           },
+          "agent_before": {
+            "default": "",
+            "maxLength": 400,
+            "title": "Agent Before",
+            "type": "string"
+          },
+          "agent_after": {
+            "default": "",
+            "maxLength": 400,
+            "title": "Agent After",
+            "type": "string"
+          },
           "files": {
             "items": {
               "additionalProperties": false,

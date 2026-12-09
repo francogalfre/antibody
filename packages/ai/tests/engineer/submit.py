@@ -6,7 +6,12 @@ from pydantic_ai.usage import RunUsage
 from antibody.ai.engineer.schema import EngineerDependencies, Submission
 from antibody.ai.engineer.stage import stage_file
 from antibody.ai.engineer.submit import submit_changes
-from antibody.ai.engineer.testing.texts import SAMPLE_REASONING, SAMPLE_SUMMARY
+from antibody.ai.engineer.testing.texts import (
+    SAMPLE_AGENT_AFTER,
+    SAMPLE_AGENT_BEFORE,
+    SAMPLE_REASONING,
+    SAMPLE_SUMMARY,
+)
 from antibody.contracts.patch.enums import GuardrailRung, PatchAction
 from antibody.contracts.patch.schema import PatchFile
 
@@ -16,6 +21,8 @@ def build_submission(evidence_url: str) -> Submission:
         title="Require type hints",
         summary=SAMPLE_SUMMARY,
         reasoning=SAMPLE_REASONING,
+        agent_before=SAMPLE_AGENT_BEFORE,
+        agent_after=SAMPLE_AGENT_AFTER,
         rung=GuardrailRung.SCOPED_INSTRUCTION,
         evidence_urls=(evidence_url,),
     )
@@ -59,6 +66,8 @@ def test_submit_builds_a_patch_from_the_staged_files(
 
     assert patch.group_fingerprint == "fingerprint-1"
     assert [file.path for file in patch.files] == ["AGENTS.md"]
+    assert patch.agent_before == SAMPLE_AGENT_BEFORE
+    assert patch.agent_after == SAMPLE_AGENT_AFTER
 
 
 def test_not_fixed_items_become_notes_of_the_patch(

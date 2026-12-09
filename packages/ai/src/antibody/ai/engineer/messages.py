@@ -45,6 +45,10 @@ MISSING_ALTERNATIVES_MESSAGE = (
     "The reasoning must name at least one rejected alternative as a line starting with "
     "`- ` in the form `- <option>: <why not>`."
 )
+MISSING_AGENT_BEHAVIOR_MESSAGE = (
+    "Fill `agent_before` and `agent_after`: one concrete sentence each on what a coding agent "
+    "did in this repository before the change and what it does after it."
+)
 LONG_FILE_REASON_MESSAGE = (
     "The reason of every file must be one line of at most {maximum} characters. "
     "Too long or multi-line: {paths}."

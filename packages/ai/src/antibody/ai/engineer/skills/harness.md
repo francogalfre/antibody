@@ -19,9 +19,9 @@ Use this to audit a repository and to choose what to add. Every item must be gro
 5. Machine checks over prose: strict types, linter rules, import boundaries, and at least one real structural rule (ast-grep or Semgrep, or a custom rule in the linter already in use) that matches a pattern this repository really gets wrong.
 6. Hooks for rules with no exceptions: run the formatter or linter after an edit, block edits to protected folders, run the check before an agent stops. Hooks are sensitive changes, in their own patch.
 7. Skills for workflows the repository repeats (release, migration, adding an endpoint). One folder with `SKILL.md`, a `description` that says what it does and when to use it, and only steps the agent cannot guess.
-8. Project scripts agents can call (`scripts/check.*`), with output that says how to fix a failure. Few tools, clear names, no overlap.
+8. Project scripts agents can call (`scripts/check.sh`), chaining only commands the manifests declare, with output that says how to fix a failure. Few tools, clear names, no overlap. Load `tools` for the rules.
 9. A shared decision log for agents (`.antibody/memory.md` or a notes file): decisions, gotchas, rejected ideas, so no session relearns them.
-10. MCP configuration only when the repository already depends on a service agents must query. It is report only for you.
+10. MCP configuration only when the repository already depends on a service with an official MCP server. It is report only for you: list the server in `not_fixed`. Load `tools`.
 
 ## Fix a recurring comment: the strongest rung
 

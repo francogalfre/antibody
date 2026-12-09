@@ -14,7 +14,12 @@ from pydantic_ai.models.test import TestModel
 
 from antibody.ai.engineer.limits import TOOL_CALLS_PER_RESPONSE_MAX_COUNT, TOOL_RETRIES_MAX_COUNT
 from antibody.ai.engineer.schema import NoChangeReason, Submission
-from antibody.ai.engineer.testing.texts import SAMPLE_REASONING, SAMPLE_SUMMARY
+from antibody.ai.engineer.testing.texts import (
+    SAMPLE_AGENT_AFTER,
+    SAMPLE_AGENT_BEFORE,
+    SAMPLE_REASONING,
+    SAMPLE_SUMMARY,
+)
 from antibody.ai.reviewer.messages import REVIEW_RETRY_NUDGE
 from antibody.ai.reviewer.schema import ReviewVerdict
 from antibody.ai.shared.budget.schema import SequentialBudget
@@ -63,6 +68,8 @@ def submit_step(
         title=title,
         summary=SAMPLE_SUMMARY,
         reasoning=SAMPLE_REASONING,
+        agent_before=SAMPLE_AGENT_BEFORE,
+        agent_after=SAMPLE_AGENT_AFTER,
         rung=rung,
         failure_cause=failure_cause,
         evidence_urls=("https://example.test/comment/1",),

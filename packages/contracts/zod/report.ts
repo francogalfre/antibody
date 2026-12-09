@@ -3,7 +3,7 @@ import { z } from "zod";
 export const reportSchema = z
   .object({
     repository: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
-    mode: z.enum(["initial_vaccine", "improvement"]),
+    mode: z.enum(["initial_vaccine", "improvement", "upkeep"]),
     started_at: z.string().datetime({ offset: true }),
     finished_at: z.string().datetime({ offset: true }),
     findings_count: z.number().int().gte(0),
@@ -224,7 +224,7 @@ export const reportSchema = z
     patches: z.array(
       z
         .object({
-          mode: z.enum(["initial_vaccine", "improvement"]),
+          mode: z.enum(["initial_vaccine", "improvement", "upkeep"]),
           group_fingerprint: z.union([z.string(), z.null()]),
           rung: z.enum([
             "type_or_structure",

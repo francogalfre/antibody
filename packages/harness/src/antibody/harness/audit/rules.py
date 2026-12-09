@@ -65,13 +65,19 @@ INSTRUCTIONS_FOR_EACH_AGENT = AuditRule(
     id="instructions_for_each_agent",
     layer=HarnessLayer.INSTRUCTIONS,
     title="An instruction file exists for each coding agent",
-    weight=10,
+    weight=8,
+)
+AGENT_ENTRY_POINTS = AuditRule(
+    id="agent_entry_points",
+    layer=HarnessLayer.INSTRUCTIONS,
+    title="Every declared coding agent has its entry points",
+    weight=4,
 )
 INSTRUCTIONS_ARE_SHORT = AuditRule(
     id="instructions_are_short",
     layer=HarnessLayer.INSTRUCTIONS,
     title="Instruction files are short",
-    weight=6,
+    weight=4,
 )
 PERMISSIONS_CONFIGURED = AuditRule(
     id="permissions_configured",
@@ -110,6 +116,7 @@ RULES = (
     CI_RUNS_CHECKS,
     SKILLS_OR_COMMANDS_EXIST,
     INSTRUCTIONS_FOR_EACH_AGENT,
+    AGENT_ENTRY_POINTS,
     INSTRUCTIONS_ARE_SHORT,
     PERMISSIONS_CONFIGURED,
     ENVIRONMENT_DOCUMENTED,

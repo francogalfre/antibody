@@ -7,7 +7,7 @@
       "type": "string"
     },
     "mode": {
-      "enum": ["initial_vaccine", "improvement"],
+      "enum": ["initial_vaccine", "improvement", "upkeep"],
       "title": "RunMode",
       "type": "string"
     },

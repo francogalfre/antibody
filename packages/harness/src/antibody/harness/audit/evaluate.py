@@ -1,6 +1,7 @@
 from collections.abc import Callable
 
 from antibody.harness.audit import rules
+from antibody.harness.audit.agents import evaluate_agent_entry_points
 from antibody.harness.audit.automation import (
     evaluate_ci_runs_checks,
     evaluate_git_hooks_run_checks,
@@ -39,6 +40,7 @@ EVALUATORS: dict[str, Callable[[AuditInput], RuleOutcome]] = {
     rules.CI_RUNS_CHECKS.id: evaluate_ci_runs_checks,
     rules.SKILLS_OR_COMMANDS_EXIST.id: evaluate_skills_or_commands_exist,
     rules.INSTRUCTIONS_FOR_EACH_AGENT.id: evaluate_instructions_for_each_agent,
+    rules.AGENT_ENTRY_POINTS.id: evaluate_agent_entry_points,
     rules.INSTRUCTIONS_ARE_SHORT.id: evaluate_instructions_are_short,
     rules.PERMISSIONS_CONFIGURED.id: evaluate_permissions_configured,
     rules.ENVIRONMENT_DOCUMENTED.id: evaluate_environment_documented,

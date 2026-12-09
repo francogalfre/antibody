@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const patchSchema = z
   .object({
-    mode: z.enum(["initial_vaccine", "improvement"]),
+    mode: z.enum(["initial_vaccine", "improvement", "upkeep"]),
     group_fingerprint: z.union([z.string(), z.null()]),
     rung: z.enum([
       "type_or_structure",

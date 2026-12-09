@@ -63,8 +63,10 @@ def test_a_bare_repository_fails_everything_but_the_vacuous_reviewer_rule(
 
     passing = {check.id for check in audit.checks if check.is_passing}
 
-    assert passing == {rules.REVIEWER_CONFIGURED.id}
-    assert audit.score == rules.REVIEWER_CONFIGURED.weight
+    vacuous = {rules.REVIEWER_CONFIGURED.id, rules.AGENT_ENTRY_POINTS.id}
+
+    assert passing == vacuous
+    assert audit.score == rules.REVIEWER_CONFIGURED.weight + rules.AGENT_ENTRY_POINTS.weight
     assert audit.harness_paths == ()
     assert audit.detected_tools == ()
 

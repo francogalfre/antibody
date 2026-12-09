@@ -24,9 +24,9 @@ NOTHING_RECURRED_TEXT = (
     "audit, not from review comments."
 )
 NOTHING_UNADDRESSED_TEXT = "Every comment read is covered by this change."
-UNADDRESSED_NO_PATH_TEXT = "No file path, so no harness file can answer it."
+UNADDRESSED_NO_PATH_TEXT = "No file path, so it cannot be scoped to a folder until it repeats."
 UNADDRESSED_OUTSIDE_HARNESS_TEXT = (
-    "Outside the harness: product code or docs, not changed by Antibody."
+    "On product code, which Antibody never edits. It becomes a scoped rule once it repeats."
 )
 UNADDRESSED_NOT_RECURRING_TEXT = "Appeared once, so it did not repeat enough to act on."
 NEXT_STEPS_TEXT = "\n".join(

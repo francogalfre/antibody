@@ -58,6 +58,7 @@ export const caseSchema = z
             )
             .min(1),
           pull_request_count: z.number().int().gte(1),
+          affected_directories: z.array(z.string()).default([]),
           harness_coverage: z
             .array(
               z

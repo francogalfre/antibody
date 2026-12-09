@@ -76,6 +76,18 @@ def test_the_group_shows_the_failure_cause_hint(case_file: CaseFile) -> None:
     assert "First guess of the cause: missing_convention. No harness file mentions this." in text
 
 
+def test_the_group_lists_the_folders_a_rule_should_be_scoped_to(case_file: CaseFile) -> None:
+    assert case_file.group is not None
+    scoped = case_file.group.model_copy(
+        update={"affected_directories": ("apps/web/src", "apps/api")}
+    )
+
+    text = "\n".join(render_group(scoped))
+
+    assert "scope a rule to them: apps/web/src, apps/api" in text
+    assert "scope a rule to them" not in "\n".join(render_group(case_file.group))
+
+
 def test_the_group_without_a_hint_shows_no_cause_line(case_file: CaseFile) -> None:
     assert case_file.group is not None
 

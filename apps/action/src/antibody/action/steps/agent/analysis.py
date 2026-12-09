@@ -100,7 +100,12 @@ async def analyze_findings(request: AnalysisRequest) -> Analysis:
         ),
     )
 
-    selected = enrich_groups(chosen, inputs.harness_files, request.embedder)
+    selected = enrich_groups(
+        chosen,
+        inputs.harness_files,
+        request.embedder,
+        inputs.collected.changed_paths_by_pull_request,
+    )
 
     return Analysis(
         findings=findings,

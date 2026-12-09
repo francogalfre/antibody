@@ -186,6 +186,14 @@
               "title": "Pull Request Count",
               "type": "integer"
             },
+            "affected_directories": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Affected Directories",
+              "type": "array"
+            },
             "harness_coverage": {
               "default": [],
               "items": {

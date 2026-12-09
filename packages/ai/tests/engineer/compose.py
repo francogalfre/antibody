@@ -25,21 +25,22 @@ def test_a_delete_with_content_is_refused_with_the_reason() -> None:
     assert "delete" in message
 
 
-def test_a_json_escaped_string_is_refused_with_the_fix() -> None:
-    message = compose_patch_file("AGENTS.md", PatchAction.CREATE, '"# a\\n\\nb\\n"', "Covers.")
+def test_a_json_escaped_string_is_decoded() -> None:
+    change = compose_patch_file("AGENTS.md", PatchAction.CREATE, '"# a\\n\\nb\\n"', "Covers.")
 
-    assert isinstance(message, str)
-    assert "JSON-escaped" in message
-
-
-def test_a_stray_leading_quote_is_refused() -> None:
-    message = compose_patch_file("AGENTS.md", PatchAction.CREATE, '"Read the rules.', "Covers.")
-
-    assert isinstance(message, str)
-    assert "quoted" in message
+    assert isinstance(change, PatchFile)
+    assert change.content == "# a\n\nb\n"
 
 
-def test_text_that_quotes_a_word_is_accepted() -> None:
+def test_a_stray_leading_quote_is_removed() -> None:
+    change = compose_patch_file("AGENTS.md", PatchAction.CREATE, '"Read the rules.', "Covers.")
+
+    assert isinstance(change, PatchFile)
+    assert change.content == "Read the rules."
+
+
+def test_text_that_quotes_a_word_is_kept() -> None:
     change = compose_patch_file("AGENTS.md", PatchAction.CREATE, 'Say "yes" always.', "Covers.")
 
     assert isinstance(change, PatchFile)
+    assert change.content == 'Say "yes" always.'

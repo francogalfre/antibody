@@ -8,7 +8,6 @@ import { Select } from "@antibody/ui/select";
 import { Field } from "@/app/(dashboard)/components/field";
 import { FormMessage } from "@/app/(dashboard)/components/message";
 import { INITIAL_FORM_STATE } from "@/lib/forms/state";
-import { buildScheduleCron } from "@/lib/schedule/cron";
 import { describeSchedule } from "@/lib/schedule/describe";
 import { submitSchedule } from "@/lib/schedule/actions";
 import { scheduleKindSchema, WEEKDAY_NAMES } from "@/lib/schedule/schema";
@@ -36,7 +35,6 @@ export function ScheduleForm({ owner, name, schedule }: ScheduleFormProperties) 
   const [state, action, isPending] = useActionState(submitSchedule, INITIAL_FORM_STATE);
   const [draft, setDraft] = useState(schedule);
 
-  const cron = buildScheduleCron(draft);
   const isWeekly = draft.kind === "weekly";
 
   return (
@@ -67,14 +65,8 @@ export function ScheduleForm({ owner, name, schedule }: ScheduleFormProperties) 
       </div>
       <div className="grid gap-1 rounded-control border border-line px-4 py-3 text-[14px]">
         <p className="text-bone">{describeSchedule(draft)}</p>
-        {cron ? (
-          <p className="text-muted">
-            Cron: <code className="font-mono text-bone">{cron}</code>
-          </p>
-        ) : null}
         <p className="text-[13px] text-muted">
-          To change when the Action runs, set the same value in{" "}
-          <code className="font-mono">.github/workflows/antibody.yml</code>.
+          The workflow checks this schedule every day at 06:00 UTC and runs only when it matches.
         </p>
       </div>
       <FormMessage state={state} />

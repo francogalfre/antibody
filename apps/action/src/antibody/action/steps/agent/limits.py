@@ -16,7 +16,3 @@ REJECTED_TOPIC_REASON = "A pull request on this topic was closed without a merge
 MAXIMUM_REPOSITORY_PATHS = 20_000
 FAILING_CHECKS_PER_CASE_MAX_COUNT = 2
 SEVERITY_WEIGHTS: dict[Severity, int] = {Severity.LOW: 1, Severity.MEDIUM: 2, Severity.HIGH: 3}
-VACCINE_FIRST_REASON = (
-    "The repository is not vaccinated yet, so this run built the initial vaccine. "
-    "This group waits for the next run."
-)

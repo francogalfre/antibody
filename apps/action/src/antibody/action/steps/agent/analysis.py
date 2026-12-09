@@ -2,7 +2,7 @@ import structlog
 
 from antibody.action.steps.agent.enrich import enrich_groups
 from antibody.action.steps.agent.interpret import interpret_pending_findings
-from antibody.action.steps.agent.limits import REJECTED_TOPIC_REASON, VACCINE_FIRST_REASON
+from antibody.action.steps.agent.limits import REJECTED_TOPIC_REASON
 from antibody.action.steps.agent.rank import select_strongest_groups
 from antibody.action.steps.agent.schema import Analysis, AnalysisRequest
 from antibody.ai.memory.rejected.check import was_topic_rejected
@@ -69,25 +69,6 @@ def describe_noise_groups(noise: tuple[Group, ...]) -> tuple[GroupOutcome, ...]:
     )
 
 
-def describe_groups_waiting_for_vaccine(
-    request: AnalysisRequest, chosen: tuple[Group, ...]
-) -> tuple[GroupOutcome, ...]:
-    """Say why the chosen groups are not worked on when the run builds the initial vaccine."""
-    if request.inputs.state.is_vaccinated or not chosen:
-        return ()
-
-    logger.warning("analysis.groups_wait_for_vaccine", group_count=len(chosen))
-
-    return tuple(
-        GroupOutcome(
-            group_fingerprint=group.fingerprint,
-            kind=GroupOutcomeKind.DROPPED,
-            reasons=(VACCINE_FIRST_REASON,),
-        )
-        for group in chosen
-    )
-
-
 def count_open_slots(request: AnalysisRequest) -> int:
     """Count how many more pull requests this run may open."""
     limit = request.inputs.configuration.maximum_open_pull_requests
@@ -112,7 +93,6 @@ async def analyze_findings(request: AnalysisRequest) -> Analysis:
 
     skipped = (
         *describe_noise_groups(split.noise),
-        *describe_groups_waiting_for_vaccine(request, chosen),
         *(
             describe_skipped_group(request, group, is_rejected=group.fingerprint in rejected)
             for group in groups

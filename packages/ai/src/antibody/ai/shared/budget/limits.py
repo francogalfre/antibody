@@ -1,7 +1,7 @@
 from antibody.ai.shared.models.enums import AgentRole
 
 REQUEST_LIMIT_PER_ROLE: dict[AgentRole, int] = {
-    AgentRole.READER: 3,
+    AgentRole.READER: 1,
     AgentRole.ENGINEER: 24,
     AgentRole.REVIEWER: 3,
     AgentRole.JUDGE: 3,

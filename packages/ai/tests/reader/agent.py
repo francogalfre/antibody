@@ -56,7 +56,7 @@ async def test_findings_are_labeled_in_batches_and_keep_their_order(
     assert len(received) == 2
 
 
-async def test_labels_for_the_wrong_findings_are_sent_back(
+async def test_labels_for_the_wrong_findings_leave_the_batch_unlabeled_in_one_request(
     make_finding: Callable[[str], Finding], build_scripted_model: BuildScriptedModel
 ) -> None:
     findings = [make_finding("finding-1")]
@@ -65,8 +65,8 @@ async def test_labels_for_the_wrong_findings_are_sent_back(
 
     labeled = await interpret_findings(build_request(model, findings))
 
-    assert labeled[0].interpretation == INTERPRETATION
-    assert len(received) == 2
+    assert labeled[0].interpretation is None
+    assert len(received) == 1
 
 
 async def test_a_failing_reader_never_drops_a_finding(

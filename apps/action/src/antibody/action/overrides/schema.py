@@ -11,7 +11,7 @@ from antibody.contracts.configuration.defaults import (
     MAXIMUM_BUDGET_IN_DOLLARS_PER_RUN,
     MINIMUM_BUDGET_IN_DOLLARS_PER_RUN,
 )
-from antibody.contracts.configuration.enums import ModelPreset, ModelProvider
+from antibody.contracts.configuration.enums import ModelProvider
 
 
 class EnvironmentOverrides(BaseModel):
@@ -20,7 +20,8 @@ class EnvironmentOverrides(BaseModel):
     )
 
     model_provider: ModelProvider | None = Field(default=None, alias="ANTIBODY_MODEL_PROVIDER")
-    model_preset: ModelPreset | None = Field(default=None, alias="ANTIBODY_MODEL_PRESET")
+    model_preset: str | None = Field(default=None, alias="ANTIBODY_MODEL_PRESET")
+    model_plans: str | None = Field(default=None, alias="ANTIBODY_MODEL_PLANS")
     reader_model: str | None = Field(default=None, alias="ANTIBODY_READER_MODEL")
     engineer_model: str | None = Field(default=None, alias="ANTIBODY_ENGINEER_MODEL")
     light_engineer_model: str | None = Field(default=None, alias="ANTIBODY_LIGHT_ENGINEER_MODEL")
@@ -36,6 +37,7 @@ class EnvironmentOverrides(BaseModel):
     @field_validator(
         "model_provider",
         "model_preset",
+        "model_plans",
         "budget_in_dollars_per_run",
         "reader_model",
         "engineer_model",

@@ -14,6 +14,10 @@ PATCH_FULL_REASON = "The patch reached its limit of files or lines. What does no
 INVALID_CHANGE_REASON = "The change is not valid: {details}"
 REPORT_ONLY_NOTE = "{path}: {reason}"
 NOTHING_STAGED_MESSAGE = "Nothing is staged. Stage files with write_harness_file or decline."
+TOO_MANY_TOOL_CALLS_MESSAGE = (
+    "This response asked for {requested} tool calls. A response may ask for at most {maximum}. "
+    "Send fewer calls in the next response."
+)
 UNKNOWN_EVIDENCE_MESSAGE = "These cite evidence that is not in the case file: {unknown}."
 INVALID_PATCH_MESSAGE = "The patch is not valid: {details}"
 MEMORY_WHOLE_WRITE_REASON = (

@@ -12,11 +12,11 @@ from pydantic_ai.messages import (
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pydantic_ai.models.test import TestModel
 
+from antibody.ai.engineer.limits import TOOL_CALLS_PER_RESPONSE_MAX_COUNT, TOOL_RETRIES_MAX_COUNT
 from antibody.ai.engineer.schema import NoChangeReason, Submission
 from antibody.ai.engineer.testing.texts import SAMPLE_REASONING, SAMPLE_SUMMARY
 from antibody.ai.reviewer.messages import REVIEW_RETRY_NUDGE
 from antibody.ai.reviewer.schema import ReviewVerdict
-from antibody.ai.shared.budget.limits import TOOL_CALL_LIMIT_PER_ROLE
 from antibody.ai.shared.budget.schema import SequentialBudget
 from antibody.ai.shared.cause.messages import IGNORED_INSTRUCTION_REASON
 from antibody.ai.shared.loop.limits import MAXIMUM_REVISIONS_PER_CASE
@@ -27,7 +27,6 @@ from antibody.ai.shared.loop.reasons import (
 )
 from antibody.ai.shared.loop.run import handle_case_file
 from antibody.ai.shared.loop.schema import BudgetExceeded, CaseRunInput, PatchDropped, PatchReady
-from antibody.ai.shared.models.enums import AgentRole
 from antibody.contracts.group.enums import FailureCause
 from antibody.contracts.harness.enums import RiskTier
 from antibody.contracts.patch.enums import GuardrailRung, PatchAction
@@ -328,16 +327,14 @@ async def test_a_forbidden_path_is_dropped_before_the_reviewer_is_asked(
     assert reviewer_received == []
 
 
-async def test_a_flood_of_tool_calls_in_one_response_ends_the_case(
+async def test_a_flood_of_tool_calls_in_one_response_is_refused_and_the_case_ends(
     make_run_input: MakeRunInput,
 ) -> None:
-    calls_per_response = TOOL_CALL_LIMIT_PER_ROLE[AgentRole.ENGINEER] + 10
+    calls_per_response = TOOL_CALLS_PER_RESPONSE_MAX_COUNT + 1
     received: list[list[ModelMessage]] = []
-    tool_counts: list[int] = []
 
-    def flood(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+    def flood(messages: list[ModelMessage], _info: AgentInfo) -> ModelResponse:
         received.append(messages)
-        tool_counts.append(len(info.function_tools))
 
         return ModelResponse(
             parts=[ToolCallPart("list_harness", {}) for _ in range(calls_per_response)]
@@ -349,8 +346,7 @@ async def test_a_flood_of_tool_calls_in_one_response_ends_the_case(
     outcome = await handle_case_file(make_run_input(engineer, reviewer, 10.0))
 
     assert isinstance(outcome, PatchDropped)
-    assert len(received) == 1
-    assert tool_counts[0] > 0
+    assert len(received) == TOOL_RETRIES_MAX_COUNT + 1
 
 
 async def test_an_unaffordable_review_drops_the_finished_patch_and_keeps_it_for_inspection(

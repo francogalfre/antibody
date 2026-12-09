@@ -6,9 +6,20 @@ MEMORY_EMPTIED_DROP_REASON = (
     "The patch deletes or empties memory sections that have lines. "
     "Edit memory one section at a time and keep what is there."
 )
-TIME_EXPIRED_REASON = "The time limit of the run passed before the engineer finished."
+TIME_EXPIRED_REASON = "time limit reached"
 TIME_EXPIRED_UNREVIEWED_REASON = (
-    "The time limit of the run passed before the review. The patch was not reviewed."
+    "The time limit reached before the review, so the patch was not reviewed."
+)
+EM_DASH_DROP_REASON = (
+    "A proposed file contains an em dash. Use a comma, a colon, parentheses or two sentences."
+)
+ANTIBODY_DIRECTORY_DROP_REASON = (
+    "The patch writes under .antibody/. Only the memory file may change there, "
+    "and the pipeline writes the rest."
+)
+MISSING_REFERENCE_DROP_REASON = (
+    "The patch mentions paths that exist neither in the repository nor in the patch: {paths}. "
+    "Remove the mention or add the file to the patch."
 )
 UNREVISABLE_REASONS = frozenset(
     {

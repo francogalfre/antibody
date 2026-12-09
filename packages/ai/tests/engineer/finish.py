@@ -4,7 +4,10 @@ from pydantic_ai.tools import ToolDefinition
 from pydantic_ai.usage import RunUsage, UsageLimits
 
 from antibody.ai.engineer.finish import FinalAnswerGuard
-from antibody.ai.engineer.limits import READ_TOOL_CALLS_MAX_COUNT
+from antibody.ai.engineer.limits import (
+    FIRST_PASS_READ_TOOL_CALLS_MAX_COUNT,
+    READ_TOOL_CALLS_MAX_COUNT,
+)
 from antibody.ai.engineer.schema import EngineerDependencies
 
 TOOLS = [ToolDefinition(name=name) for name in ("read_file", "write_harness_file", "run_check")]
@@ -37,6 +40,22 @@ async def test_read_tools_disappear_after_the_read_allowance(
     dependencies: EngineerDependencies,
 ) -> None:
     names = await prepare_names(dependencies, requests=8, tool_calls=READ_TOOL_CALLS_MAX_COUNT)
+
+    assert names == ["write_harness_file", "run_check"]
+
+
+async def test_the_first_pass_stops_reading_after_three_calls(
+    dependencies: EngineerDependencies,
+) -> None:
+    guard = FinalAnswerGuard(
+        UsageLimits(request_limit=24, tool_calls_limit=20),
+        FIRST_PASS_READ_TOOL_CALLS_MAX_COUNT,
+    )
+    context = build_context(
+        dependencies, requests=2, tool_calls=FIRST_PASS_READ_TOOL_CALLS_MAX_COUNT
+    )
+
+    names = [tool.name for tool in await guard.prepare_tools(context, TOOLS)]
 
     assert names == ["write_harness_file", "run_check"]
 

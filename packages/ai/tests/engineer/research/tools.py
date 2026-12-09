@@ -6,6 +6,7 @@ from pydantic_ai.messages import ModelMessage, ModelRequest, ToolReturnPart
 from pydantic_ai.models.function import FunctionModel
 
 from antibody.ai.engineer.agent import build_engineer
+from antibody.ai.engineer.limits import READ_TOOL_CALLS_MAX_COUNT
 from antibody.ai.engineer.research.fake import FakeDocumentationClient, FakeRegistryClient
 from antibody.ai.engineer.research.limits import (
     DOCUMENTATION_MAX_CHARACTERS,
@@ -55,7 +56,9 @@ async def run_steps(
     model, received = build_scripted_model([*steps, decline_step()])
     engineer = ModelAssignment(model=model, prices=ModelPrices(1.0, 1.0))
 
-    await build_engineer(engineer).run("go", deps=dependencies)
+    await build_engineer(engineer, read_tool_calls_max_count=READ_TOOL_CALLS_MAX_COUNT).run(
+        "go", deps=dependencies
+    )
 
     return collect_tool_returns(received[-1])
 

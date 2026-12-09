@@ -73,7 +73,7 @@ async def review_with_language_model(request: ReviewRequest) -> ReviewVerdict:
         BudgetExhaustedError: When the budget is gone before or during the review.
         ModelBehaviorError: When the reviewer cannot produce a valid verdict twice.
     """
-    prompt = render_review_request(request.case_file, request.patch)
+    prompt = render_review_request(request.case_file, request.patch, request.cited_files)
 
     try:
         return await run_language_review(request, prompt)

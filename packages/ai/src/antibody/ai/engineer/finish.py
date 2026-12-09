@@ -18,9 +18,14 @@ logger = structlog.get_logger()
 
 
 class FinalAnswerGuard(AbstractCapability[EngineerDependencies]):
-    def __init__(self, usage_limits: UsageLimits | None) -> None:
+    def __init__(
+        self,
+        usage_limits: UsageLimits | None,
+        read_tool_calls_max_count: int = READ_TOOL_CALLS_MAX_COUNT,
+    ) -> None:
         self.request_limit = usage_limits.request_limit if usage_limits else None
         self.tool_calls_limit = usage_limits.tool_calls_limit if usage_limits else None
+        self.read_tool_calls_max_count = read_tool_calls_max_count
 
     def is_final_answer_due(self, ctx: RunContext[EngineerDependencies]) -> bool:
         """Tell whether the run is close enough to its limits that only an answer is left."""
@@ -49,7 +54,7 @@ class FinalAnswerGuard(AbstractCapability[EngineerDependencies]):
             logger.info("engineer.final_answer_forced", tool_calls=ctx.usage.tool_calls)
             return []
 
-        if ctx.usage.tool_calls >= READ_TOOL_CALLS_MAX_COUNT:
+        if ctx.usage.tool_calls >= self.read_tool_calls_max_count:
             return [tool for tool in tool_defs if tool.name not in READ_TOOL_NAMES]
 
         return tool_defs

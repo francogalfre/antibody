@@ -2,9 +2,17 @@ from antibody.ai.engineer.change import find_change_problem
 from antibody.ai.engineer.paths import MEMORY_PATH
 from antibody.ai.engineer.schema import PathPolicy
 from antibody.ai.shared.cause.check import find_cause_contradiction
+from antibody.ai.shared.loop.directory import is_antibody_directory_write
 from antibody.ai.shared.loop.memory import find_memory_damage
-from antibody.ai.shared.loop.reasons import FORBIDDEN_PATH_DROP_REASON, TIER_MISMATCH_DROP_REASON
+from antibody.ai.shared.loop.missing import find_missing_reference_reason
+from antibody.ai.shared.loop.reasons import (
+    ANTIBODY_DIRECTORY_DROP_REASON,
+    EM_DASH_DROP_REASON,
+    FORBIDDEN_PATH_DROP_REASON,
+    TIER_MISMATCH_DROP_REASON,
+)
 from antibody.ai.shared.loop.schema import CaseOutcome, CaseRunInput, PatchDropped, PatchReady
+from antibody.ai.shared.safety.dash import contains_em_dash
 from antibody.ai.shared.syntax.check import find_syntax_problems
 from antibody.contracts.harness.enums import RiskTier
 from antibody.contracts.patch.schema import Patch
@@ -100,8 +108,40 @@ def find_meaning_problem(run_input: CaseRunInput, patch: Patch) -> str | None:
     return memory_damage or find_cause_contradiction(patch.failure_cause, patch.rung)
 
 
+def find_structure_problem(run_input: CaseRunInput, patch: Patch) -> str | None:
+    """Find the first problem with where the patch writes and what it changes in the files.
+
+    Args:
+        run_input: The case run wiring.
+        patch: The patch to check.
+
+    Returns:
+        A fixed sentence, or None when the paths, the files and the tier are allowed.
+    """
+    path_policy = run_input.dependencies.path_policy
+
+    if not are_all_paths_publishable(path_policy, patch):
+        return FORBIDDEN_PATH_DROP_REASON
+
+    if is_antibody_directory_write(patch):
+        return ANTIBODY_DIRECTORY_DROP_REASON
+
+    if any(contains_em_dash(file.content or "") for file in patch.files):
+        return EM_DASH_DROP_REASON
+
+    file_refusal = find_content_refusal(path_policy, patch) or find_change_refusal(run_input, patch)
+
+    if file_refusal is not None:
+        return file_refusal
+
+    if not is_patch_tier_correct(path_policy, patch):
+        return TIER_MISMATCH_DROP_REASON
+
+    return None
+
+
 def recheck_patch(run_input: CaseRunInput, patch: Patch) -> CaseOutcome:
-    """Check a patch against the allowlist, its tier, the memory, its failure cause and its syntax.
+    """Check a patch against the allowlist, its paths, the memory, its failure cause and its syntax.
 
     No repository code runs here.
 
@@ -112,18 +152,17 @@ def recheck_patch(run_input: CaseRunInput, patch: Patch) -> CaseOutcome:
     Returns:
         The ready patch, or a drop with fixed sentences the engineer can act on.
     """
-    path_policy = run_input.dependencies.path_policy
+    structure_problem = find_structure_problem(run_input, patch)
 
-    if not are_all_paths_publishable(path_policy, patch):
-        return PatchDropped(reasons=(FORBIDDEN_PATH_DROP_REASON,))
+    if structure_problem is not None:
+        return PatchDropped(reasons=(structure_problem,))
 
-    file_refusal = find_content_refusal(path_policy, patch) or find_change_refusal(run_input, patch)
+    missing_reference_reason = find_missing_reference_reason(
+        run_input.dependencies.repository_reader, patch
+    )
 
-    if file_refusal is not None:
-        return PatchDropped(reasons=(file_refusal,))
-
-    if not is_patch_tier_correct(path_policy, patch):
-        return PatchDropped(reasons=(TIER_MISMATCH_DROP_REASON,))
+    if missing_reference_reason is not None:
+        return PatchDropped(reasons=(missing_reference_reason,))
 
     meaning_problem = find_meaning_problem(run_input, patch)
 

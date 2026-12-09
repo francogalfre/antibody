@@ -42,3 +42,12 @@ async def test_comment_author_type_and_association_are_kept() -> None:
     assert first_comment.author is not None
     assert first_comment.author.type_name == "Bot"
     assert first_comment.author_association == "NONE"
+
+
+async def test_diff_hunk_of_the_comment_is_kept() -> None:
+    transport = FakeGraphQLTransport([load_page("first.json"), load_page("second.json")])
+
+    pull_requests = await collect_review_threads(transport, "acme/widgets", SINCE)
+
+    first_comment = pull_requests[0].review_threads.nodes[0].comments.nodes[0]
+    assert first_comment.diff_hunk == "@@ -1,3 +1,4 @@\n+average = total / len(items)"

@@ -1,7 +1,7 @@
 from antibody.contracts.finding.enums import FindingSource
 
 EMBEDDING_MODEL_NAME = "BAAI/bge-small-en-v1.5"
-COSINE_DISTANCE_THRESHOLD = 0.30
+DISTANCE_THRESHOLD = 0.35
 MINIMUM_VECTORS_TO_CLUSTER = 2
 MAXIMUM_FINDINGS_TO_GROUP = 400
 LABEL_MAXIMUM_LENGTH_IN_CHARACTERS = 80
@@ -27,3 +27,7 @@ ENVIRONMENT_NOISE_REASON = (
     "Appears on most pull requests, so it is a runner or environment problem, not a coding "
     "agent mistake."
 )
+WORD_OVERLAP_BONUS = 0.12
+SAME_FOLDER_BONUS = 0.02
+MINIMUM_WORD_LENGTH_IN_CHARACTERS = 3
+WORD_STEM_LENGTH_IN_CHARACTERS = 5

@@ -44,3 +44,34 @@ def test_nothing_is_embedded_without_groups_or_text() -> None:
     assert attach_harness_coverage((), files, embedder) == ()
     assert attach_harness_coverage((build_group((1, 2)),), (), embedder)[0].harness_coverage == ()
     assert embedder.calls == 0
+
+
+def test_skill_references_never_cover_a_rule() -> None:
+    files = (
+        build_file(
+            ".agents/skills/building-pydantic-ai-agents/references/ARCHITECTURE.md",
+            HarnessFileKind.AGENTS_INSTRUCTIONS,
+            RULE_TEXT,
+        ),
+        build_file(".agents/skills/vendor/SKILL.md", HarnessFileKind.SKILL, RULE_TEXT),
+    )
+
+    (group,) = attach_harness_coverage((build_group((1, 2)),), files, KeywordEmbedder())
+
+    assert group.harness_coverage == ()
+
+
+def test_instruction_rule_hook_and_lint_files_still_cover() -> None:
+    kinds = (
+        HarnessFileKind.CLAUDE_RULE,
+        HarnessFileKind.CURSOR_RULE,
+        HarnessFileKind.GIT_HOOK,
+        HarnessFileKind.LINT_CONFIGURATION,
+    )
+    files = tuple(
+        build_file(f"file{index}.md", kind, RULE_TEXT) for index, kind in enumerate(kinds)
+    )
+
+    (group,) = attach_harness_coverage((build_group((1, 2)),), files, KeywordEmbedder())
+
+    assert len(group.harness_coverage) == 3

@@ -30,6 +30,7 @@ def build_thread_candidate(pull_request_number: int, thread: ReviewThread) -> Ca
         is_bot_author=is_actor_a_bot(root.author),
         author_association=root.author_association,
         body=root.body,
+        diff_hunk=root.diff_hunk,
         path=thread.path,
         line=thread.line,
         url=root.url,

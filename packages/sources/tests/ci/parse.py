@@ -39,7 +39,7 @@ def test_check_without_annotations_uses_its_summary() -> None:
     _, path, line, body = load_findings()[1]
 
     assert (path, line) == (None, None)
-    assert body == "The job exceeded the maximum execution time of 30 minutes."
+    assert body == "The job exceeded the maximum execution time of 30 minutes.\nJob: build"
 
 
 def test_finding_origin_and_source_are_ci() -> None:

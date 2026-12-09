@@ -6,6 +6,11 @@ from antibody.github.collect.schema import (
 )
 from antibody.sources.candidate.limits import LOG_EXCERPT_MAXIMUM_LENGTH_IN_CHARACTERS
 from antibody.sources.candidate.schema import Candidate
+from antibody.sources.ci.describe import (
+    build_failure_context,
+    describe_annotation,
+    is_generic_exit_code,
+)
 from antibody.sources.ci.noise import is_environment_noise, should_keep_annotation
 
 CHECK_ASSOCIATION = "NONE"
@@ -23,23 +28,6 @@ def build_log_excerpt(check_run: CheckRun) -> str:
     return (check_run.text or "")[:LOG_EXCERPT_MAXIMUM_LENGTH_IN_CHARACTERS]
 
 
-def build_annotation_body(annotation: CheckAnnotation, check_run: CheckRun) -> str:
-    """Join an annotation message with the log excerpt of its check run.
-
-    Args:
-        annotation: One annotation of the check run.
-        check_run: The failed check run.
-
-    Returns:
-        The text that describes the failure.
-    """
-    title = f"{annotation.title}: " if annotation.title else ""
-    excerpt = build_log_excerpt(check_run)
-    suffix = f"\n\n{excerpt}" if excerpt else ""
-
-    return f"{title}{annotation.message}{suffix}"
-
-
 def describe_summary(check_run: CheckRun) -> tuple[tuple[str, str | None, int | None], ...]:
     """Describe a check run from its summary when no annotation is usable.
 
@@ -54,7 +42,24 @@ def describe_summary(check_run: CheckRun) -> tuple[tuple[str, str | None, int | 
     if not summary or is_environment_noise(summary, None):
         return ()
 
-    return ((summary, None, None),)
+    return ((f"{summary}\n{build_failure_context(check_run)}", None, None),)
+
+
+def locate_annotation(annotation: CheckAnnotation) -> tuple[str | None, int | None]:
+    """Give the path and line of an annotation, unless it only points at the workflow folder.
+
+    Args:
+        annotation: One annotation of the check run.
+
+    Returns:
+        The path and line, or none for both when the annotation is the generic exit code.
+    """
+    if is_generic_exit_code(annotation):
+        return None, None
+
+    line = annotation.location.start.line if annotation.location else None
+
+    return annotation.path, line
 
 
 def list_failure_descriptions(
@@ -78,13 +83,14 @@ def list_failure_descriptions(
     if not annotations:
         return describe_summary(check_run)
 
+    descriptions = (
+        (describe_annotation(annotation, check_run), annotation) for annotation in annotations
+    )
+
     return tuple(
-        (
-            build_annotation_body(annotation, check_run),
-            annotation.path,
-            annotation.location.start.line if annotation.location else None,
-        )
-        for annotation in annotations
+        (body, *locate_annotation(annotation))
+        for body, annotation in descriptions
+        if body is not None
     )
 
 

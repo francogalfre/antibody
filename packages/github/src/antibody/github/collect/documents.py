@@ -18,11 +18,13 @@ query($owner: String!, $name: String!, $cursor: String, $pageSize: Int!) {
 
 COMMENT_FIELDS = "id author { login __typename } authorAssociation body createdAt url"
 
+THREAD_COMMENT_FIELDS = f"{COMMENT_FIELDS} diffHunk"
+
 THREADS_SELECTION = f"""
 reviewThreads(first: 50) {{
   nodes {{
     id isResolved isOutdated path line
-    comments(first: 20) {{ nodes {{ {COMMENT_FIELDS} }} }}
+    comments(first: 20) {{ nodes {{ {THREAD_COMMENT_FIELDS} }} }}
   }}
 }}
 """
@@ -45,11 +47,15 @@ commits(last: 1) {
     commit {
       checkSuites(first: 10) {
         nodes {
+          workflowRun { workflow { name } }
           checkRuns(first: 20, filterBy: {conclusions: [FAILURE, TIMED_OUT, STARTUP_FAILURE]}) {
             nodes {
               id name conclusion detailsUrl summary text completedAt
+              steps(first: 30) { nodes { name number conclusion } }
               annotations(first: 20) {
-                nodes { path message title annotationLevel location { start { line } } }
+                nodes {
+                  path message title annotationLevel rawDetails location { start { line } }
+                }
               }
             }
           }

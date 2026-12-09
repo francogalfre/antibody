@@ -1,4 +1,5 @@
 from antibody.contracts.finding.schema import Finding
+from antibody.sources.evidence.excerpt import strip_code_excerpt
 
 
 def select_embedding_text(finding: Finding) -> str:
@@ -13,4 +14,4 @@ def select_embedding_text(finding: Finding) -> str:
     if finding.interpretation is not None:
         return finding.interpretation.problem
 
-    return finding.body
+    return strip_code_excerpt(finding.body)

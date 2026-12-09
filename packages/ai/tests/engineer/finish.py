@@ -1,5 +1,6 @@
 from pydantic_ai import RunContext
 from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
+from pydantic_ai.models import ModelRequestContext, ModelRequestParameters
 from pydantic_ai.models.test import TestModel
 from pydantic_ai.tools import ToolDefinition
 from pydantic_ai.usage import RunUsage, UsageLimits
@@ -92,17 +93,25 @@ async def test_the_load_tool_disappears_after_two_playbook_loads(
     dependencies: EngineerDependencies,
 ) -> None:
     guard = FinalAnswerGuard(UsageLimits(request_limit=24, tool_calls_limit=20))
-    tools = [ToolDefinition(name=name) for name in ("read_file", LOAD_CAPABILITY_TOOL_NAME)]
+    offered_counts: list[int] = []
 
-    for load_count, expected in (
-        (CAPABILITY_LOADS_MAX_COUNT - 1, 2),
-        (CAPABILITY_LOADS_MAX_COUNT, 1),
-    ):
+    for load_count in (CAPABILITY_LOADS_MAX_COUNT - 1, CAPABILITY_LOADS_MAX_COUNT):
         context = build_context(
             dependencies,
             requests=3,
             tool_calls=load_count,
             messages=build_load_messages(load_count),
         )
+        parameters = ModelRequestParameters(
+            function_tools=[
+                ToolDefinition(name=name) for name in ("read_file", LOAD_CAPABILITY_TOOL_NAME)
+            ]
+        )
+        request_context = ModelRequestContext(
+            model=TestModel(), messages=[], model_settings=None, model_request_parameters=parameters
+        )
 
-        assert len(await guard.prepare_tools(context, tools)) == expected
+        result = await guard.before_model_request(context, request_context)
+        offered_counts.append(len(result.model_request_parameters.function_tools))
+
+    assert offered_counts == [2, 1]

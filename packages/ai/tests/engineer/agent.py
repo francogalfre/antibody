@@ -39,7 +39,7 @@ def build_assignment(model: FunctionModel) -> ModelAssignment:
 
 def write_step(path: str) -> Step:
     change = PatchFile(
-        path=path, action=PatchAction.REPLACE, content="Use type hints.", reason="Covers api."
+        path=path, action=PatchAction.CREATE, content="Use type hints.", reason="Covers api."
     )
 
     return ("write_harness_file", change.model_dump(mode="json"))

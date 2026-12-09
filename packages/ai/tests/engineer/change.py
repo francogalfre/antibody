@@ -25,7 +25,19 @@ def test_dropping_most_lines_of_a_long_file_is_a_whole_rewrite() -> None:
 
 
 def test_a_new_file_is_never_a_problem() -> None:
-    assert find_change_problem(None, build_replace("anything")) is None
+    new_file = PatchFile(path="a.md", action=PatchAction.CREATE, content="x", reason="Test.")
+
+    assert find_change_problem(None, new_file) is None
+
+
+def test_replacing_or_deleting_a_missing_file_is_refused_with_the_fix() -> None:
+    delete = PatchFile(path="gone.md", action=PatchAction.DELETE, content=None, reason="Test.")
+
+    for change in (build_replace("anything"), delete):
+        problem = find_change_problem(None, change)
+
+        assert problem is not None
+        assert "no file exists there" in problem
 
 
 def test_a_short_file_may_be_replaced() -> None:

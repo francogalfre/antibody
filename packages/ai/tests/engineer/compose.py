@@ -23,3 +23,10 @@ def test_a_delete_with_content_is_refused_with_the_reason() -> None:
 
     assert isinstance(message, str)
     assert "delete" in message
+
+
+def test_a_json_escaped_string_is_refused_with_the_fix() -> None:
+    message = compose_patch_file("AGENTS.md", PatchAction.CREATE, '"# a\\n\\nb\\n"', "Covers.")
+
+    assert isinstance(message, str)
+    assert "JSON-escaped" in message

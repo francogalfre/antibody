@@ -1,8 +1,25 @@
 from pydantic import ValidationError
 
-from antibody.ai.engineer.messages import INVALID_FILE_ARGUMENTS_MESSAGE
+from antibody.ai.engineer.messages import ESCAPED_CONTENT_MESSAGE, INVALID_FILE_ARGUMENTS_MESSAGE
 from antibody.contracts.patch.enums import PatchAction
 from antibody.contracts.patch.schema import PatchFile
+
+
+def is_escaped_content(content: str) -> bool:
+    """Tell whether file text arrived as a quoted string with escaped line breaks.
+
+    Args:
+        content: The proposed file text.
+
+    Returns:
+        True when it is wrapped in quotes, holds a literal backslash-n and no real line break.
+    """
+    return (
+        content.startswith('"')
+        and content.endswith('"')
+        and "\\n" in content
+        and "\n" not in content
+    )
 
 
 def compose_patch_file(
@@ -19,6 +36,9 @@ def compose_patch_file(
     Returns:
         The file change, or one sentence saying exactly what is wrong with the arguments.
     """
+    if content is not None and is_escaped_content(content):
+        return INVALID_FILE_ARGUMENTS_MESSAGE.format(details=ESCAPED_CONTENT_MESSAGE)
+
     try:
         return PatchFile(path=path, action=action, content=content, reason=reason)
 

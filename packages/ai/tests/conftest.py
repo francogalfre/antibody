@@ -217,7 +217,9 @@ def dependencies(case_file: CaseFile) -> EngineerDependencies:
         path_policy=FakePathPolicy(),
         memory_store=FakeMemoryStore(),
         harness_catalog=FakeHarnessCatalog(),
-        repository_reader=FakeRepositoryReader({"src/api/users.py": "def get(id): ..."}),
+        repository_reader=FakeRepositoryReader(
+            {"src/api/users.py": "def get(id): ...", "AGENTS.md": "# Existing instructions\n"}
+        ),
         check_runner=FakeCheckRunner(),
     )
 

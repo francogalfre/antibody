@@ -1,9 +1,11 @@
+from dataclasses import replace
 from typing import override
 
 import structlog
 from pydantic_ai import RunContext
 from pydantic_ai.capabilities import AbstractCapability
 from pydantic_ai.messages import ModelResponse, ToolCallPart
+from pydantic_ai.models import ModelRequestContext
 from pydantic_ai.tools import ToolDefinition
 from pydantic_ai.usage import UsageLimits
 
@@ -54,6 +56,27 @@ class FinalAnswerGuard(AbstractCapability[EngineerDependencies]):
         )
 
     @override
+    async def before_model_request(
+        self, ctx: RunContext[EngineerDependencies], request_context: ModelRequestContext
+    ) -> ModelRequestContext:
+        """Take the load tool away after two playbook loads, so the model starts writing.
+
+        The load tool is added after prepare_tools runs, so it can only be removed here.
+        """
+        if self.count_capability_loads(ctx) < CAPABILITY_LOADS_MAX_COUNT:
+            return request_context
+
+        parameters = request_context.model_request_parameters
+        function_tools = [
+            tool for tool in parameters.function_tools if tool.name != LOAD_CAPABILITY_TOOL_NAME
+        ]
+
+        return replace(
+            request_context,
+            model_request_parameters=replace(parameters, function_tools=function_tools),
+        )
+
+    @override
     async def prepare_tools(
         self, ctx: RunContext[EngineerDependencies], tool_defs: list[ToolDefinition]
     ) -> list[ToolDefinition]:
@@ -61,8 +84,7 @@ class FinalAnswerGuard(AbstractCapability[EngineerDependencies]):
 
         Past the read allowance the read tools disappear, so the model writes and submits.
         Near the request or tool call limit every function tool disappears, so the model must
-        submit or decline instead of being dropped by the limit. After two playbook loads the
-        load tool disappears, so the model stops loading and starts writing.
+        submit or decline instead of being dropped by the limit.
         """
         if self.is_final_answer_due(ctx):
             logger.info("engineer.final_answer_forced", tool_calls=ctx.usage.tool_calls)
@@ -70,8 +92,5 @@ class FinalAnswerGuard(AbstractCapability[EngineerDependencies]):
 
         if ctx.usage.tool_calls >= self.read_tool_calls_max_count:
             return [tool for tool in tool_defs if tool.name not in READ_TOOL_NAMES]
-
-        if self.count_capability_loads(ctx) >= CAPABILITY_LOADS_MAX_COUNT:
-            return [tool for tool in tool_defs if tool.name != LOAD_CAPABILITY_TOOL_NAME]
 
         return tool_defs

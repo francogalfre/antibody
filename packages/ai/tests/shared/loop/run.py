@@ -49,7 +49,7 @@ REJECTED: Step = (
 
 
 def write_step(path: str = "AGENTS.md", content: str = "Use hints.") -> Step:
-    change = PatchFile(path=path, action=PatchAction.REPLACE, content=content, reason="Covers api.")
+    change = PatchFile(path=path, action=PatchAction.CREATE, content=content, reason="Covers api.")
 
     return ("write_harness_file", change.model_dump(mode="json"))
 

@@ -68,15 +68,18 @@ with `sgconfig.yml` at the root: `ruleDirs: [rules]`.
 
 ```markdown
 # Commands
+
 - Test one file: `uv run pytest path/to/test.py`
 - Lint: `uv run ruff check .`
 - Types: `uv run pyright`
 
 # Conventions
+
 - Errors go through `app/errors.py`, never raise bare strings
 - `app/legacy/` is live, do not copy its patterns
 
 # Gotchas
+
 - Integration tests need `DATABASE_URL`, see `.env.example`
 ```
 

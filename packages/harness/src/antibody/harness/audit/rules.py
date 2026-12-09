@@ -5,7 +5,7 @@ STRICT_TYPES = AuditRule(
     id="strict_types",
     layer=HarnessLayer.TYPES_AND_STRUCTURE,
     title="Type checking is strict",
-    weight=12,
+    weight=10,
 )
 ENFORCED_BOUNDARIES = AuditRule(
     id="enforced_boundaries",
@@ -17,7 +17,7 @@ LINTER_CONFIGURED = AuditRule(
     id="linter_configured",
     layer=HarnessLayer.LINT_AND_FORMAT,
     title="A linter is configured",
-    weight=12,
+    weight=10,
 )
 FORMATTER_CONFIGURED = AuditRule(
     id="formatter_configured",
@@ -35,13 +35,13 @@ ONE_CHECK_COMMAND = AuditRule(
     id="one_check_command",
     layer=HarnessLayer.VERIFICATION,
     title="One check command exists",
-    weight=8,
+    weight=7,
 )
 TEST_RUNNER_CONFIGURED = AuditRule(
     id="test_runner_configured",
     layer=HarnessLayer.VERIFICATION,
     title="A test runner is configured",
-    weight=8,
+    weight=7,
 )
 GIT_HOOKS_RUN_CHECKS = AuditRule(
     id="git_hooks_run_checks",
@@ -73,6 +73,18 @@ AGENT_ENTRY_POINTS = AuditRule(
     title="Every declared coding agent has its entry points",
     weight=4,
 )
+VERIFY_COMMAND_DOCUMENTED = AuditRule(
+    id="verify_command_documented",
+    layer=HarnessLayer.INSTRUCTIONS,
+    title="The exact verify command is documented for agents",
+    weight=2,
+)
+SCOPED_RULES_EXIST = AuditRule(
+    id="scoped_rules_exist",
+    layer=HarnessLayer.INSTRUCTIONS,
+    title="Path-scoped rules exist when the repository has several areas",
+    weight=2,
+)
 INSTRUCTIONS_ARE_SHORT = AuditRule(
     id="instructions_are_short",
     layer=HarnessLayer.INSTRUCTIONS,
@@ -103,6 +115,12 @@ MEMORY_EXISTS = AuditRule(
     title="The memory file exists",
     weight=2,
 )
+SHARED_MEMORY_REFERENCED = AuditRule(
+    id="shared_memory_referenced",
+    layer=HarnessLayer.MEMORY,
+    title="Agents are pointed to a shared memory or decision log",
+    weight=2,
+)
 
 RULES = (
     STRICT_TYPES,
@@ -117,9 +135,12 @@ RULES = (
     SKILLS_OR_COMMANDS_EXIST,
     INSTRUCTIONS_FOR_EACH_AGENT,
     AGENT_ENTRY_POINTS,
+    VERIFY_COMMAND_DOCUMENTED,
+    SCOPED_RULES_EXIST,
     INSTRUCTIONS_ARE_SHORT,
     PERMISSIONS_CONFIGURED,
     ENVIRONMENT_DOCUMENTED,
     REVIEWER_CONFIGURED,
     MEMORY_EXISTS,
+    SHARED_MEMORY_REFERENCED,
 )

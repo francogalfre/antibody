@@ -1,6 +1,7 @@
 from antibody.contracts.tool.enums import ToolCategory, ToolName
 from antibody.harness.audit.kinds import AGENT_INSTRUCTION_KINDS, INSTRUCTION_KINDS, SKILL_KINDS
 from antibody.harness.audit.limits import EVIDENCE_PATH_LIMIT, INSTRUCTION_LINE_BUDGET
+from antibody.harness.audit.patterns import DOCUMENTED_COMMAND_PATTERN
 from antibody.harness.audit.schema import AuditInput, RuleOutcome
 from antibody.harness.audit.select import build_outcome, select_files, select_tools_in_category
 
@@ -65,4 +66,19 @@ def evaluate_skills_or_commands_exist(audit_input: AuditInput) -> RuleOutcome:
         tuple(file.path for file in files),
         "Repository skills, commands or subagents exist.",
         "No repository skill, command or subagent definition was found.",
+    )
+
+
+def evaluate_verify_command_documented(audit_input: AuditInput) -> RuleOutcome:
+    """Check that an instruction file spells out the command that verifies a change."""
+    files = select_files(audit_input, INSTRUCTION_KINDS)
+    documented_paths = tuple(
+        file.path for file in files if DOCUMENTED_COMMAND_PATTERN.search(file.content)
+    )
+
+    return build_outcome(
+        documented_paths,
+        "An instruction file documents the exact verify command.",
+        "No instruction file names the command that lints, type checks or tests a change."
+        " Agents guess it and push code that fails CI.",
     )

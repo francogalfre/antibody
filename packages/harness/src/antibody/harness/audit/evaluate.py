@@ -12,13 +12,16 @@ from antibody.harness.audit.context import (
     evaluate_memory_exists,
     evaluate_permissions_configured,
     evaluate_reviewer_configured,
+    evaluate_shared_memory_referenced,
 )
 from antibody.harness.audit.instructions import (
     evaluate_instructions_are_short,
     evaluate_instructions_for_each_agent,
     evaluate_skills_or_commands_exist,
+    evaluate_verify_command_documented,
 )
 from antibody.harness.audit.schema import AuditInput, AuditRule, RuleOutcome
+from antibody.harness.audit.scoped import evaluate_scoped_rules_exist
 from antibody.harness.audit.structure import evaluate_structural_rules
 from antibody.harness.audit.tooling import (
     evaluate_enforced_boundaries,
@@ -41,11 +44,14 @@ EVALUATORS: dict[str, Callable[[AuditInput], RuleOutcome]] = {
     rules.SKILLS_OR_COMMANDS_EXIST.id: evaluate_skills_or_commands_exist,
     rules.INSTRUCTIONS_FOR_EACH_AGENT.id: evaluate_instructions_for_each_agent,
     rules.AGENT_ENTRY_POINTS.id: evaluate_agent_entry_points,
+    rules.VERIFY_COMMAND_DOCUMENTED.id: evaluate_verify_command_documented,
+    rules.SCOPED_RULES_EXIST.id: evaluate_scoped_rules_exist,
     rules.INSTRUCTIONS_ARE_SHORT.id: evaluate_instructions_are_short,
     rules.PERMISSIONS_CONFIGURED.id: evaluate_permissions_configured,
     rules.ENVIRONMENT_DOCUMENTED.id: evaluate_environment_documented,
     rules.REVIEWER_CONFIGURED.id: evaluate_reviewer_configured,
     rules.MEMORY_EXISTS.id: evaluate_memory_exists,
+    rules.SHARED_MEMORY_REFERENCED.id: evaluate_shared_memory_referenced,
 }
 
 

@@ -6,20 +6,20 @@ from antibody.contracts.patch.schema import PatchFile
 
 
 def is_escaped_content(content: str) -> bool:
-    """Tell whether file text arrived as a quoted string with escaped line breaks.
+    """Tell whether file text arrived as a quoted string, with or without escaped line breaks.
 
     Args:
         content: The proposed file text.
 
     Returns:
-        True when it is wrapped in quotes, holds a literal backslash-n and no real line break.
+        True when it opens with a quote that nothing closes, or is a quoted single line of
+        literal backslash-n sequences.
     """
-    return (
-        content.startswith('"')
-        and content.endswith('"')
-        and "\\n" in content
-        and "\n" not in content
-    )
+    is_quoted = content.startswith('"') and content.endswith('"')
+    has_escaped_breaks = "\\n" in content and "\n" not in content
+    has_unclosed_quote = content.startswith('"') and content.count('"') % 2 == 1
+
+    return (is_quoted and has_escaped_breaks) or has_unclosed_quote
 
 
 def compose_patch_file(

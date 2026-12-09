@@ -1,5 +1,6 @@
 from pathlib import PurePosixPath
 
+import structlog
 from pydantic_ai import RunContext
 
 from antibody.ai.engineer.compose import compose_patch_file
@@ -9,6 +10,8 @@ from antibody.ai.engineer.paths import MEMORY_PATH
 from antibody.ai.engineer.schema import EngineerDependencies, HarnessListing, WriteOutcome
 from antibody.ai.engineer.stage import stage_file
 from antibody.contracts.patch.enums import PatchAction
+
+logger = structlog.get_logger()
 
 
 def list_harness(run_context: RunContext[EngineerDependencies]) -> HarnessListing:
@@ -54,6 +57,8 @@ def write_harness_file(
     change = compose_patch_file(path, action, content, reason)
 
     if isinstance(change, str):
+        logger.info("engineer.write_refused", path=path, reason=change)
+
         return WriteOutcome(path=path, is_staged=False, risk_tier=None, refusal_reason=change)
 
     if PurePosixPath(change.path) == PurePosixPath(MEMORY_PATH):
@@ -75,5 +80,8 @@ def write_harness_file(
 
     if outcome.is_staged:
         activity.written_paths.add(change.path)
+
+    else:
+        logger.info("engineer.write_refused", path=path, reason=outcome.refusal_reason)
 
     return outcome

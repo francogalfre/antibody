@@ -30,3 +30,16 @@ def test_a_json_escaped_string_is_refused_with_the_fix() -> None:
 
     assert isinstance(message, str)
     assert "JSON-escaped" in message
+
+
+def test_a_stray_leading_quote_is_refused() -> None:
+    message = compose_patch_file("AGENTS.md", PatchAction.CREATE, '"Read the rules.', "Covers.")
+
+    assert isinstance(message, str)
+    assert "quoted" in message
+
+
+def test_text_that_quotes_a_word_is_accepted() -> None:
+    change = compose_patch_file("AGENTS.md", PatchAction.CREATE, 'Say "yes" always.', "Covers.")
+
+    assert isinstance(change, PatchFile)

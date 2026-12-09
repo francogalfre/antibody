@@ -98,7 +98,7 @@ MISSING_FILE_REASON = (
     "a new file, or leave the path alone. Never delete or replace a file you have not read."
 )
 ESCAPED_CONTENT_MESSAGE = (
-    "content looks like a JSON-escaped string (wrapped in quotes, with literal backslash-n "
-    "instead of line breaks). Send the file text itself: real line breaks and no surrounding "
-    "quotes"
+    "content looks like a quoted or JSON-escaped string (a stray leading quote, or literal "
+    "backslash-n instead of line breaks). Send the file text itself: real line breaks and no "
+    "surrounding quotes"
 )

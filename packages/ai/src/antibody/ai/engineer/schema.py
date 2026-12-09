@@ -18,6 +18,7 @@ from antibody.contracts.harness.enums import HarnessFileKind, RiskTier
 from antibody.contracts.memory.enums import MemorySectionName
 from antibody.contracts.patch.enums import GuardrailRung
 from antibody.contracts.patch.limits import (
+    AGENT_BEHAVIOR_MAX_LENGTH,
     EVIDENCE_URLS_MAX_COUNT,
     REASONING_MAX_LENGTH,
     REPORT_ONLY_NOTES_MAX_COUNT,
@@ -106,6 +107,8 @@ class Submission(ContractModel):
     summary: str = Field(min_length=1, max_length=SUMMARY_MAX_LENGTH)
     reasoning: str = Field(min_length=1, max_length=REASONING_MAX_LENGTH)
     rung: GuardrailRung
+    agent_before: str = Field(default="", max_length=AGENT_BEHAVIOR_MAX_LENGTH)
+    agent_after: str = Field(default="", max_length=AGENT_BEHAVIOR_MAX_LENGTH)
     failure_cause: FailureCause = FailureCause.UNDETERMINED
     evidence_urls: tuple[str, ...] = Field(max_length=EVIDENCE_URLS_MAX_COUNT)
     audit_check_ids: tuple[str, ...] = ()
@@ -147,6 +150,10 @@ class RepositoryReader(Protocol):
         """Return a file inside the checkout, or None when missing or outside it."""
         ...
 
+    def list_files(self, directory: str) -> tuple[str, ...]:
+        """Return the files under a directory of the checkout, relative to its root."""
+        ...
+
     def search_code(self, query: str) -> tuple[SearchHit, ...]:
         """Return text matches inside the checkout."""
         ...
@@ -157,6 +164,8 @@ class RepositoryReader(Protocol):
 
 
 class CheckRunner(Protocol):
+    is_available: bool
+
     def run_check(self, check_kind: CheckKind) -> CheckOutcome:
         """Return the check result, or the reason the check is not run in this job."""
         ...

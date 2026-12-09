@@ -1,10 +1,12 @@
 from antibody.action.writer.evidence import count_sources, render_evidence
 from antibody.action.writer.limits import (
+    CI_VERIFIES_TEXT,
     NO_LEFTOVER_TEXT,
     NOT_RUN_TEXT,
     REVERT_TEXT,
     SENSITIVE_RISK_TEXT,
     STANDARD_RISK_TEXT,
+    STATIC_CHECKS_TEXT,
 )
 from antibody.action.writer.neutralize import neutralize_text, render_code_span
 from antibody.action.writer.plural import count_noun
@@ -54,8 +56,23 @@ def render_changes(body_input: BodyInput) -> str:
     )
 
 
+def render_agent_behavior(body_input: BodyInput) -> str:
+    """Show what a coding agent did before the change and what it does after, or nothing."""
+    patch = body_input.patch
+
+    if not (patch.agent_before and patch.agent_after):
+        return ""
+
+    repository = body_input.repository
+
+    return (
+        f"- **Before:** {neutralize_text(patch.agent_before, repository)}\n"
+        f"- **After:** {neutralize_text(patch.agent_after, repository)}"
+    )
+
+
 def render_tests(body_input: BodyInput) -> str:
-    """Report the checks that ran and the trial counts, honestly."""
+    """Report the checks that ran, the static checks and the trial counts, honestly."""
     lines = [
         f"- {render_code_span(result.command)}: {'passed' if result.is_passing else 'failed'}"
         for result in body_input.patch.check_results
@@ -65,9 +82,9 @@ def render_tests(body_input: BodyInput) -> str:
         lines.append(f"- {describe_trial_result(body_input.trial)}")
 
     if not body_input.patch.check_results:
-        lines.insert(0, NOT_RUN_TEXT)
+        lines.insert(0, f"- {NOT_RUN_TEXT}")
 
-    return "\n".join(lines)
+    return "\n".join([f"- {STATIC_CHECKS_TEXT}", *lines, f"- {CI_VERIFIES_TEXT}"])
 
 
 def render_not_fixed(body_input: BodyInput) -> str:

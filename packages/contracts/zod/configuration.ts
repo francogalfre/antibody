@@ -9,7 +9,7 @@ export const configurationSchema = z
     frequency_in_days: z.number().int().gte(1).lte(30).default(3),
     lookback_in_days: z.number().int().gte(1).lte(365).default(90),
     minimum_pull_requests_per_group: z.number().int().gte(2).default(3),
-    groups_per_run: z.number().int().gte(1).default(1),
+    groups_per_run: z.number().int().gte(1).default(3),
     maximum_open_pull_requests: z.number().int().gte(1).default(3),
     sources: z
       .array(z.enum(["coderabbit", "greptile", "copilot", "bot", "human", "ci"]))

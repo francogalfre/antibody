@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -33,6 +34,7 @@ from antibody.github.collect.schema import (
     PullRequestAuthorship,
     PullRequestIssueComments,
 )
+from antibody.github.pullrequests.schema import PullRequestSummary
 
 AGENTS_TEXT = "# Rules\n\nNever use any in the api package, it hides type errors.\n"
 PRICES = ModelPrices(1.0, 1.0)
@@ -89,6 +91,22 @@ def build_pull_request(number: int) -> PullRequestIssueComments:
     )
 
 
+OPEN_PULL_REQUEST = PullRequestSummary(
+    number=9,
+    title="Open change",
+    url="https://github.com/acme/widgets/pull/9",
+    head_branch="feature/open",
+    head_repository="acme/widgets",
+    base_repository="acme/widgets",
+    author_login="maintainer",
+    label_names=(),
+    created_at=datetime(2026, 11, 1, tzinfo=UTC),
+    updated_at=datetime(2026, 11, 1, tzinfo=UTC),
+    closed_at=None,
+    merged_at=None,
+)
+
+
 def prepare_checkout(directory: Path) -> None:
     (directory / "AGENTS.md").write_text(AGENTS_TEXT)
     (directory / "package.json").write_text('{"dependencies": {"react": "19.0.0"}}')
@@ -123,7 +141,7 @@ async def test_no_findings_means_no_model_call(tmp_path: Path) -> None:
     prepare_checkout(tmp_path)
     scripts = Scripts()
 
-    await run_dry(tmp_path, FakeGitHubClient(), scripts)
+    await run_dry(tmp_path, FakeGitHubClient(open_pull_requests=(OPEN_PULL_REQUEST,)), scripts)
 
     assert scripts.count_calls() == 0
 
@@ -131,7 +149,9 @@ async def test_no_findings_means_no_model_call(tmp_path: Path) -> None:
 async def test_findings_that_do_not_recur_never_reach_the_engineer(tmp_path: Path) -> None:
     prepare_checkout(tmp_path)
     scripts = Scripts()
-    client = FakeGitHubClient(comments=(build_pull_request(1),))
+    client = FakeGitHubClient(
+        comments=(build_pull_request(1),), open_pull_requests=(OPEN_PULL_REQUEST,)
+    )
 
     await run_dry(tmp_path, client, scripts)
 

@@ -109,3 +109,14 @@ def test_search_never_returns_credential_content(tmp_path: Path) -> None:
     hits = build_reader(tmp_path).search_code("hunter2")
 
     assert hits == ()
+
+
+def test_files_under_a_directory_are_listed_and_escapes_are_not(tmp_path: Path) -> None:
+    (tmp_path / "rules").mkdir()
+    (tmp_path / "rules" / "no-any.yml").write_text("id: no-any\n")
+    (tmp_path / "other.yml").write_text("x: 1\n")
+    reader = build_reader(tmp_path)
+
+    assert reader.list_files("rules") == ("rules/no-any.yml",)
+    assert reader.list_files("../rules") == ()
+    assert reader.list_files("missing") == ()

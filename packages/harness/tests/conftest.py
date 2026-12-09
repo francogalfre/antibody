@@ -6,7 +6,10 @@ import pytest
 WriteRepository = Callable[[dict[str, str]], Path]
 
 HEALTHY_REPOSITORY_FILES = {
-    "AGENTS.md": "# Rules\n\nKeep changes small.\n",
+    "AGENTS.md": (
+        "# Rules\n\nKeep changes small.\n\nVerify with `bun run check`.\n\n"
+        "Read .antibody/memory.md first.\n"
+    ),
     "CLAUDE.md": "@AGENTS.md\n",
     ".claude/skills/review/SKILL.md": "# Review\n",
     ".claude/settings.json": "{}",

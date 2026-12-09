@@ -63,6 +63,11 @@ class ReviewChecklist(ContractModel):
     )
 
 
+class CitedFile(ContractModel):
+    path: str
+    excerpt: str
+
+
 @dataclass(frozen=True)
 class ReviewRequest:
     case_file: CaseFile
@@ -70,3 +75,4 @@ class ReviewRequest:
     reviewer: ModelAssignment
     budget: SequentialBudget
     decision: ModelAssignment | None = None
+    cited_files: tuple[CitedFile, ...] = ()

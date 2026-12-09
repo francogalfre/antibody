@@ -3,7 +3,7 @@ import { z } from "zod";
 export const reportSchema = z
   .object({
     repository: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
-    mode: z.enum(["initial_vaccine", "improvement"]),
+    mode: z.enum(["initial_vaccine", "improvement", "upkeep"]),
     started_at: z.string().datetime({ offset: true }),
     finished_at: z.string().datetime({ offset: true }),
     findings_count: z.number().int().gte(0),
@@ -191,6 +191,7 @@ export const reportSchema = z
             )
             .min(1),
           pull_request_count: z.number().int().gte(1),
+          affected_directories: z.array(z.string()).default([]),
           harness_coverage: z
             .array(
               z
@@ -224,7 +225,7 @@ export const reportSchema = z
     patches: z.array(
       z
         .object({
-          mode: z.enum(["initial_vaccine", "improvement"]),
+          mode: z.enum(["initial_vaccine", "improvement", "upkeep"]),
           group_fingerprint: z.union([z.string(), z.null()]),
           rung: z.enum([
             "type_or_structure",
@@ -252,6 +253,8 @@ export const reportSchema = z
           title: z.string().max(72),
           summary: z.string().max(4000),
           reasoning: z.string().max(4000),
+          agent_before: z.string().max(400).default(""),
+          agent_after: z.string().max(400).default(""),
           files: z
             .array(
               z

@@ -21,6 +21,7 @@
                       "id": "PRRC_1",
                       "author": { "login": "coderabbitai", "__typename": "Bot" },
                       "authorAssociation": "NONE",
+                      "diffHunk": "@@ -1,3 +1,4 @@\n+average = total / len(items)",
                       "body": "_Potential issue_ | _Major_\n\n**Handle empty carts before dividing.**\n\nThe average divides by `len(items)`.",
                       "createdAt": "2026-11-12T09:30:00Z",
                       "url": "https://github.com/acme/widgets/pull/12#discussion_r1"

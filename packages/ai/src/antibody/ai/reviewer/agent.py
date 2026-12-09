@@ -13,6 +13,7 @@ from antibody.ai.shared.budget.estimate import estimate_review_cost_in_dollars
 from antibody.ai.shared.budget.exceptions import ModelBehaviorError
 from antibody.ai.shared.budget.schema import BudgetedCall
 from antibody.ai.shared.models.enums import AgentRole
+from antibody.ai.shared.safety.dash import remove_em_dashes
 
 logger = structlog.get_logger()
 
@@ -51,7 +52,10 @@ async def run_language_review(request: ReviewRequest, prompt: str) -> ReviewVerd
 
     run = await run_with_budget(agent, call)
 
-    return run.output
+    return ReviewVerdict(
+        is_approved=run.output.is_approved,
+        reasons=tuple(remove_em_dashes(reason) for reason in run.output.reasons),
+    )
 
 
 async def review_with_language_model(request: ReviewRequest) -> ReviewVerdict:
@@ -69,7 +73,7 @@ async def review_with_language_model(request: ReviewRequest) -> ReviewVerdict:
         BudgetExhaustedError: When the budget is gone before or during the review.
         ModelBehaviorError: When the reviewer cannot produce a valid verdict twice.
     """
-    prompt = render_review_request(request.case_file, request.patch)
+    prompt = render_review_request(request.case_file, request.patch, request.cited_files)
 
     try:
         return await run_language_review(request, prompt)

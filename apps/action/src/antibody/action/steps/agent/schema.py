@@ -5,7 +5,6 @@ from pathlib import Path
 from antibody.action.artifact.schema import CollectedFindings
 from antibody.ai.engineer.research.schema import DocumentationClient, RegistryClient, ResearchUsage
 from antibody.ai.shared.budget.schema import SequentialBudget
-from antibody.ai.shared.clock.schema import RunDeadline
 from antibody.ai.shared.loop.schema import CaseOutcome
 from antibody.ai.shared.models.schema import RoleAssignments
 from antibody.contracts.audit.schema import HarnessAudit
@@ -83,7 +82,7 @@ class CaseTools:
     created_workflow_paths: frozenset[str]
     roles: RoleAssignments
     budget: SequentialBudget
-    deadline: RunDeadline
+    maximum_run_minutes: int
     dependency_names: frozenset[str] = frozenset()
     documentation_client: DocumentationClient | None = None
     registry_client: RegistryClient | None = None

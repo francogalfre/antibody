@@ -21,3 +21,4 @@ class GuardrailRung(StrEnum):
 class RunMode(StrEnum):
     INITIAL_VACCINE = "initial_vaccine"
     IMPROVEMENT = "improvement"
+    UPKEEP = "upkeep"

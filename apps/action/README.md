@@ -38,7 +38,7 @@ The Docker image builds from the repository root: `docker build -f apps/action/D
 ## Jobs and what they hold
 
 - `collect`: GitHub token, read only. Parses comments, never runs repository code.
-- `agent`: the model key and an OIDC token. It never executes repository code: `run_check` is refused here and the engineer says the change was not checked. Its read tools refuse credential files.
+- `agent`: the model key and an OIDC token. It never executes repository code: `run_check` is not offered here and the engineer says the change was not checked. Its read tools refuse credential files.
 - `trial`: only the coding agent token, no model key. It runs the repository's own lint or test command inside throwaway worktrees and judges by exit status. A run with no matching check is undetermined and is not counted. The trial needs the coding agent CLI (`claude` or `codex`) available inside the action container. The image does not ship it, so the trial is reported as unavailable ("coding agent not installed") in the run report until a custom image adds it.
 - `publish`: the write token. It validates every path again, one risk tier per pull request, and opens pull requests against the repository default branch read from the API.
 

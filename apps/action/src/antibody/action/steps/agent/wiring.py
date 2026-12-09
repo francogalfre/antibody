@@ -5,7 +5,6 @@ from antibody.action.steps.agent.schema import AgentInputs, AgentServices, CaseT
 from antibody.action.steps.schema import StepContext
 from antibody.ai.engineer.research.schema import ResearchUsage
 from antibody.ai.shared.budget.schema import SequentialBudget
-from antibody.ai.shared.clock.schema import RunDeadline
 
 
 def build_case_tools(
@@ -13,7 +12,6 @@ def build_case_tools(
     inputs: AgentInputs,
     services: AgentServices,
     budget: SequentialBudget,
-    deadline: RunDeadline,
 ) -> CaseTools:
     """Build the sandbox runner and the rest of what the engineer's adapters need."""
     directory = context.checkout_directory
@@ -23,7 +21,7 @@ def build_case_tools(
         created_workflow_paths=list_created_workflow_paths(inputs.state),
         roles=services.roles,
         budget=budget,
-        deadline=deadline,
+        maximum_run_minutes=inputs.configuration.maximum_run_minutes,
         dependency_names=collect_dependency_names(directory),
         documentation_client=services.documentation_client,
         registry_client=services.registry_client,

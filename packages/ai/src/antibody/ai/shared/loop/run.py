@@ -1,13 +1,17 @@
+import structlog
+
 from antibody.ai.engineer.agent import run_engineer
 from antibody.ai.engineer.case import render_case_file
 from antibody.ai.engineer.schema import EngineerRequest, Proposal
 from antibody.ai.reviewer.agent import review_patch
+from antibody.ai.reviewer.cited import read_cited_files
 from antibody.ai.reviewer.schema import ReviewRequest, ReviewVerdict
 from antibody.ai.shared.budget.exceptions import (
     BudgetExhaustedError,
     ModelBehaviorError,
     RunTimeExpiredError,
 )
+from antibody.ai.shared.budget.log import log_budget_exhausted
 from antibody.ai.shared.budget.schema import SequentialBudget
 from antibody.ai.shared.clock.create import has_time_expired
 from antibody.ai.shared.loop.feedback import render_revision_feedback
@@ -28,7 +32,10 @@ from antibody.ai.shared.loop.schema import (
     NoChangeNeeded,
     PatchDropped,
 )
+from antibody.ai.shared.models.enums import AgentRole
 from antibody.contracts.patch.schema import Patch
+
+logger = structlog.get_logger()
 
 
 def describe_exhausted_budget(budget: SequentialBudget) -> BudgetExceeded:
@@ -40,6 +47,8 @@ def describe_exhausted_budget(budget: SequentialBudget) -> BudgetExceeded:
     Returns:
         The typed budget-exceeded outcome.
     """
+    log_budget_exhausted(budget)
+
     return BudgetExceeded(
         spent_in_dollars=budget.spent_in_dollars, limit_in_dollars=budget.limit_in_dollars
     )
@@ -55,13 +64,17 @@ async def review_proposal(run_input: CaseRunInput, patch: Patch) -> ReviewVerdic
     Returns:
         The reviewer verdict.
     """
+    case_file = run_input.dependencies.case_file
+    cited_files = read_cited_files(run_input.dependencies.repository_reader, case_file.group)
+
     return await review_patch(
         ReviewRequest(
-            case_file=run_input.dependencies.case_file,
+            case_file=case_file,
             patch=patch,
             reviewer=run_input.roles.reviewer,
             budget=run_input.budget,
             decision=run_input.roles.decision,
+            cited_files=cited_files,
         )
     )
 
@@ -83,6 +96,8 @@ async def review_or_drop(run_input: CaseRunInput, patch: Patch) -> ReviewVerdict
         return await review_proposal(run_input, patch)
 
     except BudgetExhaustedError:
+        log_budget_exhausted(run_input.budget, AgentRole.REVIEWER)
+
         return PatchDropped(reasons=(BUDGET_BEFORE_REVIEW_REASON,), unpublished_patch=patch)
 
     except ModelBehaviorError:
@@ -192,13 +207,18 @@ async def handle_case_file(run_input: CaseRunInput) -> CaseOutcome:
         A ready patch, a no-change outcome, a dropped patch or a budget stop.
     """
     try:
-        return await decide_case(run_input)
+        outcome = await decide_case(run_input)
 
     except BudgetExhaustedError:
         return describe_exhausted_budget(run_input.budget)
 
     except ModelBehaviorError:
-        return PatchDropped(reasons=(MODEL_BEHAVIOR_REASON,))
+        outcome = PatchDropped(reasons=(MODEL_BEHAVIOR_REASON,))
 
     except RunTimeExpiredError:
-        return PatchDropped(reasons=(TIME_EXPIRED_REASON,))
+        outcome = PatchDropped(reasons=(TIME_EXPIRED_REASON,))
+
+    if isinstance(outcome, PatchDropped):
+        logger.warning("loop.case_dropped", reasons=outcome.reasons)
+
+    return outcome

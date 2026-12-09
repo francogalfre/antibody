@@ -6,6 +6,7 @@ from antibody.ai.engineer.limits import (
 )
 from antibody.ai.engineer.messages import (
     LONG_FILE_REASON_MESSAGE,
+    MISSING_AGENT_BEHAVIOR_MESSAGE,
     MISSING_ALTERNATIVES_MESSAGE,
     THIN_SUMMARY_MESSAGE,
 )
@@ -51,6 +52,9 @@ def find_thin_parts(staged: StagedChanges, submission: Submission) -> list[str]:
 
     if not has_alternative(submission.reasoning):
         problems.append(MISSING_ALTERNATIVES_MESSAGE)
+
+    if not (submission.agent_before.strip() and submission.agent_after.strip()):
+        problems.append(MISSING_AGENT_BEHAVIOR_MESSAGE)
 
     long_paths = [file.path for file in staged.files.values() if not is_file_reason_short(file)]
 

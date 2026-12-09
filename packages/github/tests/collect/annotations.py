@@ -32,3 +32,13 @@ async def test_annotation_location_and_log_excerpt_are_kept() -> None:
     assert annotation.location.start.line == 41
     assert check_run.text is not None
     assert "E501" in check_run.text
+
+
+async def test_workflow_name_and_failed_step_reach_the_check_run() -> None:
+    transport = FakeGraphQLTransport([load_page()])
+
+    pull_requests = await collect_failed_annotations(transport, "acme/widgets", SINCE)
+
+    check_run = pull_requests[0].check_runs[0]
+    assert check_run.workflow_name == "ci"
+    assert [step.name for step in check_run.steps.nodes] == ["Run ruff"]

@@ -3,10 +3,12 @@ from collections.abc import Callable
 from antibody.ai.engineer.case import render_case_file, render_case_prefix
 from antibody.ai.reviewer.render import render_review_prefix, render_review_request
 from antibody.ai.shared.safety.evidence import render_group
+from antibody.contracts.audit.schema import HarnessAudit
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.finding.schema import Finding
 from antibody.contracts.group.enums import FailureCause
 from antibody.contracts.group.schema import Group, HarnessCoverage
+from antibody.contracts.patch.enums import RunMode
 from antibody.contracts.patch.schema import Patch
 
 
@@ -74,7 +76,31 @@ def test_the_group_shows_the_failure_cause_hint(case_file: CaseFile) -> None:
     assert "First guess of the cause: missing_convention. No harness file mentions this." in text
 
 
+def test_the_group_lists_the_folders_a_rule_should_be_scoped_to(case_file: CaseFile) -> None:
+    assert case_file.group is not None
+    scoped = case_file.group.model_copy(
+        update={"affected_directories": ("apps/web/src", "apps/api")}
+    )
+
+    text = "\n".join(render_group(scoped))
+
+    assert "scope a rule to them: apps/web/src, apps/api" in text
+    assert "scope a rule to them" not in "\n".join(render_group(case_file.group))
+
+
 def test_the_group_without_a_hint_shows_no_cause_line(case_file: CaseFile) -> None:
     assert case_file.group is not None
 
     assert "First guess" not in "\n".join(render_group(case_file.group))
+
+
+def test_an_audit_case_tells_the_engineer_which_agents_to_set_up(case_file: CaseFile) -> None:
+    audit = HarnessAudit(
+        repository="owner/name", detected_tools=(), harness_paths=(), checks=(), score=10
+    )
+    upkeep = case_file.model_copy(update={"mode": RunMode.UPKEEP, "group": None, "audit": audit})
+
+    rendered = render_case_file(upkeep)
+
+    assert "Set up each coding agent the team uses" in rendered
+    assert "Set up each coding agent" not in render_case_file(case_file)

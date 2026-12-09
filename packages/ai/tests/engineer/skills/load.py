@@ -5,7 +5,7 @@ from antibody.ai.engineer.skills.load import load_skill_capabilities
 from antibody.ai.shared.budget.schema import ModelPrices
 from antibody.ai.shared.models.schema import ModelAssignment
 
-EXPECTED_SKILLS = {"analyze", "lint", "hooks", "skill", "prune", "pullrequest"}
+EXPECTED_SKILLS = {"harness", "analyze", "lint", "hooks", "skill", "tools", "prune", "pullrequest"}
 
 
 def test_every_playbook_is_a_deferred_capability_with_content() -> None:

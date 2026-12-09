@@ -1,7 +1,7 @@
 from antibody.action.artifact.paths import FINDINGS_FILE_NAME
 from antibody.action.artifact.schema import CollectedFindings
 from antibody.action.artifact.write import write_artifact
-from antibody.action.collection.authorship import mark_findings_by_authorship
+from antibody.action.collection.authorship import read_authorship
 from antibody.action.collection.findings import collect_findings
 from antibody.action.collection.window import find_window_start
 from antibody.action.configuration.load import load_configuration
@@ -33,7 +33,7 @@ async def run_collect_step(context: StepContext, client: GitHubClient) -> Collec
     await client.ensure_points_budget(MAXIMUM_PULL_REQUESTS_PER_COLLECTION)
 
     collection = await collect_findings(client, repository, since, configuration)
-    findings = await mark_findings_by_authorship(client, repository, since, collection.findings)
+    authorship = await read_authorship(client, repository, since, collection.findings)
     collected_pull_request_count = await client.count_pull_requests(repository, since)
     open_pull_requests = await client.list_open_antibody_pull_requests(repository)
     rejected_pull_requests = await client.list_rejected_antibody_pull_requests(repository, since)
@@ -43,7 +43,8 @@ async def run_collect_step(context: StepContext, client: GitHubClient) -> Collec
         collected_until=context.now,
         window_start=since,
         ignored_author_count=collection.ignored_author_count,
-        findings=findings,
+        findings=authorship.findings,
+        changed_paths_by_pull_request=authorship.changed_paths_by_pull_request,
         open_pull_request_count=len(open_pull_requests),
         collected_pull_request_count=collected_pull_request_count,
         rejected_pull_request_titles=tuple(item.title for item in rejected_pull_requests),

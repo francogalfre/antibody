@@ -1,4 +1,5 @@
 from antibody.ai.engineer.limits import PREFIX_HARNESS_PATHS_MAX_COUNT
+from antibody.ai.engineer.seed import render_seed
 from antibody.ai.shared.safety.block import escape_untrusted_text
 from antibody.ai.shared.safety.evidence import render_audit, render_group
 from antibody.contracts.case.schema import CaseFile
@@ -38,6 +39,19 @@ def render_case_prefix(case_file: CaseFile) -> str:
     )
 
 
+def render_agent_setup(case_file: CaseFile) -> list[str]:
+    """Render the instruction to set up the entry points of every coding agent the team uses."""
+    agents = ", ".join(agent.value for agent in case_file.supported_agents)
+
+    return [
+        "",
+        (
+            f"Set up each coding agent the team uses ({agents}): its entry points must exist "
+            "and point at the shared instructions."
+        ),
+    ]
+
+
 def render_case_file(case_file: CaseFile) -> str:
     """Render the case file as the user message for the engineer.
 
@@ -49,6 +63,7 @@ def render_case_file(case_file: CaseFile) -> str:
     """
     mode_lines = render_group(case_file.group) if case_file.group else []
     audit_lines = render_audit(case_file.audit) if case_file.audit else []
+    agent_lines = render_agent_setup(case_file) if case_file.audit else []
 
     return "\n".join(
         [
@@ -57,5 +72,8 @@ def render_case_file(case_file: CaseFile) -> str:
             f"Mode: {case_file.mode.value}",
             *mode_lines,
             *audit_lines,
+            *agent_lines,
+            "",
+            *render_seed(case_file),
         ]
     )

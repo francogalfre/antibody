@@ -71,9 +71,18 @@ def test_symlinked_parent_is_refused(tmp_path: Path) -> None:
 
 
 def test_the_memory_file_travels_with_a_sensitive_patch(tmp_path: Path) -> None:
-    patch = build_patch(("scripts/check.sh", ".antibody/memory.md"), GROUP, RiskTier.SENSITIVE)
+    patch = build_patch(("lefthook.yml", ".antibody/memory.md"), GROUP, RiskTier.SENSITIVE)
 
     check = check_patch(patch, tmp_path, frozenset())
 
     assert check.refusal_reason is None
     assert check.tier is RiskTier.SENSITIVE
+
+
+def test_a_check_script_with_an_undeclared_command_is_refused_at_publish(tmp_path: Path) -> None:
+    patch = build_patch(("scripts/check.sh",), GROUP, RiskTier.SENSITIVE)
+
+    check = check_patch(patch, tmp_path, frozenset())
+
+    assert check.tier is None
+    assert check.refusal_reason is not None

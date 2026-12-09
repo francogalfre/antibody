@@ -13,7 +13,7 @@ Antibody's own agents, built with Pydantic AI. The reader labels comments, the e
 - `shared/cause/`: the table from each `FailureCause` to the rungs it allows, and the check that rejects a patch whose rung contradicts its cause.
 - `shared/syntax/`: parses staged YAML, JSON, TOML and markdown frontmatter before the reviewer sees them.
 - `engineer/research/`: `read_library_docs` (Context7) and `lookup_latest_version` (npm, PyPI, crates.io, Go proxy, Maven Central, RubyGems, Packagist, NuGet). Fixed hosts, no redirects, names restricted to manifest dependencies, topic of at most 100 characters, capped untrusted output, 6 network calls per run.
-- `shared/models/`: `presets.json` maps `ModelPreset` times role to a model id for OpenRouter and Vercel AI Gateway. `ModelOverrides` replaces a role model by name, and `decision` names the decision model. `prices.py` holds the dollars per million tokens of every model. `fake.py` has `ScriptedDecisionModel`, a decision model for tests that needs no network.
+- `shared/models/`: `plans.json` holds the built-in plans, keyed by plan name, with the reader, engineer and reviewer model ids and a rough cost per run. The environment can replace them (`ANTIBODY_MODEL_PLANS`). The gateway renames vendors for Vercel AI Gateway. `ModelOverrides` replaces a role model by name, and `decision` names the decision model. `prices.py` holds the dollars per million tokens of every model. `fake.py` has `ScriptedDecisionModel`, a decision model for tests that needs no network.
 - `shared/budget/`: `UsageLimits` per role plus a token limit derived from the remaining dollars, and the hard dollar budget per run (`SequentialBudget`, `run_with_budget`).
 - `shared/safety/`: escaping and untrusted blocks. Every comment, file, search result and agent report reaches a model inside an escaped block.
 - `engineer/skills/`: playbooks (`analyze`, `lint`, `hooks`, `skill`, `prune`, `pullrequest`) as Pydantic AI capabilities with `defer_loading=True`.
@@ -24,7 +24,7 @@ Antibody's own agents, built with Pydantic AI. The reader labels comments, the e
 | `list_harness`                               | `HarnessCatalog`                       | files and detected tools                                                                                                                                           |
 | `read_file`, `search_code`, `read_history`   | `RepositoryReader`                     | output is escaped, quoted and capped                                                                                                                               |
 | `write_harness_file`                         | `PathPolicy`                           | stages only when the policy returns standard or sensitive. Report only and never get a typed refusal. One risk tier per patch (the memory file may join any patch) |
-| `run_check`                                  | `CheckRunner`                          | returns a `CheckOutcome`; the agent job refuses (no repository code runs with the key)                                                                             |
+| `run_check`                                  | `CheckRunner`                          | only offered when `CheckRunner.is_available`; the agent job never offers it (no repository code runs with the key)                                                 |
 | `read_library_docs`, `lookup_latest_version` | `DocumentationClient`, `VersionClient` | see `engineer/research/`; the Context7 key exists only in the agent job                                                                                            |
 | `submit_changes`, `decline_changes`          | none                                   | output tools. `submit_changes` builds the `Patch` from the staged files, with the highest staged tier, and only accepts evidence that is in the case file          |
 
@@ -55,7 +55,7 @@ evals/        fixtures and the antibody-evals runner (module antibody.evals)
 
 ## What the action wires
 
-- Implement `PathPolicy`, `MemoryStore`, `HarnessCatalog`, `RepositoryReader` and `CheckRunner`, build `EngineerDependencies`, and call `handle_case_file` with a `CaseRunInput` (the dependencies, `select_role_assignments(provider, preset, overrides)` and a `SequentialBudget`).
+- Implement `PathPolicy`, `MemoryStore`, `HarnessCatalog`, `RepositoryReader` and `CheckRunner`, build `EngineerDependencies`, and call `handle_case_file` with a `CaseRunInput` (the dependencies, `select_role_assignments(ModelSelection(...))` and a `SequentialBudget`).
 - Call `interpret_findings` before grouping, and `try_judge_with_decision_model` in the judge step.
 
 ## Done when

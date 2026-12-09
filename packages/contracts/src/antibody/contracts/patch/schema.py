@@ -7,6 +7,7 @@ from antibody.contracts.group.enums import FailureCause
 from antibody.contracts.harness.enums import RiskTier
 from antibody.contracts.patch.enums import GuardrailRung, PatchAction, RunMode
 from antibody.contracts.patch.limits import (
+    AGENT_BEHAVIOR_MAX_LENGTH,
     CHECK_OUTPUT_MAX_LENGTH,
     EVIDENCE_URLS_MAX_COUNT,
     FILE_CONTENT_MAX_LENGTH,
@@ -77,6 +78,8 @@ class Patch(ContractModel):
     title: str = Field(max_length=TITLE_MAX_LENGTH)
     summary: str = Field(max_length=SUMMARY_MAX_LENGTH)
     reasoning: str = Field(max_length=REASONING_MAX_LENGTH)
+    agent_before: str = Field(default="", max_length=AGENT_BEHAVIOR_MAX_LENGTH)
+    agent_after: str = Field(default="", max_length=AGENT_BEHAVIOR_MAX_LENGTH)
     files: tuple[PatchFile, ...] = Field(min_length=1, max_length=FILES_MAX_COUNT)
     evidence_urls: tuple[str, ...] = Field(max_length=EVIDENCE_URLS_MAX_COUNT)
     audit_check_ids: tuple[str, ...] = ()

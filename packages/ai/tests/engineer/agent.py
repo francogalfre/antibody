@@ -1,8 +1,14 @@
 from collections.abc import Callable, Sequence
 
 from pydantic import JsonValue
-from pydantic_ai.messages import ModelMessage, ModelRequest, ToolReturnPart
-from pydantic_ai.models.function import FunctionModel
+from pydantic_ai.messages import (
+    ModelMessage,
+    ModelRequest,
+    ModelResponse,
+    ToolCallPart,
+    ToolReturnPart,
+)
+from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from antibody.ai.engineer.agent import build_engineer
 from antibody.ai.engineer.case import render_case_file
@@ -13,7 +19,12 @@ from antibody.ai.engineer.schema import (
     NoChangeReason,
     Submission,
 )
-from antibody.ai.engineer.testing.texts import SAMPLE_REASONING, SAMPLE_SUMMARY
+from antibody.ai.engineer.testing.texts import (
+    SAMPLE_AGENT_AFTER,
+    SAMPLE_AGENT_BEFORE,
+    SAMPLE_REASONING,
+    SAMPLE_SUMMARY,
+)
 from antibody.ai.shared.budget.schema import ModelPrices
 from antibody.ai.shared.models.schema import ModelAssignment
 from antibody.contracts.case.schema import CaseFile
@@ -33,10 +44,10 @@ def build_assignment(model: FunctionModel) -> ModelAssignment:
 
 def write_step(path: str) -> Step:
     change = PatchFile(
-        path=path, action=PatchAction.REPLACE, content="Use type hints.", reason="Covers api."
+        path=path, action=PatchAction.CREATE, content="Use type hints.", reason="Covers api."
     )
 
-    return ("write_harness_file", {"change": change.model_dump(mode="json")})
+    return ("write_harness_file", change.model_dump(mode="json"))
 
 
 def submit_step() -> Step:
@@ -44,6 +55,8 @@ def submit_step() -> Step:
         title="Require type hints",
         summary=SAMPLE_SUMMARY,
         reasoning=SAMPLE_REASONING,
+        agent_before=SAMPLE_AGENT_BEFORE,
+        agent_after=SAMPLE_AGENT_AFTER,
         rung=GuardrailRung.SCOPED_INSTRUCTION,
         evidence_urls=(EVIDENCE_URL,),
     )
@@ -172,3 +185,51 @@ async def test_a_second_check_is_refused_without_reaching_the_runner(
     assert isinstance(run.output, Patch)
     assert len(run.output.check_results) == 1
     assert any(CHECK_ALREADY_ASKED_REASON in text for text in collect_tool_returns(received[-1]))
+
+
+def build_tool_names_model(offered: list[set[str]]) -> FunctionModel:
+    def respond(_messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+        offered.append({tool.name for tool in info.function_tools})
+        output_name = next(
+            tool.name for tool in info.output_tools if tool.name == "decline_changes"
+        )
+
+        return ModelResponse(
+            parts=[ToolCallPart(tool_name=output_name, args={"no_change": {"reason": "No."}})]
+        )
+
+    return FunctionModel(respond)
+
+
+async def test_run_check_is_offered_only_when_a_check_can_run(
+    dependencies: EngineerDependencies,
+) -> None:
+    offered: list[set[str]] = []
+    model = build_tool_names_model(offered)
+
+    for is_check_available in (True, False):
+        agent = build_engineer(build_assignment(model), is_check_available=is_check_available)
+        await agent.run("go", deps=dependencies)
+
+    assert "run_check" in offered[0]
+    assert "run_check" not in offered[1]
+    assert "write_harness_file" in offered[1]
+
+
+async def test_a_file_change_with_bad_arguments_is_refused_with_the_reason_and_not_retried(
+    case_file: CaseFile,
+    dependencies: EngineerDependencies,
+    build_scripted_model: BuildScriptedModel,
+) -> None:
+    bad_write: Step = (
+        "write_harness_file",
+        {"path": "AGENTS.md", "action": "replace", "reason": "x"},
+    )
+    model, received = build_scripted_model([bad_write, write_step("AGENTS.md"), submit_step()])
+
+    run = await build_engineer(build_assignment(model)).run(
+        render_case_file(case_file), deps=dependencies
+    )
+
+    assert isinstance(run.output, Patch)
+    assert any("content" in text for text in collect_tool_returns(received[-1]))

@@ -5,6 +5,7 @@ from pydantic import Field
 from antibody.contracts.audit.limits import CHECK_TITLE_MAX_LENGTH
 from antibody.contracts.base.model import ContractModel
 from antibody.contracts.base.patterns import REPOSITORY_PATTERN
+from antibody.contracts.configuration.enums import SupportedAgent
 from antibody.contracts.harness.enums import HarnessLayer
 from antibody.contracts.harness.schema import HarnessFile
 from antibody.contracts.language.enums import Language
@@ -18,6 +19,7 @@ class AuditInput(ContractModel):
     detected_tools: tuple[DetectedTool, ...]
     languages: frozenset[Language] = frozenset()
     repository_paths: tuple[str, ...] = ()
+    supported_agents: tuple[SupportedAgent, ...] = ()
 
 
 class AuditRule(ContractModel):

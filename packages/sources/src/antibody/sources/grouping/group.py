@@ -7,11 +7,12 @@ from antibody.contracts.finding.schema import Finding
 from antibody.contracts.group.schema import Group
 from antibody.sources.fingerprint.compute import compute_group_fingerprint
 from antibody.sources.grouping.central import find_most_central_index
-from antibody.sources.grouping.cluster import cluster_vectors
+from antibody.sources.grouping.cluster import cluster_distances
+from antibody.sources.grouping.distance import build_distance_matrix
 from antibody.sources.grouping.distinct import make_labels_distinct
 from antibody.sources.grouping.label import build_group_label
 from antibody.sources.grouping.limits import (
-    COSINE_DISTANCE_THRESHOLD,
+    DISTANCE_THRESHOLD,
     GROUP_IDENTIFIER_LENGTH_IN_CHARACTERS,
     MAXIMUM_FINDINGS_TO_GROUP,
 )
@@ -76,7 +77,7 @@ def group_findings(
     )
 
     started_at = perf_counter()
-    labels = cluster_vectors(vectors, COSINE_DISTANCE_THRESHOLD)
+    labels = cluster_distances(build_distance_matrix(findings, vectors), DISTANCE_THRESHOLD)
     logger.info("sources.grouping.clustered", seconds=round(perf_counter() - started_at, 1))
 
     groups = (

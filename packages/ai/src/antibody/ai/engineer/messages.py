@@ -14,6 +14,10 @@ PATCH_FULL_REASON = "The patch reached its limit of files or lines. What does no
 INVALID_CHANGE_REASON = "The change is not valid: {details}"
 REPORT_ONLY_NOTE = "{path}: {reason}"
 NOTHING_STAGED_MESSAGE = "Nothing is staged. Stage files with write_harness_file or decline."
+TOO_MANY_TOOL_CALLS_MESSAGE = (
+    "This response asked for {requested} tool calls. A response may ask for at most {maximum}. "
+    "Send fewer calls in the next response."
+)
 UNKNOWN_EVIDENCE_MESSAGE = "These cite evidence that is not in the case file: {unknown}."
 INVALID_PATCH_MESSAGE = "The patch is not valid: {details}"
 MEMORY_WHOLE_WRITE_REASON = (
@@ -41,7 +45,59 @@ MISSING_ALTERNATIVES_MESSAGE = (
     "The reasoning must name at least one rejected alternative as a line starting with "
     "`- ` in the form `- <option>: <why not>`."
 )
+MISSING_AGENT_BEHAVIOR_MESSAGE = (
+    "Fill `agent_before` and `agent_after`: one concrete sentence each on what a coding agent "
+    "did in this repository before the change and what it does after it."
+)
 LONG_FILE_REASON_MESSAGE = (
     "The reason of every file must be one line of at most {maximum} characters. "
     "Too long or multi-line: {paths}."
+)
+NO_OP_REASON = "This content is identical to the current file. Change something or do not write it."
+WHOLE_REWRITE_REASON = (
+    "This rewrites most of an existing file. Keep the lines that stay and change only the "
+    "section the fix needs."
+)
+WRITABLE_SUGGESTION_TEXT = (
+    " Writable files in this repository: {paths}. Pick one of them, or decline_changes "
+    "and say in the reason why no writable file can fix it. Never create a substitute file."
+)
+NO_WRITABLE_SUGGESTION_TEXT = (
+    " No existing harness file is writable here. Decline with decline_changes and say why, "
+    "or list the problem in not_fixed. Never create a substitute file."
+)
+SEED_HEADING = (
+    "Current content of the harness files closest to this problem. You do not need to read "
+    "them again. Read at most 3 other files, then write and submit:"
+)
+ALLOWLIST_TEXT = "\n".join(
+    [
+        (
+            "Where you may write:\n"
+            "- standard: AGENTS.md, CLAUDE.md, .claude/rules/, .claude/skills/, .cursor/rules/, "
+            "lint, format and type configuration files, reviewer bot configuration."
+        ),
+        (
+            "- sensitive (its own patch): git hooks, agent hook files, scripts/check.* and "
+            "scripts/verify.*, CI workflow files Antibody created."
+        ),
+        (
+            "- never: manifests such as package.json and pyproject.toml, product code, tests, "
+            "lockfiles, dependencies, secrets."
+        ),
+        (
+            "When the right target is not writable, do not invent a substitute file: decline, "
+            "or list it in not_fixed."
+        ),
+    ]
+)
+INVALID_FILE_ARGUMENTS_MESSAGE = (
+    "This file change is not valid: {details}. Send path (relative to the repository root), "
+    "action (create, replace or delete), content (the full new text of the file, left out only "
+    "for delete) and reason (one line). Nothing was staged: call write_harness_file again with "
+    "the arguments fixed."
+)
+MISSING_FILE_REASON = (
+    "Cannot {action} {path}: no file exists there in the checkout. Use action create to add "
+    "a new file, or leave the path alone. Never delete or replace a file you have not read."
 )

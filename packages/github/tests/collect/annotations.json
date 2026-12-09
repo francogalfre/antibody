@@ -14,6 +14,7 @@
                   "checkSuites": {
                     "nodes": [
                       {
+                        "workflowRun": { "workflow": { "name": "ci" } },
                         "checkRuns": {
                           "nodes": [
                             {
@@ -24,6 +25,11 @@
                               "summary": "2 errors",
                               "text": "src/cart/total.py:41:5: E501 line too long (120 > 100 characters)\nFound 2 errors.",
                               "completedAt": "2026-11-12T09:00:00Z",
+                              "steps": {
+                                "nodes": [
+                                  { "name": "Run ruff", "number": 3, "conclusion": "FAILURE" }
+                                ]
+                              },
                               "annotations": {
                                 "nodes": [
                                   {

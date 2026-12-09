@@ -64,7 +64,9 @@ def test_warning_from_a_non_analysis_check_is_dropped() -> None:
 def test_warning_from_a_lint_check_is_kept() -> None:
     annotation = build_annotation("src/app.py", "no-unused-vars: x is unused", "WARNING")
 
-    assert list_bodies([build_check_run("eslint", [annotation])]) == ["no-unused-vars: x is unused"]
+    assert list_bodies([build_check_run("eslint", [annotation])]) == [
+        "no-unused-vars: x is unused\nJob: eslint"
+    ]
 
 
 def test_deprecation_text_on_a_source_file_is_not_noise() -> None:

@@ -2,6 +2,7 @@ PATCH_MAXIMUM_LINES = 800
 BRANCH_PREFIX = "antibody/"
 BRANCH_SLUG_MAX_LENGTH = 40
 VACCINE_BRANCH_SLUG = "initial-vaccine"
+UPKEEP_BRANCH_SLUG = "harness-upkeep"
 SENSITIVE_BRANCH_SUFFIX = "-sensitive"
 MEMORY_FILE_PATH = ".antibody/memory.md"
 COMMIT_MESSAGE_PREFIX = "chore(antibody): "

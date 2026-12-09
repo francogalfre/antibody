@@ -7,6 +7,7 @@ from antibody.harness.allowlist.enums import PathDenialReason
 STANDARD_PATHS = [
     "AGENTS.md",
     "CLAUDE.md",
+    ".claude/CLAUDE.md",
     "packages/api/AGENTS.md",
     "apps/web/CLAUDE.md",
     "GEMINI.md",

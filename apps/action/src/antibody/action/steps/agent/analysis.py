@@ -1,6 +1,9 @@
+import structlog
+
 from antibody.action.steps.agent.enrich import enrich_groups
 from antibody.action.steps.agent.interpret import interpret_pending_findings
 from antibody.action.steps.agent.limits import REJECTED_TOPIC_REASON
+from antibody.action.steps.agent.rank import select_strongest_groups
 from antibody.action.steps.agent.schema import Analysis, AnalysisRequest
 from antibody.ai.memory.rejected.check import was_topic_rejected
 from antibody.contracts.finding.schema import Finding
@@ -9,10 +12,11 @@ from antibody.contracts.report.enums import GroupOutcomeKind
 from antibody.contracts.report.schema import GroupOutcome
 from antibody.sources.grouping.group import group_findings
 from antibody.sources.grouping.limits import ENVIRONMENT_NOISE_REASON
-from antibody.sources.grouping.select import select_groups_for_engineer
 from antibody.sources.grouping.ubiquity import split_environment_noise
 from antibody.sources.remember.merge import merge_remembered_findings
 from antibody.sources.remember.schema import MergeRequest
+
+logger = structlog.get_logger()
 
 
 async def interpret_and_merge(request: AnalysisRequest) -> tuple[Finding, ...]:
@@ -85,7 +89,7 @@ async def analyze_findings(request: AnalysisRequest) -> Analysis:
     rejected = {g.fingerprint for g in groups if was_topic_rejected(inputs.memory, g.label)}
     seen = frozenset(item.fingerprint for item in inputs.state.seen_groups) | rejected
     groups_per_run = min(inputs.configuration.groups_per_run, count_open_slots(request))
-    chosen = select_groups_for_engineer(groups, seen, groups_per_run)
+    chosen = select_strongest_groups(groups, seen, groups_per_run)
 
     skipped = (
         *describe_noise_groups(split.noise),
@@ -96,7 +100,12 @@ async def analyze_findings(request: AnalysisRequest) -> Analysis:
         ),
     )
 
-    selected = enrich_groups(chosen, inputs.harness_files, request.embedder)
+    selected = enrich_groups(
+        chosen,
+        inputs.harness_files,
+        request.embedder,
+        inputs.collected.changed_paths_by_pull_request,
+    )
 
     return Analysis(
         findings=findings,

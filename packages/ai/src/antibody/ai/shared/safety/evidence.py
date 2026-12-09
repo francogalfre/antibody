@@ -58,6 +58,23 @@ def render_failure_cause(group: Group) -> list[str]:
     ]
 
 
+def render_affected_directories(group: Group) -> list[str]:
+    """Render the folders a path-scoped rule for this problem should cover.
+
+    Args:
+        group: The recurring findings.
+
+    Returns:
+        One line with the folders, or no line when none could be inferred.
+    """
+    if not group.affected_directories:
+        return []
+
+    folders = ", ".join(escape_untrusted_text(folder) for folder in group.affected_directories)
+
+    return [f"Folders the problem shows up in, scope a rule to them: {folders}"]
+
+
 def render_group(group: Group) -> list[str]:
     """Render a group of recurring findings.
 
@@ -71,6 +88,7 @@ def render_group(group: Group) -> list[str]:
         f"Group fingerprint: {escape_untrusted_text(group.fingerprint)}",
         f"Pull requests affected: {group.pull_request_count}",
         render_agent_share(group),
+        *render_affected_directories(group),
         *render_failure_cause(group),
         "",
         COVERAGE_HEADING,

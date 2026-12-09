@@ -30,11 +30,11 @@ def build_improvement_case(base: CaseBase, group: Group) -> CaseFile:
     )
 
 
-def build_vaccine_case(base: CaseBase, audit: HarnessAudit) -> CaseFile:
-    """Build one initial vaccine case file around an audit."""
+def build_audit_case(base: CaseBase, audit: HarnessAudit, mode: RunMode) -> CaseFile:
+    """Build one case file of the given mode around an audit."""
     return CaseFile(
         repository=base.repository,
-        mode=RunMode.INITIAL_VACCINE,
+        mode=mode,
         supported_agents=base.supported_agents,
         group=None,
         audit=audit,
@@ -57,6 +57,7 @@ def audit_checkout(base: CaseBase) -> HarnessAudit:
             detected_tools=detect_tools(base.checkout_directory),
             languages=detect_languages_from_paths(repository_paths),
             repository_paths=repository_paths,
+            supported_agents=base.supported_agents,
         )
     )
 
@@ -84,9 +85,20 @@ def build_vaccine_cases(base: CaseBase, audit: HarnessAudit) -> tuple[CaseFile, 
     """Build one standard case, plus a sensitive one when a sensitive layer has a failing check."""
     sensitive_audit = keep_first_failing_checks(keep_layers(audit, is_sensitive=True))
     standard_audit = keep_first_failing_checks(keep_layers(audit, is_sensitive=False))
-    cases = [build_vaccine_case(base, standard_audit)]
+    cases = [build_audit_case(base, standard_audit, RunMode.INITIAL_VACCINE)]
 
     if any(not check.is_passing for check in sensitive_audit.checks):
-        cases.append(build_vaccine_case(base, sensitive_audit))
+        cases.append(build_audit_case(base, sensitive_audit, RunMode.INITIAL_VACCINE))
 
     return tuple(cases)
+
+
+def build_upkeep_cases(base: CaseBase, audit: HarnessAudit) -> tuple[CaseFile, ...]:
+    """Build one upkeep case from the first layer group that has a failing check, or none."""
+    for is_sensitive in (False, True):
+        gap_audit = keep_first_failing_checks(keep_layers(audit, is_sensitive=is_sensitive))
+
+        if any(not check.is_passing for check in gap_audit.checks):
+            return (build_audit_case(base, gap_audit, RunMode.UPKEEP),)
+
+    return ()

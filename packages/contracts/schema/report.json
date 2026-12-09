@@ -7,7 +7,7 @@
       "type": "string"
     },
     "mode": {
-      "enum": ["initial_vaccine", "improvement"],
+      "enum": ["initial_vaccine", "improvement", "upkeep"],
       "title": "RunMode",
       "type": "string"
     },
@@ -392,6 +392,14 @@
             "title": "Pull Request Count",
             "type": "integer"
           },
+          "affected_directories": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Affected Directories",
+            "type": "array"
+          },
           "harness_coverage": {
             "default": [],
             "items": {
@@ -466,7 +474,7 @@
         "additionalProperties": false,
         "properties": {
           "mode": {
-            "enum": ["initial_vaccine", "improvement"],
+            "enum": ["initial_vaccine", "improvement", "upkeep"],
             "title": "RunMode",
             "type": "string"
           },
@@ -528,6 +536,18 @@
           "reasoning": {
             "maxLength": 4000,
             "title": "Reasoning",
+            "type": "string"
+          },
+          "agent_before": {
+            "default": "",
+            "maxLength": 400,
+            "title": "Agent Before",
+            "type": "string"
+          },
+          "agent_after": {
+            "default": "",
+            "maxLength": 400,
+            "title": "Agent After",
             "type": "string"
           },
           "files": {

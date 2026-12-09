@@ -14,6 +14,9 @@ class CollectedFindings(ContractModel):
     window_start: AwareDatetime
     ignored_author_count: int = Field(default=0, ge=0)
     findings: tuple[Finding, ...]
+    changed_paths_by_pull_request: dict[int, tuple[str, ...]] = Field(
+        default_factory=dict[int, tuple[str, ...]]
+    )
     open_pull_request_count: int = Field(ge=0)
     collected_pull_request_count: int = Field(default=0, ge=0)
     rejected_pull_request_titles: tuple[str, ...] = ()

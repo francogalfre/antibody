@@ -112,6 +112,7 @@ class CommitNode(GitHubModel):
 
 class Author(GitHubModel):
     login: str
+    type_name: str | None = Field(default=None, alias="__typename")
 
 
 class PullRequestNode(GitHubModel):
@@ -145,14 +146,21 @@ class CommitMessageNode(GitHubModel):
     commit: CommitMessage
 
 
+class ChangedFile(GitHubModel):
+    path: str
+
+
 class PullRequestCommitMessages(PullRequestNode):
     commits: Connection[CommitMessageNode]
+    files: Connection[ChangedFile] = Connection[ChangedFile](nodes=())
 
 
 class PullRequestAuthorship(GitHubModel):
     pull_request_number: int
     author_login: str | None
     commit_messages: tuple[str, ...]
+    is_author_bot: bool = False
+    changed_paths: tuple[str, ...] = ()
 
 
 class PullRequestFailedChecks(PullRequestNode):

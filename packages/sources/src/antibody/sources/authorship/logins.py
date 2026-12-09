@@ -14,3 +14,7 @@ CODING_AGENT_LOGINS = frozenset(
         "sweep-ai",
     }
 )
+
+MAINTENANCE_BOT_LOGINS = frozenset(
+    {"dependabot", "renovate", "renovate-bot", "github-actions", "pre-commit-ci", "snyk-bot"}
+)

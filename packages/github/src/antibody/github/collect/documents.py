@@ -1,4 +1,7 @@
-from antibody.github.collect.limits import MAXIMUM_COMMITS_PER_PULL_REQUEST
+from antibody.github.collect.limits import (
+    MAXIMUM_CHANGED_FILES_PER_PULL_REQUEST,
+    MAXIMUM_COMMITS_PER_PULL_REQUEST,
+)
 
 SELECTION_PLACEHOLDER = "__SELECTION__"
 
@@ -9,7 +12,7 @@ query($owner: String!, $name: String!, $cursor: String, $pageSize: Int!) {
       first: $pageSize, after: $cursor, orderBy: {field: UPDATED_AT, direction: DESC}
     ) {
       pageInfo { hasNextPage endCursor }
-      nodes { number url updatedAt author { login } __SELECTION__ }
+      nodes { number url updatedAt author { login __typename } __SELECTION__ }
     }
   }
   rateLimit { remaining cost resetAt }
@@ -68,4 +71,5 @@ commits(last: 1) {
 
 AUTHORSHIP_SELECTION = f"""
 commits(last: {MAXIMUM_COMMITS_PER_PULL_REQUEST}) {{ nodes {{ commit {{ message }} }} }}
+files(first: {MAXIMUM_CHANGED_FILES_PER_PULL_REQUEST}) {{ nodes {{ path }} }}
 """

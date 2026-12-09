@@ -1,9 +1,15 @@
 from antibody.action.writer.feedback import render_feedback
-from antibody.action.writer.limits import NEXT_STEPS_TEXT, TITLE_MAX_LENGTH, TITLE_PREFIX
+from antibody.action.writer.limits import (
+    AGENT_BEHAVIOR_HEADING,
+    NEXT_STEPS_TEXT,
+    TITLE_MAX_LENGTH,
+    TITLE_PREFIX,
+)
 from antibody.action.writer.neutralize import neutralize_text
 from antibody.action.writer.reading import render_reading
 from antibody.action.writer.schema import BodyInput
 from antibody.action.writer.sections import (
+    render_agent_behavior,
     render_changes,
     render_footer,
     render_not_fixed,
@@ -29,9 +35,11 @@ def build_pull_request_title(patch: Patch, repository: str) -> str:
 def render_pull_request_body(body_input: BodyInput) -> str:
     """Render the pull request body from structured data, with no model involved."""
     reading = render_reading(body_input)
+    agent_behavior = render_agent_behavior(body_input)
 
     sections = [
         f"## 💡 In one sentence\n\n{render_sentence(body_input)}",
+        *([f"{AGENT_BEHAVIOR_HEADING}\n\n{agent_behavior}"] if agent_behavior else []),
         *([f"## 🔎 What Antibody read\n\n{reading}"] if reading else []),
         *([f"## 📋 Comments not addressed\n\n{render_unaddressed(body_input)}"] if reading else []),
         f"## 👀 What we saw\n\n{render_seen(body_input)}",

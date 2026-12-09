@@ -11,6 +11,7 @@ REPOSITORY = "acme/widgets"
 GROUP = build_group((11, 12, 13))
 SECTIONS = (
     "## 💡 In one sentence",
+    "## 🤖 How agents behave after this",
     "## 👀 What we saw",
     "## 🛠️ What changes",
     "## 🧠 Why this fix",
@@ -31,6 +32,8 @@ PATCH = Patch(
         "- Another sentence in AGENTS.md: rejected, the rule already exists and was ignored.\n"
         "- A type change: rejected, too large for one pull request."
     ),
+    agent_before="Agents wrote `any` in the api package and reviewers asked for a fix each time.",
+    agent_after="The lint check fails on `any` in the api package, so agents fix it before review.",
     files=(
         PatchFile(
             path="eslint.config.js",
@@ -119,3 +122,29 @@ def test_a_vaccine_body_lists_the_failing_audit_checks_with_their_detail() -> No
     assert "- `formatter_configured`: A formatter is configured. No formatter configuration" in body
     assert "found 1 gap to close" in body
     assert build_pull_request_title(patch, REPOSITORY) == "Antibody: stop any in the api"
+
+
+def test_the_body_shows_what_an_agent_does_before_and_after() -> None:
+    body = render_group_body()
+
+    assert "- **Before:** Agents wrote `any` in the api package" in body
+    assert "- **After:** The lint check fails on `any` in the api package" in body
+
+
+def test_a_patch_without_agent_behavior_has_no_such_section() -> None:
+    patch = PATCH.model_copy(update={"agent_before": "", "agent_after": ""})
+
+    body = render_pull_request_body(
+        BodyInput(repository=REPOSITORY, patch=patch, group=GROUP, cost_in_dollars=0.0, trial=None)
+    )
+
+    assert "How agents behave after this" not in body
+
+
+def test_the_body_says_what_antibody_checked_and_never_claims_a_check_that_did_not_run() -> None:
+    body = render_group_body()
+
+    assert "every path is on the write allowlist" in body
+    assert "No repository code ran in these checks." in body
+    assert "Your CI checks on this pull request are the verification that counts." in body
+    assert "tests passed" not in body

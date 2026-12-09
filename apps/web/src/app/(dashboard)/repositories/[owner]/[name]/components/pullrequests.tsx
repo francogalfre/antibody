@@ -16,7 +16,11 @@ function describeKind(row: PullRequestRow): string {
     return "Vaccine";
   }
 
-  return row.mode === "improvement" ? "Improvement" : "Pull request";
+  if (row.mode === "improvement") {
+    return "Improvement";
+  }
+
+  return row.mode === "upkeep" ? "Upkeep" : "Pull request";
 }
 
 function describeTitle(row: PullRequestRow): string {

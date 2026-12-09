@@ -74,7 +74,3 @@ KIND_PATTERNS: tuple[tuple[str, HarnessFileKind], ...] = (
     (locations.PULL_REQUEST_TEMPLATE_TREE, HarnessFileKind.PULL_REQUEST_TEMPLATE),
     (locations.MEMORY_FILE, HarnessFileKind.MEMORY),
 )
-
-SKIPPED_DIRECTORY_NAMES: frozenset[str] = frozenset(
-    {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", "target", "vendor"}
-)

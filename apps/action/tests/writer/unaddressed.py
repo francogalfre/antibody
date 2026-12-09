@@ -40,7 +40,7 @@ def test_comment_on_product_code_is_marked_outside_the_harness() -> None:
     table = render_unaddressed(build_body_input((finding,)))
 
     assert "`apps/relay/main.go`" in table
-    assert "Outside the harness" in table
+    assert "On product code" in table
     assert finding.url in table
 
 

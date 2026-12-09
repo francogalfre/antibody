@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from antibody.action.artifact.schema import CollectedFindings
 from antibody.action.steps.agent.analysis import analyze_findings
 from antibody.action.steps.agent.schema import AgentInputs, AnalysisRequest
@@ -40,7 +42,7 @@ def build_request(
                 collected_pull_request_count=collected_pull_request_count,
             ),
             configuration=AntibodyConfiguration(),
-            state=StateFile(),
+            state=StateFile(is_vaccinated=True),
             memory=memory,
             stored_memory=memory,
             harness_files=(),
@@ -69,6 +71,16 @@ async def test_ci_group_on_most_pull_requests_is_dropped_as_environment_noise() 
     assert analysis.selected_groups == ()
     assert [outcome.kind for outcome in analysis.skipped] == [GroupOutcomeKind.DROPPED]
     assert analysis.skipped[0].reasons == (ENVIRONMENT_NOISE_REASON,)
+
+
+async def test_chosen_groups_are_still_selected_when_the_repository_is_not_vaccinated() -> None:
+    request = build_request(build_ci_findings(12), collected_pull_request_count=36)
+    unvaccinated = replace(request, inputs=replace(request.inputs, state=StateFile()))
+
+    analysis = await analyze_findings(unvaccinated)
+
+    assert len(analysis.selected_groups) == 1
+    assert analysis.skipped == ()
 
 
 async def test_ci_group_on_a_third_of_the_pull_requests_is_selected() -> None:

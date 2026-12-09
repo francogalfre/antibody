@@ -63,8 +63,14 @@ def test_a_bare_repository_fails_everything_but_the_vacuous_reviewer_rule(
 
     passing = {check.id for check in audit.checks if check.is_passing}
 
-    assert passing == {rules.REVIEWER_CONFIGURED.id}
-    assert audit.score == rules.REVIEWER_CONFIGURED.weight
+    vacuous = {
+        rules.REVIEWER_CONFIGURED.id,
+        rules.AGENT_ENTRY_POINTS.id,
+        rules.SCOPED_RULES_EXIST.id,
+    }
+
+    assert passing == vacuous
+    assert audit.score == sum(rule.weight for rule in RULES if rule.id in vacuous)
     assert audit.harness_paths == ()
     assert audit.detected_tools == ()
 
@@ -250,3 +256,67 @@ def test_evidence_paths_are_capped(write_repository: WriteRepository) -> None:
     check = find_check(audit_checkout(root), rules.INSTRUCTIONS_FOR_EACH_AGENT.id)
 
     assert len(check.evidence_paths) == 10
+
+
+def test_the_verify_command_must_be_written_in_an_instruction_file(
+    write_repository: WriteRepository,
+) -> None:
+    undocumented = write_repository({"AGENTS.md": "# Rules\n\nBe careful.\n"})
+
+    assert not find_check(
+        audit_checkout(undocumented), rules.VERIFY_COMMAND_DOCUMENTED.id
+    ).is_passing
+
+    documented = write_repository({"AGENTS.md": "Run `uv run pytest` before pushing.\n"})
+
+    assert find_check(audit_checkout(documented), rules.VERIFY_COMMAND_DOCUMENTED.id).is_passing
+
+
+def build_several_areas() -> dict[str, str]:
+    return {
+        "apps/web/main.ts": "x\n",
+        "apps/api/main.ts": "x\n",
+        "packages/core/main.ts": "x\n",
+        "AGENTS.md": "# a\n",
+    }
+
+
+def test_several_code_areas_without_scoped_rules_fail(write_repository: WriteRepository) -> None:
+    root = write_repository(build_several_areas())
+
+    check = find_check(audit_checkout(root), rules.SCOPED_RULES_EXIST.id)
+
+    assert not check.is_passing
+    assert "3 code areas" in check.detail
+
+
+def test_a_scoped_rule_satisfies_several_code_areas(write_repository: WriteRepository) -> None:
+    root = write_repository({**build_several_areas(), ".claude/rules/web.md": "# web\n"})
+
+    check = find_check(audit_checkout(root), rules.SCOPED_RULES_EXIST.id)
+
+    assert check.is_passing
+    assert check.evidence_paths == (".claude/rules/web.md",)
+
+
+def test_agents_need_a_pointer_to_the_memory_or_a_decision_log(
+    write_repository: WriteRepository,
+) -> None:
+    missing = write_repository({"AGENTS.md": "# a\n", ".antibody/memory.md": "# m\n"})
+
+    assert not find_check(audit_checkout(missing), rules.SHARED_MEMORY_REFERENCED.id).is_passing
+
+    logged = write_repository({"docs/adr/0001-use-zod.md": "# adr\n"})
+
+    assert find_check(audit_checkout(logged), rules.SHARED_MEMORY_REFERENCED.id).is_passing
+
+
+def test_pointing_agents_at_the_memory_file_satisfies_the_audit(
+    write_repository: WriteRepository,
+) -> None:
+    before = write_repository({"AGENTS.md": "# a\n", ".antibody/memory.md": "# m\n"})
+    assert not find_check(audit_checkout(before), rules.SHARED_MEMORY_REFERENCED.id).is_passing
+
+    after = write_repository({"AGENTS.md": "# a\n\nRead `.antibody/memory.md` before you start.\n"})
+
+    assert find_check(audit_checkout(after), rules.SHARED_MEMORY_REFERENCED.id).is_passing

@@ -3,6 +3,7 @@ from antibody.contracts.finding.enums import FindingSource
 from antibody.contracts.finding.schema import Finding
 from antibody.sources.candidate.schema import Candidate
 from antibody.sources.dispatch.registry import PARSERS
+from antibody.sources.evidence.excerpt import attach_code_excerpt
 from antibody.sources.identify.classify import classify_source
 from antibody.sources.relationship.filter import is_author_ignored, is_author_unrelated
 
@@ -32,7 +33,9 @@ def parse_candidate(
     if source is FindingSource.HUMAN and is_author_unrelated(candidate):
         return None
 
-    return PARSERS[source](candidate, repository)
+    finding = PARSERS[source](candidate, repository)
+
+    return attach_code_excerpt(finding, candidate.diff_hunk)
 
 
 def parse_candidates(

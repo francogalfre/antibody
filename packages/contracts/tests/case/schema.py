@@ -40,3 +40,8 @@ def test_vaccine_with_audit_is_accepted() -> None:
     case_file = CaseFile.model_validate(build_case_payload(mode="initial_vaccine", audit=audit))
 
     assert case_file.audit is not None
+
+
+def test_upkeep_without_audit_is_rejected() -> None:
+    with pytest.raises(ValidationError):
+        CaseFile.model_validate(build_case_payload(mode="upkeep"))

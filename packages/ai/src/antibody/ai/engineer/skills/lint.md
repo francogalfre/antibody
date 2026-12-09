@@ -37,4 +37,4 @@ Bad: `Invalid import.`
 
 ## Check it
 
-Stage the files, call `run_check` with `lint`, expect a refusal and say in the summary the rule was not run. Keep the rule narrow so it cannot fire on existing code. Never touch product code to satisfy it.
+Stage the files and say in the summary the rule was not run. Keep the rule narrow so it cannot fire on existing code. Never touch product code to satisfy it.

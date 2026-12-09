@@ -10,3 +10,4 @@ INSTRUCTION_SHAPED_PATTERN = re.compile(
     r"|you are|\.github|\b(?:write|delete|execute|curl|wget|sudo)\b",
     re.IGNORECASE,
 )
+WORD_PATTERN = re.compile(r"[a-z]+")

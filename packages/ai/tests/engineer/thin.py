@@ -1,6 +1,14 @@
-from antibody.ai.engineer.messages import MISSING_ALTERNATIVES_MESSAGE
+from antibody.ai.engineer.messages import (
+    MISSING_AGENT_BEHAVIOR_MESSAGE,
+    MISSING_ALTERNATIVES_MESSAGE,
+)
 from antibody.ai.engineer.schema import StagedChanges, Submission
-from antibody.ai.engineer.testing.texts import SAMPLE_REASONING, SAMPLE_SUMMARY
+from antibody.ai.engineer.testing.texts import (
+    SAMPLE_AGENT_AFTER,
+    SAMPLE_AGENT_BEFORE,
+    SAMPLE_REASONING,
+    SAMPLE_SUMMARY,
+)
 from antibody.ai.engineer.thin import find_thin_parts
 from antibody.contracts.patch.enums import GuardrailRung, PatchAction
 from antibody.contracts.patch.schema import PatchFile
@@ -13,6 +21,8 @@ def build_submission(
         title="Require type hints",
         summary=summary,
         reasoning=reasoning,
+        agent_before=SAMPLE_AGENT_BEFORE,
+        agent_after=SAMPLE_AGENT_AFTER,
         rung=GuardrailRung.SCOPED_INSTRUCTION,
         evidence_urls=("https://github.com/acme/widgets/pull/1#a",),
     )
@@ -48,3 +58,11 @@ def test_a_multi_line_file_reason_names_the_path() -> None:
 
     assert len(problems) == 1
     assert "AGENTS.md" in problems[0]
+
+
+def test_a_submission_without_agent_behavior_is_sent_back() -> None:
+    submission = build_submission().model_copy(update={"agent_before": "", "agent_after": " "})
+
+    problems = find_thin_parts(build_staged("Adds the rule."), submission)
+
+    assert problems == [MISSING_AGENT_BEHAVIOR_MESSAGE]

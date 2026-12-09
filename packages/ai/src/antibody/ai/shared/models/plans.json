@@ -1,0 +1,20 @@
+{
+  "economy": {
+    "reader": "deepseek/deepseek-v4.1-flash",
+    "engineer": "moonshotai/kimi-k2.7-code",
+    "reviewer": "qwen/qwen3.8-flash",
+    "rough_cost_per_run_in_dollars": 0.2
+  },
+  "balanced": {
+    "reader": "deepseek/deepseek-v4.1-flash",
+    "engineer": "deepseek/deepseek-v4-pro",
+    "reviewer": "qwen/qwen3.8-flash",
+    "rough_cost_per_run_in_dollars": 0.8
+  },
+  "max": {
+    "reader": "google/gemini-3.5-flash-lite",
+    "engineer": "anthropic/claude-sonnet-5.5",
+    "reviewer": "x-ai/grok-4.3",
+    "rough_cost_per_run_in_dollars": 2.5
+  }
+}

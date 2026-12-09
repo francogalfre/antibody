@@ -12,6 +12,10 @@ What the change prevents, one line, at most 72 characters. Example: `Stop any in
 
 One plain paragraph, 80 to 800 characters, for a person who has not seen the audit or the comments. Say what kept going wrong, why it matters, and what the change does now. Example: "Reviewers asked five times to stop using `any` in the API package, and the instruction file already said so. A lint rule now fails the check when `any` appears there, so the mistake is caught before review." Never copy comment text. Explain a term a newcomer would not know in a few words.
 
+## agent_before and agent_after
+
+One concrete sentence each, at most 400 characters, shown as Before and After near the top of the pull request. Before: what a coding agent did here that caused the problem. After: what it does once this is merged, naming the rule, check or file that changes it. Example: Before: "Agents added `any` in the API package and reviewers asked for a fix each time." After: "The lint check fails on `any` in the API package, so the agent fixes it before it opens the pull request." Describe the effect you expect, never a test you did not run.
+
 ## reasoning
 
 Two parts and nothing else:
@@ -32,7 +36,7 @@ The `reason` of every file is one line, at most 200 characters.
 
 ## Tests
 
-Call `run_check` before you submit anything that is code or configuration. This job refuses to run repository code, so the reply is a refusal: say in the summary that the change was not checked. Do not claim a check passed that you did not run.
+This job cannot run repository code. Say in the summary that the change was not checked. Do not claim a check passed that you did not run.
 
 ## Report-only items
 

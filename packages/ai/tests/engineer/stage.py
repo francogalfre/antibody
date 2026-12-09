@@ -7,7 +7,7 @@ from antibody.contracts.patch.schema import PatchFile
 
 
 def build_change(path: str, content: str = "Use type hints.") -> PatchFile:
-    return PatchFile(path=path, action=PatchAction.REPLACE, content=content, reason="Covers api.")
+    return PatchFile(path=path, action=PatchAction.CREATE, content=content, reason="Covers api.")
 
 
 def test_never_paths_are_refused_and_nothing_is_staged(dependencies: EngineerDependencies) -> None:

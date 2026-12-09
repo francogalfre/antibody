@@ -2,7 +2,7 @@
   "additionalProperties": false,
   "properties": {
     "mode": {
-      "enum": ["initial_vaccine", "improvement"],
+      "enum": ["initial_vaccine", "improvement", "upkeep"],
       "title": "RunMode",
       "type": "string"
     },
@@ -64,6 +64,18 @@
     "reasoning": {
       "maxLength": 4000,
       "title": "Reasoning",
+      "type": "string"
+    },
+    "agent_before": {
+      "default": "",
+      "maxLength": 400,
+      "title": "Agent Before",
+      "type": "string"
+    },
+    "agent_after": {
+      "default": "",
+      "maxLength": 400,
+      "title": "Agent After",
       "type": "string"
     },
     "files": {

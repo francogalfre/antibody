@@ -1,3 +1,4 @@
+from antibody.action.coverage.eligible import is_file_able_to_cover
 from antibody.action.coverage.limits import (
     CHUNK_SEPARATOR,
     ENFORCED_KINDS,
@@ -35,10 +36,13 @@ def build_chunks(harness_files: tuple[HarnessFile, ...]) -> tuple[HarnessChunk, 
         harness_files: The harness files of the checkout.
 
     Returns:
-        The chunks in file order.
+        The chunks in file order, only from files that can cover a repository rule.
     """
     chunks = tuple(
-        chunk for harness_file in harness_files for chunk in split_harness_file(harness_file)
+        chunk
+        for harness_file in harness_files
+        if is_file_able_to_cover(harness_file)
+        for chunk in split_harness_file(harness_file)
     )
 
     return chunks[:MAXIMUM_CHUNKS]

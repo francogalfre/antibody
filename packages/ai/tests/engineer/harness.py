@@ -14,7 +14,6 @@ from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.harness.enums import HarnessFileKind
 from antibody.contracts.harness.schema import HarnessFile
 from antibody.contracts.patch.enums import PatchAction
-from antibody.contracts.patch.schema import PatchFile
 
 EXTRA_FILES_COUNT = 25
 
@@ -57,15 +56,11 @@ def test_the_case_prefix_caps_the_harness_paths_and_counts_the_rest(case_file: C
     assert f"- {EXTRA_FILES_COUNT} more, see list_harness" in prefix
 
 
-def build_write(path: str) -> PatchFile:
-    return PatchFile(path=path, action=PatchAction.REPLACE, content="# x\n", reason="Test.")
-
-
 def test_the_memory_file_is_never_written_whole(dependencies: EngineerDependencies) -> None:
     run_context = RunContext(deps=dependencies, model=TestModel(), usage=RunUsage())
 
     for path in (MEMORY_PATH, f"./{MEMORY_PATH}"):
-        outcome = write_harness_file(run_context, build_write(path))
+        outcome = write_harness_file(run_context, path, PatchAction.REPLACE, "Test.", "# x\n")
 
         assert not outcome.is_staged
         assert outcome.refusal_reason == MEMORY_WHOLE_WRITE_REASON
@@ -76,7 +71,7 @@ def test_the_memory_file_is_never_written_whole(dependencies: EngineerDependenci
 def test_other_harness_files_are_still_written(dependencies: EngineerDependencies) -> None:
     run_context = RunContext(deps=dependencies, model=TestModel(), usage=RunUsage())
 
-    outcome = write_harness_file(run_context, build_write("AGENTS.md"))
+    outcome = write_harness_file(run_context, "AGENTS.md", PatchAction.REPLACE, "Test.", "# x\n")
 
     assert outcome.is_staged
 
@@ -84,8 +79,8 @@ def test_other_harness_files_are_still_written(dependencies: EngineerDependencie
 def test_a_second_write_to_the_same_path_is_refused(dependencies: EngineerDependencies) -> None:
     run_context = RunContext(deps=dependencies, model=TestModel(), usage=RunUsage())
 
-    first = write_harness_file(run_context, build_write("AGENTS.md"))
-    second = write_harness_file(run_context, build_write("AGENTS.md"))
+    first = write_harness_file(run_context, "AGENTS.md", PatchAction.REPLACE, "Test.", "# x\n")
+    second = write_harness_file(run_context, "AGENTS.md", PatchAction.REPLACE, "Test.", "# x\n")
 
     assert first.is_staged
     assert not second.is_staged
@@ -95,8 +90,20 @@ def test_a_second_write_to_the_same_path_is_refused(dependencies: EngineerDepend
 def test_a_refused_write_does_not_use_up_the_path(dependencies: EngineerDependencies) -> None:
     run_context = RunContext(deps=dependencies, model=TestModel(), usage=RunUsage())
 
-    refused = write_harness_file(run_context, build_write(".env"))
-    allowed = write_harness_file(run_context, build_write("AGENTS.md"))
+    refused = write_harness_file(run_context, ".env", PatchAction.REPLACE, "Test.", "# x\n")
+    allowed = write_harness_file(run_context, "AGENTS.md", PatchAction.REPLACE, "Test.", "# x\n")
 
     assert not refused.is_staged
     assert allowed.is_staged
+
+
+def test_a_write_with_missing_content_is_refused_with_what_to_fix(
+    dependencies: EngineerDependencies,
+) -> None:
+    run_context = RunContext(deps=dependencies, model=TestModel(), usage=RunUsage())
+
+    outcome = write_harness_file(run_context, "AGENTS.md", PatchAction.CREATE, "Covers.")
+
+    assert not outcome.is_staged
+    assert outcome.refusal_reason is not None
+    assert "content" in outcome.refusal_reason

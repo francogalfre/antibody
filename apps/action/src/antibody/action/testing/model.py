@@ -14,7 +14,12 @@ from pydantic_ai.messages import (
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from antibody.ai.engineer.schema import Submission
-from antibody.ai.engineer.testing.texts import SAMPLE_REASONING, SAMPLE_SUMMARY
+from antibody.ai.engineer.testing.texts import (
+    SAMPLE_AGENT_AFTER,
+    SAMPLE_AGENT_BEFORE,
+    SAMPLE_REASONING,
+    SAMPLE_SUMMARY,
+)
 from antibody.ai.reviewer.schema import ReviewVerdict
 from antibody.contracts.patch.enums import GuardrailRung, PatchAction
 from antibody.contracts.patch.schema import PatchFile
@@ -129,7 +134,7 @@ def build_write() -> dict[str, JsonValue]:
         reason="Covers the repeated comment.",
     )
 
-    return {"change": change.model_dump(mode="json")}
+    return change.model_dump(mode="json")
 
 
 def build_submission(prompt: str) -> dict[str, JsonValue]:
@@ -141,6 +146,8 @@ def build_submission(prompt: str) -> dict[str, JsonValue]:
         title="Stop any in the api package",
         summary=SAMPLE_SUMMARY,
         reasoning=SAMPLE_REASONING,
+        agent_before=SAMPLE_AGENT_BEFORE,
+        agent_after=SAMPLE_AGENT_AFTER,
         rung=GuardrailRung.SCOPED_INSTRUCTION,
         evidence_urls=tuple(urls),
         audit_check_ids=check_ids,

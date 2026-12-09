@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from antibody.action.overrides.load import build_model_overrides, load_environment_overrides
-from antibody.contracts.configuration.enums import ModelPreset, ModelProvider
+from antibody.contracts.configuration.enums import ModelProvider
 
 
 def test_an_empty_environment_sets_no_override() -> None:
@@ -12,6 +12,24 @@ def test_an_empty_environment_sets_no_override() -> None:
     assert overrides.model_preset is None
     assert overrides.reader_model is None
     assert overrides.decision_model == "typesafe:jev-latest"
+
+
+def test_the_budget_is_read_from_the_environment() -> None:
+    overrides = load_environment_overrides({"ANTIBODY_BUDGET_IN_DOLLARS": "0.5"})
+
+    assert overrides.budget_in_dollars_per_run == 0.5
+
+
+def test_a_blank_budget_is_not_set() -> None:
+    assert (
+        load_environment_overrides({"ANTIBODY_BUDGET_IN_DOLLARS": ""}).budget_in_dollars_per_run
+        is None
+    )
+
+
+def test_a_budget_below_the_minimum_is_rejected() -> None:
+    with pytest.raises(ValidationError):
+        load_environment_overrides({"ANTIBODY_BUDGET_IN_DOLLARS": "0.001"})
 
 
 def test_every_variable_is_read() -> None:
@@ -28,7 +46,7 @@ def test_every_variable_is_read() -> None:
     )
 
     assert overrides.model_provider is ModelProvider.VERCEL_AI_GATEWAY
-    assert overrides.model_preset is ModelPreset.MAX
+    assert overrides.model_preset == "max"
     assert overrides.engineer_model == "vercel:anthropic/claude-opus-5.5"
     assert overrides.light_engineer_model == "vercel:anthropic/claude-haiku-5.5"
     assert overrides.decision_model == "typesafe:jev-preview"

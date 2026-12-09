@@ -47,7 +47,7 @@ async def review_with_decision_model(
         BudgetExhaustedError: When the budget is gone before or during the review.
         ModelBehaviorError: When the decision model cannot produce a valid answer.
     """
-    prompt = render_review_request(request.case_file, request.patch)
+    prompt = render_review_request(request.case_file, request.patch, request.cited_files)
 
     call = BudgetedCall(
         role=AgentRole.REVIEWER,

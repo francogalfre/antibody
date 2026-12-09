@@ -56,3 +56,25 @@ def test_existing_permissions_cannot_change_while_adding_hooks(tmp_path: Path) -
     (tmp_path / ".claude/settings.json").write_text('{"permissions": {"deny": ["Bash(rm:*)"]}}')
 
     assert build_policy(tmp_path).find_content_refusal(".claude/settings.json", "{}") is not None
+
+
+def test_a_skill_without_frontmatter_is_refused(tmp_path: Path) -> None:
+    refusal = build_policy(tmp_path).find_content_refusal(
+        ".agents/skills/release/SKILL.md", "# x\n"
+    )
+
+    assert refusal is not None
+    assert "frontmatter" in refusal
+
+
+def test_a_check_script_with_an_unknown_command_is_refused(tmp_path: Path) -> None:
+    refusal = build_policy(tmp_path).find_content_refusal("scripts/check.sh", "bun run deploy\n")
+
+    assert refusal is not None
+    assert "manifests" in refusal
+
+
+def test_a_check_script_with_a_declared_command_is_accepted(tmp_path: Path) -> None:
+    (tmp_path / "package.json").write_text('{"scripts": {"lint": "eslint ."}}')
+
+    assert build_policy(tmp_path).find_content_refusal("scripts/check.sh", "bun run lint\n") is None

@@ -1,12 +1,17 @@
 import asyncio
 import sys
+from pathlib import Path
 from typing import Annotated
 
+import structlog
 import typer
 from pydantic import SecretStr
 
 from antibody.action.cli.context import build_step_context
+from antibody.action.cli.directory import build_default_output_directory
+from antibody.action.cli.documents import build_dry_run_documents
 from antibody.action.cli.render import render_outcome
+from antibody.action.cli.save import save_dry_run_documents
 from antibody.action.connection.connect import connect_with_token
 from antibody.action.diagnosis.run import diagnose_repository
 from antibody.action.oidc.transport import HttpxTransport
@@ -23,6 +28,15 @@ from antibody.sources.grouping.embed import FastEmbedEmbedder
 
 RepositoryOption = Annotated[str, typer.Option(help="Repository as owner/name.")]
 TokenOption = Annotated[str, typer.Option(envvar="GITHUB_TOKEN", help="GitHub token.")]
+OutputDirectoryOption = Annotated[
+    Path | None,
+    typer.Option(
+        envvar="ANTIBODY_DRYRUN_DIRECTORY",
+        help="Where a dry run saves pull-request.md. Default: next to the checkout.",
+    ),
+]
+
+logger = structlog.get_logger()
 
 
 def scan(repository: RepositoryOption, token: TokenOption) -> None:
@@ -45,8 +59,11 @@ def diagnose(repository: RepositoryOption, token: TokenOption) -> None:
     typer.echo(diagnosis.model_dump_json(indent=2))
 
 
-async def run_locally(*, is_dry_run: bool) -> PublishOutcome:
-    """Run the pipeline with the read token, and the app token for the writes of a real run."""
+async def run_locally(*, is_dry_run: bool, output_directory: Path | None = None) -> PublishOutcome:
+    """Run the pipeline with the read token, and the app token for the writes of a real run.
+
+    A dry run also saves every proposed pull request as a pull-request.md with its diff.
+    """
     context = build_step_context()
     transport = HttpxTransport()
     client = connect_with_token(context.environment.github_token)
@@ -55,12 +72,25 @@ async def run_locally(*, is_dry_run: bool) -> PublishOutcome:
     )
     tools = PipelineTools(client, transport, FastEmbedEmbedder(), publish_client=publish_client)
 
-    return await run_pipeline(context, tools, is_dry_run=is_dry_run)
+    outcome = await run_pipeline(context, tools, is_dry_run=is_dry_run)
+
+    if is_dry_run:
+        directory = output_directory or build_default_output_directory(context.environment)
+        paths = save_dry_run_documents(
+            build_dry_run_documents(outcome), context.checkout_directory, directory
+        )
+        logger.info("dry_run.saved", directory=str(directory), files=[str(path) for path in paths])
+
+    return outcome
 
 
-def run(*, dry_run: Annotated[bool, typer.Option(help="Never write to GitHub.")] = True) -> None:
-    """Run the whole pipeline locally. A dry run prints the patches and pull request bodies."""
-    outcome = asyncio.run(run_locally(is_dry_run=dry_run))
+def run(
+    *,
+    dry_run: Annotated[bool, typer.Option(help="Never write to GitHub.")] = True,
+    output_directory: OutputDirectoryOption = None,
+) -> None:
+    """Run the whole pipeline locally. A dry run prints the patches and saves them with diffs."""
+    outcome = asyncio.run(run_locally(is_dry_run=dry_run, output_directory=output_directory))
 
     typer.echo(render_outcome(outcome))
 

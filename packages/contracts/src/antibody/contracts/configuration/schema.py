@@ -18,8 +18,16 @@ from antibody.contracts.configuration.defaults import (
     MINIMUM_BUDGET_IN_DOLLARS_PER_RUN,
 )
 from antibody.contracts.configuration.enums import ModelPreset, ModelProvider, SupportedAgent
+from antibody.contracts.configuration.patterns import MODEL_ID_PATTERN
 from antibody.contracts.finding.enums import FindingSource
 from antibody.contracts.trial.enums import TrialAgent
+
+
+class ModelPlan(ContractModel):
+    reader: str = Field(pattern=MODEL_ID_PATTERN)
+    engineer: str = Field(pattern=MODEL_ID_PATTERN)
+    reviewer: str = Field(pattern=MODEL_ID_PATTERN)
+    rough_cost_per_run_in_dollars: float = Field(gt=0)
 
 
 class AntibodyConfiguration(ContractModel):

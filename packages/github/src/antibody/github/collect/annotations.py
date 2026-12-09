@@ -6,6 +6,7 @@ from antibody.github.collect.pages import collect_pull_requests
 from antibody.github.collect.query import build_query
 from antibody.github.collect.schema import (
     CheckRun,
+    CheckSuite,
     CollectionRequest,
     PullRequestCommits,
     PullRequestFailedChecks,
@@ -31,6 +32,22 @@ def is_check_run_failed_in_window(check_run: CheckRun, since: datetime) -> bool:
     return check_run.completed_at is not None and check_run.completed_at >= since
 
 
+def name_workflow(check_run: CheckRun, suite: CheckSuite) -> CheckRun:
+    """Copy the workflow name of a check suite onto its check run.
+
+    Args:
+        check_run: A check run of the suite.
+        suite: The check suite that holds the check run.
+
+    Returns:
+        The check run with the workflow name, unchanged when the suite has no workflow run.
+    """
+    if suite.workflow_run is None:
+        return check_run
+
+    return check_run.model_copy(update={"workflow_name": suite.workflow_run.workflow.name})
+
+
 def flatten_failed_check_runs(
     pull_request: PullRequestCommits, since: datetime
 ) -> PullRequestFailedChecks:
@@ -44,7 +61,7 @@ def flatten_failed_check_runs(
         The pull request with a flat tuple of failed check runs.
     """
     check_runs = tuple(
-        check_run
+        name_workflow(check_run, suite)
         for commit_node in pull_request.commits.nodes
         for suite in commit_node.commit.check_suites.nodes
         for check_run in suite.check_runs.nodes

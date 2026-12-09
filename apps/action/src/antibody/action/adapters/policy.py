@@ -2,7 +2,9 @@ from pathlib import Path
 
 from antibody.contracts.harness.enums import RiskTier
 from antibody.harness.allowlist.check import check_path_in_checkout
+from antibody.harness.script.check import check_script_file
 from antibody.harness.settings.check import check_settings_change
+from antibody.harness.skill.check import check_skill_file
 
 
 class CheckoutPathPolicy:
@@ -20,6 +22,16 @@ class CheckoutPathPolicy:
         """Give the fixed sentence that refuses the proposed content of a path, if any."""
         current_file = self.checkout_directory / path
         current_text = current_file.read_text() if current_file.is_file() else None
-        verdict = check_settings_change(path, current_text, proposed_text)
+        settings_verdict = check_settings_change(path, current_text, proposed_text)
 
-        return verdict.reason.value if verdict.reason is not None else None
+        if settings_verdict.reason is not None:
+            return settings_verdict.reason.value
+
+        skill_refusal = check_skill_file(path, proposed_text)
+
+        if skill_refusal is not None:
+            return skill_refusal.value
+
+        script_refusal = check_script_file(path, proposed_text, self.checkout_directory)
+
+        return script_refusal.value if script_refusal is not None else None

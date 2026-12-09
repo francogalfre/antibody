@@ -29,6 +29,7 @@ class Comment(GitHubModel):
     author: Actor | None
     author_association: str
     body: str
+    diff_hunk: str | None = None
     created_at: AwareDatetime
     url: str
 
@@ -65,7 +66,14 @@ class CheckAnnotation(GitHubModel):
     message: str
     title: str | None
     annotation_level: str | None
+    raw_details: str | None = None
     location: AnnotationLocation | None
+
+
+class CheckStep(GitHubModel):
+    name: str
+    number: int
+    conclusion: str | None
 
 
 class CheckRun(GitHubModel):
@@ -77,9 +85,20 @@ class CheckRun(GitHubModel):
     text: str | None
     completed_at: AwareDatetime | None
     annotations: Connection[CheckAnnotation]
+    steps: Connection[CheckStep] = Connection[CheckStep](nodes=())
+    workflow_name: str | None = None
+
+
+class Workflow(GitHubModel):
+    name: str
+
+
+class WorkflowRun(GitHubModel):
+    workflow: Workflow
 
 
 class CheckSuite(GitHubModel):
+    workflow_run: WorkflowRun | None = None
     check_runs: Connection[CheckRun]
 
 
@@ -93,6 +112,7 @@ class CommitNode(GitHubModel):
 
 class Author(GitHubModel):
     login: str
+    type_name: str | None = Field(default=None, alias="__typename")
 
 
 class PullRequestNode(GitHubModel):
@@ -126,14 +146,21 @@ class CommitMessageNode(GitHubModel):
     commit: CommitMessage
 
 
+class ChangedFile(GitHubModel):
+    path: str
+
+
 class PullRequestCommitMessages(PullRequestNode):
     commits: Connection[CommitMessageNode]
+    files: Connection[ChangedFile] = Connection[ChangedFile](nodes=())
 
 
 class PullRequestAuthorship(GitHubModel):
     pull_request_number: int
     author_login: str | None
     commit_messages: tuple[str, ...]
+    is_author_bot: bool = False
+    changed_paths: tuple[str, ...] = ()
 
 
 class PullRequestFailedChecks(PullRequestNode):

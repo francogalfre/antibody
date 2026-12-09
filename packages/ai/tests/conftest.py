@@ -94,6 +94,10 @@ class FakeRepositoryReader:
         """Return the stored file, or None."""
         return self.files.get(path)
 
+    def list_files(self, directory: str) -> tuple[str, ...]:
+        """Return the stored files under the directory."""
+        return tuple(path for path in self.files if path.startswith(f"{directory}/"))
+
     def search_code(self, query: str) -> tuple[SearchHit, ...]:
         """Return one hit per stored file that contains the query."""
         return tuple(
@@ -108,6 +112,8 @@ class FakeRepositoryReader:
 
 
 class FakeCheckRunner:
+    is_available = True
+
     def run_check(self, check_kind: CheckKind) -> CheckOutcome:
         """Pass every check."""
         result = CheckResult(command=check_kind.value, is_passing=True, output_excerpt="ok")
@@ -116,6 +122,8 @@ class FakeCheckRunner:
 
 
 class RefusingCheckRunner:
+    is_available = False
+
     def run_check(self, check_kind: CheckKind) -> CheckOutcome:
         """Refuse every check, naming it."""
         return CheckOutcome(result=None, refusal_reason=f"{check_kind.value} is not executed.")
@@ -213,7 +221,9 @@ def dependencies(case_file: CaseFile) -> EngineerDependencies:
         path_policy=FakePathPolicy(),
         memory_store=FakeMemoryStore(),
         harness_catalog=FakeHarnessCatalog(),
-        repository_reader=FakeRepositoryReader({"src/api/users.py": "def get(id): ..."}),
+        repository_reader=FakeRepositoryReader(
+            {"src/api/users.py": "def get(id): ...", "AGENTS.md": "# Existing instructions\n"}
+        ),
         check_runner=FakeCheckRunner(),
     )
 

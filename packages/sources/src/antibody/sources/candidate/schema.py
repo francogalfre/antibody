@@ -13,6 +13,7 @@ class Candidate(BaseModel):
     is_bot_author: bool
     author_association: str
     body: str
+    diff_hunk: str | None = None
     path: str | None
     line: int | None
     url: str

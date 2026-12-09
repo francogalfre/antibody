@@ -16,10 +16,10 @@ ENGINEER_TOOLS = [
     search_code,
     read_history,
     write_harness_file,
-    run_check,
     read_library_docs,
     lookup_latest_version,
 ]
+CHECK_TOOLS = [run_check]
 ENGINEER_OUTPUTS = [
     ToolOutput(submit_changes, name="submit_changes"),
     ToolOutput(decline_changes, name="decline_changes"),

@@ -7,7 +7,11 @@ from antibody.action.overrides.messages import (
 from antibody.ai.shared.models.exceptions import InvalidModelNameError
 from antibody.ai.shared.models.parse import parse_model_name
 from antibody.ai.shared.models.providers import DECISION_MODEL_PREFIX, DEFAULT_DECISION_MODEL
-from antibody.contracts.configuration.enums import ModelPreset, ModelProvider
+from antibody.contracts.configuration.defaults import (
+    MAXIMUM_BUDGET_IN_DOLLARS_PER_RUN,
+    MINIMUM_BUDGET_IN_DOLLARS_PER_RUN,
+)
+from antibody.contracts.configuration.enums import ModelProvider
 
 
 class EnvironmentOverrides(BaseModel):
@@ -16,16 +20,25 @@ class EnvironmentOverrides(BaseModel):
     )
 
     model_provider: ModelProvider | None = Field(default=None, alias="ANTIBODY_MODEL_PROVIDER")
-    model_preset: ModelPreset | None = Field(default=None, alias="ANTIBODY_MODEL_PRESET")
+    model_preset: str | None = Field(default=None, alias="ANTIBODY_MODEL_PRESET")
+    model_plans: str | None = Field(default=None, alias="ANTIBODY_MODEL_PLANS")
     reader_model: str | None = Field(default=None, alias="ANTIBODY_READER_MODEL")
     engineer_model: str | None = Field(default=None, alias="ANTIBODY_ENGINEER_MODEL")
     light_engineer_model: str | None = Field(default=None, alias="ANTIBODY_LIGHT_ENGINEER_MODEL")
     reviewer_model: str | None = Field(default=None, alias="ANTIBODY_REVIEWER_MODEL")
     decision_model: str = Field(default=DEFAULT_DECISION_MODEL, alias="ANTIBODY_DECISION_MODEL")
+    budget_in_dollars_per_run: float | None = Field(
+        default=None,
+        alias="ANTIBODY_BUDGET_IN_DOLLARS",
+        ge=MINIMUM_BUDGET_IN_DOLLARS_PER_RUN,
+        le=MAXIMUM_BUDGET_IN_DOLLARS_PER_RUN,
+    )
 
     @field_validator(
         "model_provider",
         "model_preset",
+        "model_plans",
+        "budget_in_dollars_per_run",
         "reader_model",
         "engineer_model",
         "light_engineer_model",

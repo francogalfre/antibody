@@ -6,7 +6,12 @@ from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from antibody.ai.engineer.schema import Submission
-from antibody.ai.engineer.testing.texts import SAMPLE_REASONING, SAMPLE_SUMMARY
+from antibody.ai.engineer.testing.texts import (
+    SAMPLE_AGENT_AFTER,
+    SAMPLE_AGENT_BEFORE,
+    SAMPLE_REASONING,
+    SAMPLE_SUMMARY,
+)
 from antibody.ai.reviewer.schema import ReviewVerdict
 from antibody.ai.shared.budget.limits import REVISION_REQUEST_LIMIT
 from antibody.ai.shared.clock.create import create_run_deadline
@@ -31,16 +36,16 @@ SECONDS_PER_MINUTE = 60
 OUTPUT_STEP_NAME = "output"
 WRITE: Step = (
     "write_harness_file",
-    {
-        "change": PatchFile(
-            path="AGENTS.md", action=PatchAction.REPLACE, content="Use hints.", reason="Covers."
-        ).model_dump(mode="json")
-    },
+    PatchFile(
+        path="AGENTS.md", action=PatchAction.REPLACE, content="Use hints.", reason="Covers."
+    ).model_dump(mode="json"),
 )
 SUBMISSION = Submission(
     title="Require type hints",
     summary=SAMPLE_SUMMARY,
     reasoning=SAMPLE_REASONING,
+    agent_before=SAMPLE_AGENT_BEFORE,
+    agent_after=SAMPLE_AGENT_AFTER,
     rung=GuardrailRung.SCOPED_INSTRUCTION,
     failure_cause=FailureCause.MISSING_CONVENTION,
     evidence_urls=("https://example.test/comment/1",),

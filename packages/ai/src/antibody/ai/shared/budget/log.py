@@ -29,6 +29,16 @@ def log_tool_call(role: AgentRole, tool_name: str, response_characters: int) -> 
     )
 
 
+def log_budget_exhausted(budget: SequentialBudget, role: AgentRole | None = None) -> None:
+    """Log that the dollar budget ended the work, with what was spent and the limit."""
+    logger.warning(
+        "budget.exhausted",
+        role=role.value if role else None,
+        spent_in_dollars=round(budget.spent_in_dollars, 6),
+        limit_in_dollars=budget.limit_in_dollars,
+    )
+
+
 def log_spend_summary(budget: SequentialBudget) -> None:
     """Log what every role spent, then the total of the run."""
     for role, spend in budget.spend_by_role.items():

@@ -3,7 +3,7 @@ import { z } from "zod";
 export const caseSchema = z
   .object({
     repository: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
-    mode: z.enum(["initial_vaccine", "improvement"]),
+    mode: z.enum(["initial_vaccine", "improvement", "upkeep"]),
     supported_agents: z.array(z.enum(["claude_code", "codex", "cursor", "pi", "copilot"])),
     group: z.union([
       z
@@ -58,6 +58,7 @@ export const caseSchema = z
             )
             .min(1),
           pull_request_count: z.number().int().gte(1),
+          affected_directories: z.array(z.string()).default([]),
           harness_coverage: z
             .array(
               z

@@ -24,9 +24,9 @@ NOTHING_RECURRED_TEXT = (
     "audit, not from review comments."
 )
 NOTHING_UNADDRESSED_TEXT = "Every comment read is covered by this change."
-UNADDRESSED_NO_PATH_TEXT = "No file path, so no harness file can answer it."
+UNADDRESSED_NO_PATH_TEXT = "No file path, so it cannot be scoped to a folder until it repeats."
 UNADDRESSED_OUTSIDE_HARNESS_TEXT = (
-    "Outside the harness: product code or docs, not changed by Antibody."
+    "On product code, which Antibody never edits. It becomes a scoped rule once it repeats."
 )
 UNADDRESSED_NOT_RECURRING_TEXT = "Appeared once, so it did not repeat enough to act on."
 NEXT_STEPS_TEXT = "\n".join(
@@ -53,10 +53,20 @@ REVERT_TEXT = (
     "To undo it after merging, revert the merge commit."
 )
 SENSITIVE_RISK_TEXT = (
-    "This pull request changes git hooks, CI checks or setup scripts. "
+    "This pull request changes git hooks, check scripts, CI checks or setup scripts. "
     "Read every file below line by line before you merge it."
 )
-STANDARD_RISK_TEXT = "Standard risk: instructions, lint and format configuration, memory."
+STANDARD_RISK_TEXT = (
+    "Standard risk: instructions, lint and format configuration, memory. "
+    "No product code, dependency or workflow is touched."
+)
+AGENT_BEHAVIOR_HEADING = "## 🤖 How agents behave after this"
+STATIC_CHECKS_TEXT = (
+    "Checked by Antibody before this pull request was opened: every path is on the write "
+    "allowlist, and the content passes the static checks (file syntax, skill frontmatter, "
+    "check script commands, hook safety). No repository code ran in these checks."
+)
+CI_VERIFIES_TEXT = "Your CI checks on this pull request are the verification that counts."
 NOT_RUN_TEXT = (
     "Not run in the agent job: the agent job never executes repository code, so the rule "
     "has not been executed yet. The trial and the checks of your CI decide."

@@ -11,11 +11,22 @@ Use this for rung 5: the repository repeats a task and agents get it wrong, and 
 
 ## Write the skill
 
-Place it where the repository already keeps skills (`.claude/skills/<name>/SKILL.md` or `.agents/skills/<name>/SKILL.md`). Follow the format of any skill that already exists there.
+Place it where the repository already keeps skills (`.claude/skills/<name>/SKILL.md` or `.agents/skills/<name>/SKILL.md`). Follow the format of any skill that already exists there. When `.claude/skills` is a symlink to `.agents/skills`, write under `.agents/skills`: a write through a symlink is refused, and the link already exposes the new skill to Claude Code. Do not create a duplicate under the other folder.
 
-- Name: one lowercase word or a short hyphenated phrase, naming the task.
-- Description: when to use it, in one sentence, so an agent can route to it.
-- Body: the ordered steps, the exact files to touch, the commands to run to verify, and the mistakes reviewers keep catching.
+The file starts with a frontmatter block, and code refuses a skill without it:
+
+```markdown
+---
+name: add-endpoint
+description: Use when adding an API endpoint, to know the files to touch and the checks to run.
+---
+
+1. Steps.
+```
+
+- Name: lowercase words joined by hyphens, at most 64 characters, equal to the folder name.
+- Description: when to use it, in one sentence of at most 1024 characters, so an agent can route to it.
+- Body, never empty. Steps: the ordered steps, the exact files to touch, the commands to run to verify, and the mistakes reviewers keep catching.
 - Short. Concrete paths and commands, taken from the history, not general advice.
 - In your own words. Never paste comment text.
 

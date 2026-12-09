@@ -18,7 +18,11 @@ export async function findInstalledRepository(claims: ActionsClaims): Promise<Re
     organizationId,
     async (transaction) =>
       transaction
-        .select({ id: repositories.id, defaultBranch: repositories.defaultBranch })
+        .select({
+          id: repositories.id,
+          defaultBranch: repositories.defaultBranch,
+          isActive: repositories.isActive,
+        })
         .from(repositories)
         .where(
           and(
@@ -32,5 +36,5 @@ export async function findInstalledRepository(claims: ActionsClaims): Promise<Re
     return null;
   }
 
-  return { organizationId, repositoryId: repository.id };
+  return { organizationId, repositoryId: repository.id, isActive: repository.isActive };
 }

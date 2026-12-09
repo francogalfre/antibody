@@ -8,6 +8,11 @@ export const publishBodySchema = z.object({
   repository: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
 });
 
+export type InstallationLookup = {
+  installationId: number;
+  isActive: boolean;
+};
+
 export type PublishLogFields = {
   repository: string;
   installationId?: number;
@@ -24,7 +29,7 @@ export type PublishLimiter = {
 
 export type PublishDependencies = {
   authenticate: (request: Request) => Promise<AuthenticationOutcome>;
-  findInstallationId: (claims: ActionsClaims) => Promise<number | null>;
+  findInstallation: (claims: ActionsClaims) => Promise<InstallationLookup | null>;
   mintCredential: (request: TokenRequest) => Promise<InstallationCredential>;
   limiter: PublishLimiter;
   logger: PublishLogger;

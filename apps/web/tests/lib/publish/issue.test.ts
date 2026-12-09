@@ -5,7 +5,11 @@ import { createPublishLimiter } from "@/lib/publish/limiter";
 
 import type { TokenRequest } from "@/lib/github/schema";
 import type { ActionsClaims } from "@/lib/oidc/schema";
-import type { PublishDependencies, PublishLogFields } from "@/lib/publish/schema";
+import type {
+  InstallationLookup,
+  PublishDependencies,
+  PublishLogFields,
+} from "@/lib/publish/schema";
 
 const SECRET_TOKEN = "ghs_secret_value";
 const REPOSITORY = "acme/shop";
@@ -40,14 +44,14 @@ function rejectWith(status: number): PublishDependencies["authenticate"] {
 
 function buildHarness(
   overrides: Partial<PublishDependencies> = {},
-  installationId: number | null = 77,
+  installation: InstallationLookup | null = { installationId: 77, isActive: true },
 ): Harness {
   const mintRequests: TokenRequest[] = [];
   const logs: Harness["logs"] = [];
 
   const dependencies: PublishDependencies = {
     authenticate: async () => ({ isAuthenticated: true, claims: CLAIMS }),
-    findInstallationId: async () => installationId,
+    findInstallation: async () => installation,
     mintCredential: async (request) => {
       mintRequests.push(request);
 
@@ -161,6 +165,21 @@ describe("publish token route", () => {
     );
 
     expect(response.status).toBe(404);
+    expect(mintRequests).toHaveLength(0);
+  });
+
+  test("an inactive repository gets a 409 and no token", async () => {
+    const { dependencies, mintRequests } = buildHarness(
+      {},
+      { installationId: 77, isActive: false },
+    );
+
+    const response = await issuePublishToken(
+      buildRequest({ repository: REPOSITORY }),
+      dependencies,
+    );
+
+    expect(response.status).toBe(409);
     expect(mintRequests).toHaveLength(0);
   });
 

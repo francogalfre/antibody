@@ -23,6 +23,7 @@ import type {
 export type ReportTarget = {
   organizationId: string;
   repositoryId: string;
+  isActive: boolean;
 };
 
 type ProblemIdentifiers = Map<string, string>;

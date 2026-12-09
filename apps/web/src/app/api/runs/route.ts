@@ -1,7 +1,7 @@
 import { reportSchema } from "@antibody/contracts/report";
 
 import { authenticateRequest } from "@/lib/api/authenticate";
-import { respondBadRequest, respondForbidden } from "@/lib/api/respond";
+import { respondBadRequest, respondForbidden, respondInactive } from "@/lib/api/respond";
 import { mapReportToDrafts } from "@/lib/reports/map";
 import { findInstalledRepository } from "@/lib/reports/repository";
 import { storeReport } from "@/lib/reports/store";
@@ -31,6 +31,10 @@ export async function POST(request: Request): Promise<Response> {
 
   if (!target) {
     return respondForbidden("The repository is not installed.");
+  }
+
+  if (!target.isActive) {
+    return respondInactive();
   }
 
   const runId = await storeReport(target, mapReportToDrafts(parsed.data));

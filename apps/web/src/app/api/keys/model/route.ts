@@ -1,5 +1,5 @@
 import { authenticateRequest } from "@/lib/api/authenticate";
-import { respondForbidden } from "@/lib/api/respond";
+import { respondForbidden, respondInactive } from "@/lib/api/respond";
 import { readModelProvider } from "@/lib/keys/model";
 import { readPlainApiKey } from "@/lib/keys/store";
 import { isAgentJob } from "@/lib/oidc/workflow";
@@ -25,6 +25,10 @@ export async function POST(request: Request): Promise<Response> {
 
   if (!target) {
     return respondForbidden("The repository is not installed.");
+  }
+
+  if (!target.isActive) {
+    return respondInactive();
   }
 
   const provider = await readModelProvider(target.organizationId);

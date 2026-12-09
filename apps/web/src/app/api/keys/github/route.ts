@@ -1,6 +1,6 @@
 import { authenticateRequest } from "@/lib/api/authenticate";
 import { mintInstallationCredential } from "@/lib/github/token";
-import { findInstallationId } from "@/lib/publish/installation";
+import { findInstallation } from "@/lib/publish/installation";
 import { issuePublishToken } from "@/lib/publish/issue";
 import { createPublishLimiter } from "@/lib/publish/limiter";
 import { createStandardLogger } from "@/lib/publish/logger";
@@ -13,7 +13,7 @@ const logger = createStandardLogger();
 export async function POST(request: Request): Promise<Response> {
   return issuePublishToken(request, {
     authenticate: authenticateRequest,
-    findInstallationId,
+    findInstallation,
     mintCredential: mintInstallationCredential,
     limiter,
     logger,

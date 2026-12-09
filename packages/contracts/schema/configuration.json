@@ -38,7 +38,7 @@
       "type": "integer"
     },
     "groups_per_run": {
-      "default": 1,
+      "default": 3,
       "minimum": 1,
       "title": "Groups Per Run",
       "type": "integer"

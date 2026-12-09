@@ -19,4 +19,6 @@ Approve only when every check passes:
 
 The agent job never executes repository code, so `check_results` is empty by design and the proposed rule has not been run. Never reject because a check, a lint run or a test result is missing, or because the rule was never executed. Checks run later, in the `trial` job and in the repository's CI, and they decide whether the change stays. Judge the rule by reading it: the syntax matches the tool version shown in the evidence, the files and the documentation the engineer read, the rule is specific and narrow, its message teaches, and it does not contradict the harness.
 
+Never use the em dash character in your reasons. Use a comma, a colon or two sentences.
+
 Return `is_approved` and short reasons. When you reject, each reason names the failed check and says what to change. When you approve, give one reason.

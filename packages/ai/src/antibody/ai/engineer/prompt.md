@@ -70,7 +70,11 @@ The repository may use any language. Use the linter, formatter, type checker and
 
 ## Limits
 
-- You have about 12 tool calls. The case file already lists the harness files and the failing checks, so read only the files you will change or need to quote, then stage and submit.
+- You have about 16 tool calls, and after 8 the read tools are taken away. The case file already holds the comments, the current content of the closest harness files, the harness file names and the allowlist. Read at most 3 other files, then stage with `write_harness_file` and submit. Near the limit only `submit_changes` and `decline_changes` remain, so never leave the answer for last.
+- Edit a file by changing the section the fix needs and keeping every other line. Never rewrite a whole file, and never write a file identical to the current one: code refuses both.
+- Never create a substitute artifact. If the right target is not writable (for example a manifest script), or no existing file can carry the fix, call `decline_changes` or list it in `not_fixed` with why. A file the audit cannot credit is worse than no file.
+- When `write_harness_file` refuses a path, the reply names writable files. Pick one of them or decline. Do not retry the same path.
+- Never use the em dash character in any text you write. Use a comma, a colon or two sentences.
 - One topic per patch. Few files, few lines. What does not fit waits for the next run.
 - No change without evidence. In an improvement run cite the finding urls from the case file in `evidence_urls`. In an initial vaccine cite the failing audit check ids in `audit_check_ids`.
 - Every rule is specific and testable. One rule per problem. Do not duplicate or contradict what the harness already says.

@@ -14,3 +14,24 @@ SUMMARY_MIN_CHARACTERS = 80
 SUMMARY_MAX_CHARACTERS = 800
 FILE_REASON_MAX_CHARACTERS = 200
 ALTERNATIVE_BULLET_PREFIXES = ("- ", "* ")
+SEED_FILES_MAX_COUNT = 2
+SEED_FILE_MAX_CHARACTERS = 4_000
+WRITABLE_SUGGESTIONS_MAX_COUNT = 8
+REWRITE_MIN_LINES = 20
+REWRITE_REMOVED_FRACTION_MAX = 0.5
+READ_TOOL_CALLS_MAX_COUNT = 8
+FINAL_ANSWER_TOOL_CALLS_RESERVED = 4
+FINAL_ANSWER_REQUESTS_RESERVED = 3
+TOOL_RETRIES_MAX_COUNT = 3
+READ_TOOL_NAMES = frozenset(
+    {
+        "read_memory",
+        "list_harness",
+        "read_file",
+        "search_code",
+        "read_history",
+        "read_library_docs",
+        "lookup_latest_version",
+        "load_capability",
+    }
+)

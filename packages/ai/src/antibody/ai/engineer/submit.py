@@ -14,6 +14,7 @@ from antibody.ai.engineer.schema import (
 )
 from antibody.ai.engineer.stage import find_highest_tier
 from antibody.ai.engineer.thin import find_thin_parts
+from antibody.ai.shared.safety.dash import remove_em_dashes
 from antibody.contracts.case.schema import CaseFile
 from antibody.contracts.patch.limits import REPORT_ONLY_NOTES_MAX_COUNT
 from antibody.contracts.patch.schema import Patch
@@ -60,15 +61,18 @@ def build_patch(dependencies: EngineerDependencies, submission: Submission) -> P
         rung=submission.rung,
         failure_cause=submission.failure_cause,
         risk_tier=find_highest_tier(staged),
-        title=submission.title,
-        summary=submission.summary,
-        reasoning=submission.reasoning,
+        title=remove_em_dashes(submission.title),
+        summary=remove_em_dashes(submission.summary),
+        reasoning=remove_em_dashes(submission.reasoning),
         files=tuple(staged.files.values()),
         evidence_urls=submission.evidence_urls,
         audit_check_ids=submission.audit_check_ids,
         check_results=tuple(staged.check_results),
         report_only_notes=tuple(
-            [*submission.not_fixed, *staged.report_only_notes][:REPORT_ONLY_NOTES_MAX_COUNT]
+            remove_em_dashes(note)
+            for note in [*submission.not_fixed, *staged.report_only_notes][
+                :REPORT_ONLY_NOTES_MAX_COUNT
+            ]
         ),
     )
 

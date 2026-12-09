@@ -28,3 +28,10 @@ class ModelKeyResponse(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     key: SecretStr
+
+
+class RunGateResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    should_run: bool
+    reason: str

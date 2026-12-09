@@ -5,6 +5,7 @@ from antibody.action.oidc.key import resolve_model_key
 from antibody.action.oidc.request import (
     build_model_key_request,
     build_report_request,
+    build_run_gate_request,
     build_token_request,
 )
 from antibody.action.testing.transport import FakeHttpTransport
@@ -37,6 +38,14 @@ def test_report_request_posts_the_report_json() -> None:
 
     assert request.url == "https://antibody.example/api/runs"
     assert request.body == '{"a": 1}'
+
+
+def test_run_gate_request_posts_to_the_gate_path() -> None:
+    request = build_run_gate_request("https://antibody.example/", "oidc-token")
+
+    assert request.method == "POST"
+    assert request.url == "https://antibody.example/api/gate"
+    assert request.headers["Authorization"] == "Bearer oidc-token"
 
 
 def test_configured_key_is_used_without_any_request() -> None:

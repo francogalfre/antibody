@@ -8,7 +8,7 @@ MODEL_PRICES: dict[str, ModelPrices] = {
     "openai/gpt-6-sol": ModelPrices(4.0, 15.0),
     "openai/gpt-6.1-sol": ModelPrices(4.0, 15.0),
     "deepseek/deepseek-v4.1-flash": ModelPrices(0.12, 0.48),
-    "deepseek/deepseek-v4-pro": ModelPrices(0.89, 1.51),
+    "deepseek/deepseek-v4-pro": ModelPrices(0.80, 1.56),
     "z-ai/glm-5.3": ModelPrices(0.07, 1.40, 0.069),
     "qwen/qwen3.8-flash": ModelPrices(0.11, 0.38),
     "moonshotai/kimi-k2.7-code": ModelPrices(0.63, 3.50),

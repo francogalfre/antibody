@@ -49,7 +49,7 @@ def test_every_role_resolves_to_a_model_with_a_price(
 
 
 def test_openrouter_names_resolve_to_the_openrouter_model() -> None:
-    roles = select_default(ModelProvider.OPENROUTER, ModelPreset.BALANCED)
+    roles = select_default(ModelProvider.OPENROUTER, ModelPreset.ECONOMY)
 
     assert isinstance(roles.engineer.model, str)
     model = infer_model(roles.engineer.model, provider_factory=build_test_provider)
@@ -65,7 +65,7 @@ def test_vercel_names_resolve_to_a_chat_model() -> None:
     model = infer_model(roles.engineer.model, provider_factory=build_test_provider)
 
     assert isinstance(model, OpenAIChatModel)
-    assert "zai/glm-5.3" in repr(model)
+    assert "moonshotai/kimi-k2.7-code" in repr(model)
 
 
 def test_economy_engineer_thinks_low_and_is_capped_and_the_reader_has_no_settings() -> None:
@@ -124,7 +124,7 @@ def test_every_plan_has_a_light_engineer_with_a_price() -> None:
 def test_economy_names_the_expected_models() -> None:
     roles = select_default(ModelProvider.OPENROUTER, ModelPreset.ECONOMY)
 
-    assert roles.engineer.model == "openrouter:z-ai/glm-5.3"
+    assert roles.engineer.model == "openrouter:moonshotai/kimi-k2.7-code"
     assert roles.reviewer.model == "openrouter:qwen/qwen3.8-flash"
     assert roles.light_engineer is not None
     assert roles.light_engineer.model == "openrouter:deepseek/deepseek-v4.1-flash"

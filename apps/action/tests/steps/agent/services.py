@@ -31,7 +31,7 @@ def test_the_services_carry_the_research_clients_and_the_economy_models() -> Non
     assert isinstance(services.documentation_client, Context7Client)
     assert services.documentation_client.headers == {"Authorization": "Bearer docs-key"}
     assert isinstance(services.registry_client, HttpRegistryClient)
-    assert services.roles.engineer.model == "openrouter:z-ai/glm-5.3"
+    assert services.roles.engineer.model == "openrouter:moonshotai/kimi-k2.7-code"
     assert services.roles.light_engineer is not None
     assert services.roles.light_engineer.model == "openrouter:deepseek/deepseek-v4.1-flash"
 

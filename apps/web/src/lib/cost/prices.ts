@@ -6,8 +6,8 @@ const PRICES_BY_MODEL = {
     outputInDollarsPerMillionTokens: 0.48,
   },
   "deepseek/deepseek-v4-pro": {
-    inputInDollarsPerMillionTokens: 0.89,
-    outputInDollarsPerMillionTokens: 1.51,
+    inputInDollarsPerMillionTokens: 0.8,
+    outputInDollarsPerMillionTokens: 1.56,
   },
   "z-ai/glm-5.3": {
     inputInDollarsPerMillionTokens: 0.07,

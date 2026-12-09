@@ -1,0 +1,1 @@
+Read `.agents/AGENTS.md` and follow it. That file and `documentation/` are the only source of truth for the rules of this repository. Nothing else in this file adds or changes any rule; it exists so every coding agent starts at the same place.

@@ -12,7 +12,7 @@ import {
 import { saveRepositorySchedule } from "@/lib/schedule/store";
 import { saveSettings } from "@/lib/settings/save";
 import { buildPullRequestBody, SETUP_TITLE } from "@/lib/setup/body";
-import { resolveApiUrl } from "@/lib/setup/deployment";
+import { readSetupDeployment } from "@/lib/setup/deployment";
 import { buildSetupFiles } from "@/lib/setup/files";
 import { openSetupPullRequest } from "@/lib/setup/pullrequest";
 import { buildSetupRedirect } from "@/lib/setup/redirect";
@@ -25,12 +25,7 @@ import type { SetupChoices, SetupFile } from "@/lib/setup/schema";
 const BOT_SUFFIX = "[bot]";
 
 async function renderSetupFiles(choices: SetupChoices): Promise<SetupFile[]> {
-  const environment = readEnvironment();
-
-  return buildSetupFiles(choices, await readTemplateSources(), {
-    actionReference: environment.ANTIBODY_ACTION_REFERENCE,
-    apiUrl: resolveApiUrl(environment.ANTIBODY_PUBLIC_URL),
-  });
+  return buildSetupFiles(choices, await readTemplateSources(), readSetupDeployment());
 }
 
 async function openPullRequestFor(

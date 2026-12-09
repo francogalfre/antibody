@@ -3,10 +3,12 @@ import { CheckmarkCircle02Icon } from "hugeicons-react";
 import { PageContainer } from "@/app/(dashboard)/components/container";
 import { RepositoryHeader } from "@/app/(dashboard)/repositories/[owner]/[name]/components/header";
 import { Metrics } from "@/app/(dashboard)/repositories/[owner]/[name]/components/metrics";
+import { RefreshForm } from "@/app/(dashboard)/repositories/[owner]/[name]/components/refresh";
 import { Sections } from "@/app/(dashboard)/repositories/[owner]/[name]/components/sections";
 import { loadDashboard } from "@/lib/dashboard/queries";
 import { listStoredKeys } from "@/lib/keys/store";
 import { requireRepositoryAccess } from "@/lib/organization/lookup";
+import { detectOutdatedWorkflow } from "@/lib/refresh/detect";
 import { loadRunDetails } from "@/lib/runs/store";
 import { readSetupPullRequestUrl } from "@/lib/setup/redirect";
 
@@ -55,6 +57,7 @@ export default async function RepositoryPage(
 
   const isActive = dashboard?.repository.isActive ?? false;
   const isAdded = (dashboard?.repository.setupPullRequestUrl ?? null) !== null;
+  const isOutdated = isAdded ? await detectOutdatedWorkflow(repository) : false;
   const initialTab = search["tab"] === "settings" ? "settings" : "runs";
 
   const setupUrl = readSetupPullRequestUrl(search["setup"]);
@@ -83,6 +86,7 @@ export default async function RepositoryPage(
           </span>
         </p>
       ) : null}
+      {isOutdated ? <RefreshForm owner={repository.owner} name={repository.name} /> : null}
       <Metrics
         recurringCount={recurringCount}
         resolvedCount={resolvedCount}

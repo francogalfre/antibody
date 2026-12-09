@@ -1,3 +1,5 @@
+from antibody.ai.engineer.alternatives import UNWRITABLE_TIERS, render_writable_suggestions
+from antibody.ai.engineer.change import find_change_problem
 from antibody.ai.engineer.limits import PATCH_LINES_MAX_COUNT
 from antibody.ai.engineer.messages import (
     NEVER_TIER_REASON,
@@ -133,6 +135,13 @@ def stage_file(dependencies: EngineerDependencies, change: PatchFile) -> WriteOu
 
     if refusal is None:
         refusal = dependencies.path_policy.find_content_refusal(change.path, change.content)
+
+    if refusal is None and change.path != MEMORY_PATH:
+        current = dependencies.repository_reader.read_file(change.path)
+        refusal = find_change_problem(current, change)
+
+    if refusal is not None and tier in UNWRITABLE_TIERS:
+        refusal += render_writable_suggestions(dependencies)
 
     if refusal is not None:
         if tier is RiskTier.REPORT_ONLY:

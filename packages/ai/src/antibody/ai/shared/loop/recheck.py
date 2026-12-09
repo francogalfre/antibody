@@ -1,3 +1,5 @@
+from antibody.ai.engineer.change import find_change_problem
+from antibody.ai.engineer.paths import MEMORY_PATH
 from antibody.ai.engineer.schema import PathPolicy
 from antibody.ai.shared.cause.check import find_cause_contradiction
 from antibody.ai.shared.loop.memory import find_memory_damage
@@ -38,6 +40,30 @@ def find_content_refusal(path_policy: PathPolicy, patch: Patch) -> str | None:
 
         if refusal is not None:
             return refusal
+
+    return None
+
+
+def find_change_refusal(run_input: CaseRunInput, patch: Patch) -> str | None:
+    """Find the first file that is a no-op or a whole rewrite of the file it replaces.
+
+    Args:
+        run_input: The case run wiring, which reads the current files.
+        patch: The patch to check.
+
+    Returns:
+        A sentence naming the path and the problem, or None when every file is a real edit.
+    """
+    reader = run_input.dependencies.repository_reader
+
+    for file in patch.files:
+        if file.path == MEMORY_PATH:
+            continue
+
+        problem = find_change_problem(reader.read_file(file.path), file)
+
+        if problem is not None:
+            return f"{file.path}: {problem}"
 
     return None
 
@@ -91,10 +117,10 @@ def recheck_patch(run_input: CaseRunInput, patch: Patch) -> CaseOutcome:
     if not are_all_paths_publishable(path_policy, patch):
         return PatchDropped(reasons=(FORBIDDEN_PATH_DROP_REASON,))
 
-    content_refusal = find_content_refusal(path_policy, patch)
+    file_refusal = find_content_refusal(path_policy, patch) or find_change_refusal(run_input, patch)
 
-    if content_refusal is not None:
-        return PatchDropped(reasons=(content_refusal,))
+    if file_refusal is not None:
+        return PatchDropped(reasons=(file_refusal,))
 
     if not is_patch_tier_correct(path_policy, patch):
         return PatchDropped(reasons=(TIER_MISMATCH_DROP_REASON,))

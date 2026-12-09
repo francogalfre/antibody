@@ -2,7 +2,7 @@ from antibody.ai.shared.models.enums import AgentRole
 
 REQUEST_LIMIT_PER_ROLE: dict[AgentRole, int] = {
     AgentRole.READER: 3,
-    AgentRole.ENGINEER: 20,
+    AgentRole.ENGINEER: 24,
     AgentRole.REVIEWER: 3,
     AgentRole.JUDGE: 3,
 }
@@ -17,9 +17,9 @@ OUTPUT_TOKENS_LIMIT_PER_ROLE: dict[AgentRole, int] = {
 }
 TOOL_CALL_LIMIT_PER_ROLE: dict[AgentRole, int] = {
     AgentRole.READER: 0,
-    AgentRole.ENGINEER: 40,
+    AgentRole.ENGINEER: 20,
     AgentRole.REVIEWER: 0,
     AgentRole.JUDGE: 0,
 }
-REVISION_REQUEST_LIMIT = 10
-REVISION_TOOL_CALLS_LIMIT = 10
+REVISION_REQUEST_LIMIT = 12
+REVISION_TOOL_CALLS_LIMIT = 12

@@ -12,16 +12,18 @@ from antibody.action.writer.sections import (
     render_sentence,
     render_tests,
 )
+from antibody.action.writer.truncate import truncate_at_word_boundary
 from antibody.action.writer.unaddressed import render_unaddressed
 from antibody.action.writer.why import render_why
+from antibody.ai.shared.safety.dash import remove_em_dashes
 from antibody.contracts.patch.schema import Patch
 
 
 def build_pull_request_title(patch: Patch, repository: str) -> str:
     """Build `Antibody: <what the change prevents>`, within the title limit."""
-    title = neutralize_text(f"{TITLE_PREFIX}{patch.title}", repository)
+    title = remove_em_dashes(neutralize_text(f"{TITLE_PREFIX}{patch.title}", repository))
 
-    return title[:TITLE_MAX_LENGTH].rstrip()
+    return truncate_at_word_boundary(title, TITLE_MAX_LENGTH)
 
 
 def render_pull_request_body(body_input: BodyInput) -> str:
@@ -43,4 +45,4 @@ def render_pull_request_body(body_input: BodyInput) -> str:
         render_footer(),
     ]
 
-    return "\n\n".join(sections) + "\n"
+    return remove_em_dashes("\n\n".join(sections) + "\n")

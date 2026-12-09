@@ -2,6 +2,7 @@ from antibody.action.artifact.paths import PATCH_FILE_NAME
 from antibody.action.artifact.schema import PatchBundle
 from antibody.action.artifact.write import write_artifact
 from antibody.action.oidc.schema import HttpTransport
+from antibody.action.overrides.load import load_environment_overrides
 from antibody.action.steps.agent.analysis import analyze_findings
 from antibody.action.steps.agent.bundle import build_patch_bundle
 from antibody.action.steps.agent.decide import decide_case_files
@@ -35,7 +36,10 @@ async def run_agent_step(
 
     services = services or build_agent_services(context, inputs.configuration, transport)
     roles = services.roles
-    budget = create_run_budget(inputs.configuration.budget_in_dollars_per_run)
+    overrides = load_environment_overrides(context.process_environment)
+    budget = create_run_budget(
+        overrides.budget_in_dollars_per_run or inputs.configuration.budget_in_dollars_per_run
+    )
     analysis = await analyze_findings(
         AnalysisRequest(inputs, repository, context.now, roles, budget, embedder)
     )

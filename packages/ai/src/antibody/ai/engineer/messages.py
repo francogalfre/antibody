@@ -45,3 +45,41 @@ LONG_FILE_REASON_MESSAGE = (
     "The reason of every file must be one line of at most {maximum} characters. "
     "Too long or multi-line: {paths}."
 )
+NO_OP_REASON = "This content is identical to the current file. Change something or do not write it."
+WHOLE_REWRITE_REASON = (
+    "This rewrites most of an existing file. Keep the lines that stay and change only the "
+    "section the fix needs."
+)
+WRITABLE_SUGGESTION_TEXT = (
+    " Writable files in this repository: {paths}. Pick one of them, or decline_changes "
+    "and say in the reason why no writable file can fix it. Never create a substitute file."
+)
+NO_WRITABLE_SUGGESTION_TEXT = (
+    " No existing harness file is writable here. Decline with decline_changes and say why, "
+    "or list the problem in not_fixed. Never create a substitute file."
+)
+SEED_HEADING = (
+    "Current content of the harness files closest to this problem. You do not need to read "
+    "them again. Read at most 3 other files, then write and submit:"
+)
+ALLOWLIST_TEXT = "\n".join(
+    [
+        (
+            "Where you may write:\n"
+            "- standard: AGENTS.md, CLAUDE.md, .claude/rules/, .claude/skills/, .cursor/rules/, "
+            "lint, format and type configuration files, reviewer bot configuration."
+        ),
+        (
+            "- sensitive (its own patch): git hooks, agent hook files, scripts/check.* and "
+            "scripts/verify.*, CI workflow files Antibody created."
+        ),
+        (
+            "- never: manifests such as package.json and pyproject.toml, product code, tests, "
+            "lockfiles, dependencies, secrets."
+        ),
+        (
+            "When the right target is not writable, do not invent a substitute file: decline, "
+            "or list it in not_fixed."
+        ),
+    ]
+)

@@ -1,4 +1,5 @@
 from antibody.ai.engineer.limits import PREFIX_HARNESS_PATHS_MAX_COUNT
+from antibody.ai.engineer.seed import render_seed
 from antibody.ai.shared.safety.block import escape_untrusted_text
 from antibody.ai.shared.safety.evidence import render_audit, render_group
 from antibody.contracts.case.schema import CaseFile
@@ -57,5 +58,7 @@ def render_case_file(case_file: CaseFile) -> str:
             f"Mode: {case_file.mode.value}",
             *mode_lines,
             *audit_lines,
+            "",
+            *render_seed(case_file),
         ]
     )

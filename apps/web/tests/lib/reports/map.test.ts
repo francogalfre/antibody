@@ -121,6 +121,8 @@ describe("report mapping", () => {
         problemFingerprint: FINGERPRINT,
         number: 30,
         url: "https://github.com/acme/shop/pull/30",
+        title: "Antibody: use the logger",
+        mode: "improvement",
         rung: "lint_rule",
         riskTier: "standard",
       },

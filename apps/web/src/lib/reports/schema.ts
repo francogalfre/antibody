@@ -33,6 +33,8 @@ export type PullRequestDraft = {
   problemFingerprint: string | null;
   number: number;
   url: string;
+  title: string;
+  mode: ReportMode;
   rung: Rung;
   riskTier: RiskTier;
 };

@@ -17,6 +17,7 @@ export type PublishLogFields = {
   repository: string;
   installationId?: number;
   expiresAt?: string;
+  reason?: string;
 };
 
 export type PublishLogger = {

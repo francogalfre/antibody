@@ -8,6 +8,7 @@ import { Sections } from "@/app/(dashboard)/repositories/[owner]/[name]/componen
 import { loadDashboard } from "@/lib/dashboard/queries";
 import { listStoredKeys } from "@/lib/keys/store";
 import { requireRepositoryAccess } from "@/lib/organization/lookup";
+import { syncPullRequests } from "@/lib/pullrequests/sync";
 import { detectOutdatedWorkflow } from "@/lib/refresh/detect";
 import { loadRunDetails } from "@/lib/runs/store";
 import { readSetupPullRequestUrl } from "@/lib/setup/redirect";
@@ -39,6 +40,8 @@ export default async function RepositoryPage(
   const search = await properties.searchParams;
 
   const { organization, repository } = await requireRepositoryAccess(owner, name);
+  await syncPullRequests(organization.organizationId, repository);
+
   const dashboard = await loadDashboard(
     organization.organizationId,
     repository.owner,

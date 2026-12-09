@@ -31,11 +31,9 @@ SECONDS_PER_MINUTE = 60
 OUTPUT_STEP_NAME = "output"
 WRITE: Step = (
     "write_harness_file",
-    {
-        "change": PatchFile(
-            path="AGENTS.md", action=PatchAction.REPLACE, content="Use hints.", reason="Covers."
-        ).model_dump(mode="json")
-    },
+    PatchFile(
+        path="AGENTS.md", action=PatchAction.REPLACE, content="Use hints.", reason="Covers."
+    ).model_dump(mode="json"),
 )
 SUBMISSION = Submission(
     title="Require type hints",

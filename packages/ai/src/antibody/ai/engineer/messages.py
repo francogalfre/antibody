@@ -87,3 +87,9 @@ ALLOWLIST_TEXT = "\n".join(
         ),
     ]
 )
+INVALID_FILE_ARGUMENTS_MESSAGE = (
+    "This file change is not valid: {details}. Send path (relative to the repository root), "
+    "action (create, replace or delete), content (the full new text of the file, left out only "
+    "for delete) and reason (one line). Nothing was staged: call write_harness_file again with "
+    "the arguments fixed."
+)

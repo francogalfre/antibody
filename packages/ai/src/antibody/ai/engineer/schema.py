@@ -157,6 +157,8 @@ class RepositoryReader(Protocol):
 
 
 class CheckRunner(Protocol):
+    is_available: bool
+
     def run_check(self, check_kind: CheckKind) -> CheckOutcome:
         """Return the check result, or the reason the check is not run in this job."""
         ...

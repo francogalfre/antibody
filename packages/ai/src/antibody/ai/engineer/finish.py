@@ -3,12 +3,15 @@ from typing import override
 import structlog
 from pydantic_ai import RunContext
 from pydantic_ai.capabilities import AbstractCapability
+from pydantic_ai.messages import ModelResponse, ToolCallPart
 from pydantic_ai.tools import ToolDefinition
 from pydantic_ai.usage import UsageLimits
 
 from antibody.ai.engineer.limits import (
+    CAPABILITY_LOADS_MAX_COUNT,
     FINAL_ANSWER_REQUESTS_RESERVED,
     FINAL_ANSWER_TOOL_CALLS_RESERVED,
+    LOAD_CAPABILITY_TOOL_NAME,
     READ_TOOL_CALLS_MAX_COUNT,
     READ_TOOL_NAMES,
 )
@@ -40,6 +43,16 @@ class FinalAnswerGuard(AbstractCapability[EngineerDependencies]):
 
         return is_request_limit_near or is_tool_limit_near
 
+    def count_capability_loads(self, ctx: RunContext[EngineerDependencies]) -> int:
+        """Count the playbooks the model has already asked to load."""
+        return sum(
+            1
+            for message in ctx.messages
+            if isinstance(message, ModelResponse)
+            for part in message.parts
+            if isinstance(part, ToolCallPart) and part.tool_name == LOAD_CAPABILITY_TOOL_NAME
+        )
+
     @override
     async def prepare_tools(
         self, ctx: RunContext[EngineerDependencies], tool_defs: list[ToolDefinition]
@@ -48,7 +61,8 @@ class FinalAnswerGuard(AbstractCapability[EngineerDependencies]):
 
         Past the read allowance the read tools disappear, so the model writes and submits.
         Near the request or tool call limit every function tool disappears, so the model must
-        submit or decline instead of being dropped by the limit.
+        submit or decline instead of being dropped by the limit. After two playbook loads the
+        load tool disappears, so the model stops loading and starts writing.
         """
         if self.is_final_answer_due(ctx):
             logger.info("engineer.final_answer_forced", tool_calls=ctx.usage.tool_calls)
@@ -56,5 +70,8 @@ class FinalAnswerGuard(AbstractCapability[EngineerDependencies]):
 
         if ctx.usage.tool_calls >= self.read_tool_calls_max_count:
             return [tool for tool in tool_defs if tool.name not in READ_TOOL_NAMES]
+
+        if self.count_capability_loads(ctx) >= CAPABILITY_LOADS_MAX_COUNT:
+            return [tool for tool in tool_defs if tool.name != LOAD_CAPABILITY_TOOL_NAME]
 
         return tool_defs

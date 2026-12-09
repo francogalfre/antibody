@@ -25,6 +25,8 @@ TOOL_CALLS_PER_RESPONSE_MAX_COUNT = 10
 FINAL_ANSWER_TOOL_CALLS_RESERVED = 4
 FINAL_ANSWER_REQUESTS_RESERVED = 3
 TOOL_RETRIES_MAX_COUNT = 3
+CAPABILITY_LOADS_MAX_COUNT = 2
+LOAD_CAPABILITY_TOOL_NAME = "load_capability"
 READ_TOOL_NAMES = frozenset(
     {
         "read_memory",
@@ -34,6 +36,6 @@ READ_TOOL_NAMES = frozenset(
         "read_history",
         "read_library_docs",
         "lookup_latest_version",
-        "load_capability",
+        LOAD_CAPABILITY_TOOL_NAME,
     }
 )

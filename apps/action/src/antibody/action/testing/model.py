@@ -129,7 +129,7 @@ def build_write() -> dict[str, JsonValue]:
         reason="Covers the repeated comment.",
     )
 
-    return {"change": change.model_dump(mode="json")}
+    return change.model_dump(mode="json")
 
 
 def build_submission(prompt: str) -> dict[str, JsonValue]:

@@ -108,6 +108,8 @@ class FakeRepositoryReader:
 
 
 class FakeCheckRunner:
+    is_available = True
+
     def run_check(self, check_kind: CheckKind) -> CheckOutcome:
         """Pass every check."""
         result = CheckResult(command=check_kind.value, is_passing=True, output_excerpt="ok")
@@ -116,6 +118,8 @@ class FakeCheckRunner:
 
 
 class RefusingCheckRunner:
+    is_available = False
+
     def run_check(self, check_kind: CheckKind) -> CheckOutcome:
         """Refuse every check, naming it."""
         return CheckOutcome(result=None, refusal_reason=f"{check_kind.value} is not executed.")

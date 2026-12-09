@@ -32,7 +32,7 @@ The `reason` of every file is one line, at most 200 characters.
 
 ## Tests
 
-Call `run_check` before you submit anything that is code or configuration. This job refuses to run repository code, so the reply is a refusal: say in the summary that the change was not checked. Do not claim a check passed that you did not run.
+This job cannot run repository code. Say in the summary that the change was not checked. Do not claim a check passed that you did not run.
 
 ## Report-only items
 

@@ -53,7 +53,7 @@ async def run_with_budget[DependenciesT, OutputT](
         raise ModelBehaviorError from error
 
     except UnexpectedModelBehavior as error:
-        logger.debug("agent.model_behavior_error", role=call.role.value, reason=error.message)
+        logger.warning("agent.model_behavior_error", role=call.role.value, reason=error.message)
         raise ModelBehaviorError from error
 
     return run

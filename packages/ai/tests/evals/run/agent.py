@@ -35,7 +35,7 @@ def write_step() -> Step:
         path="AGENTS.md", action=PatchAction.REPLACE, content="No any.", reason="Covers types."
     )
 
-    return ("write_harness_file", {"change": change.model_dump(mode="json")})
+    return ("write_harness_file", change.model_dump(mode="json"))
 
 
 def submit_step() -> Step:

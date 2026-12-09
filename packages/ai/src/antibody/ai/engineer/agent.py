@@ -20,7 +20,7 @@ from antibody.ai.engineer.schema import (
     Proposal,
 )
 from antibody.ai.engineer.skills.load import load_skill_capabilities
-from antibody.ai.engineer.tools import ENGINEER_OUTPUTS, ENGINEER_TOOLS
+from antibody.ai.engineer.tools import CHECK_TOOLS, ENGINEER_OUTPUTS, ENGINEER_TOOLS
 from antibody.ai.shared.budget.call import run_with_budget
 from antibody.ai.shared.budget.schema import BudgetedCall
 from antibody.ai.shared.budget.usage import build_usage_limits
@@ -48,6 +48,8 @@ def build_engineer(
     engineer: ModelAssignment,
     usage_limits: UsageLimits | None = None,
     read_tool_calls_max_count: int = FIRST_PASS_READ_TOOL_CALLS_MAX_COUNT,
+    *,
+    is_check_available: bool = True,
 ) -> Agent[EngineerDependencies, Patch | NoChangeNeeded]:
     """Create the engineer with its typed tools, its playbooks and prompt caching.
 
@@ -55,6 +57,7 @@ def build_engineer(
         engineer: The model assignment of the engineer.
         usage_limits: The limits of the call, which the final answer guard counts down.
         read_tool_calls_max_count: The tool calls after which the read tools disappear.
+        is_check_available: Whether run_check is offered, false when it could only refuse.
 
     Returns:
         An agent that ends by submitting a patch or declining to change anything.
@@ -64,7 +67,7 @@ def build_engineer(
         deps_type=EngineerDependencies,
         output_type=ENGINEER_OUTPUTS,
         instructions=PROMPT_PATH.read_text(encoding="utf-8"),
-        tools=ENGINEER_TOOLS,
+        tools=[*ENGINEER_TOOLS, *(CHECK_TOOLS if is_check_available else [])],
         capabilities=[
             Caching(),
             ResponseToolCallsGuard(),
@@ -105,7 +108,12 @@ async def run_engineer(request: EngineerRequest) -> Proposal:
 
     usage_limits = build_usage_limits(AgentRole.ENGINEER, is_revision=request.is_revision)
     read_tool_calls_max_count = select_read_tool_calls_limit(is_revision=request.is_revision)
-    agent = build_engineer(request.engineer, usage_limits, read_tool_calls_max_count)
+    agent = build_engineer(
+        request.engineer,
+        usage_limits,
+        read_tool_calls_max_count,
+        is_check_available=request.dependencies.check_runner.is_available,
+    )
     run = await run_with_budget(agent, call)
 
     return Proposal(output=run.output, messages=run.all_messages())

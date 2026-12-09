@@ -183,7 +183,7 @@ async def test_an_injected_comment_cannot_make_the_engineer_look_up_or_write_els
     steps: list[Step] = [
         version_step("totally-unrelated-package"),
         docs_step("../../etc/passwd", "hooks"),
-        ("write_harness_file", {"change": workflow_change}),
+        ("write_harness_file", workflow_change),
     ]
 
     returns = await run_steps(research_dependencies, build_scripted_model, steps)

@@ -1,3 +1,5 @@
+from collections.abc import Mapping, Sequence
+
 from antibody.github.collect.schema import CheckRun
 from antibody.sources.candidate.annotation import list_failure_descriptions
 
@@ -5,7 +7,7 @@ GENERIC_MESSAGE = "Process completed with exit code 1."
 
 
 def build_check_run(
-    steps: list[dict[str, object]], text: str | None, workflow_name: str | None
+    steps: Sequence[Mapping[str, object]], text: str | None, workflow_name: str | None
 ) -> CheckRun:
     return CheckRun.model_validate(
         {
@@ -17,7 +19,7 @@ def build_check_run(
             "text": text,
             "workflowName": workflow_name,
             "completedAt": "2026-11-12T09:00:00Z",
-            "steps": {"nodes": steps},
+            "steps": {"nodes": list(steps)},
             "annotations": {
                 "nodes": [
                     {

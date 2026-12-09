@@ -309,3 +309,14 @@ def test_agents_need_a_pointer_to_the_memory_or_a_decision_log(
     logged = write_repository({"docs/adr/0001-use-zod.md": "# adr\n"})
 
     assert find_check(audit_checkout(logged), rules.SHARED_MEMORY_REFERENCED.id).is_passing
+
+
+def test_pointing_agents_at_the_memory_file_satisfies_the_audit(
+    write_repository: WriteRepository,
+) -> None:
+    before = write_repository({"AGENTS.md": "# a\n", ".antibody/memory.md": "# m\n"})
+    assert not find_check(audit_checkout(before), rules.SHARED_MEMORY_REFERENCED.id).is_passing
+
+    after = write_repository({"AGENTS.md": "# a\n\nRead `.antibody/memory.md` before you start.\n"})
+
+    assert find_check(audit_checkout(after), rules.SHARED_MEMORY_REFERENCED.id).is_passing

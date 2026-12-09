@@ -39,7 +39,7 @@ def _find_task_runner_paths(audit_input: AuditInput) -> tuple[str, ...]:
 
 
 def evaluate_one_check_command(audit_input: AuditInput) -> RuleOutcome:
-    """Check for a single check command: a script, a package script or a make target."""
+    """Check for one check command: a root package script, a make target or a check script."""
     scripts = select_files(audit_input, frozenset({HarnessFileKind.CHECK_SCRIPT}))
     evidence_paths = (
         tuple(file.path for file in scripts)
@@ -50,7 +50,9 @@ def evaluate_one_check_command(audit_input: AuditInput) -> RuleOutcome:
     return build_outcome(
         evidence_paths,
         "One command runs every check.",
-        "No check script, package script named check or verify, or make target was found.",
+        "No check entry point was found. Counted: a root package.json script named check, verify"
+        " or validate, a Makefile or justfile target named check, verify or validate, or"
+        " scripts/check.<ext> or scripts/verify.<ext> (sh, ts, js, py, mjs).",
     )
 
 

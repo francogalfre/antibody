@@ -8,8 +8,9 @@ import { getDatabase } from "@/lib/database/database";
 import { findInstalledRepository } from "@/lib/reports/repository";
 
 import type { ActionsClaims } from "@/lib/oidc/schema";
+import type { InstallationLookup } from "@/lib/publish/schema";
 
-export async function findInstallationId(claims: ActionsClaims): Promise<number | null> {
+export async function findInstallation(claims: ActionsClaims): Promise<InstallationLookup | null> {
   const target = await findInstalledRepository(claims);
 
   if (!target) {
@@ -27,5 +28,9 @@ export async function findInstallationId(claims: ActionsClaims): Promise<number 
         .where(eq(repositories.id, target.repositoryId)),
   );
 
-  return installation?.githubInstallationId ?? null;
+  if (!installation) {
+    return null;
+  }
+
+  return { installationId: installation.githubInstallationId, isActive: target.isActive };
 }

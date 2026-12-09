@@ -2,7 +2,7 @@ import { integer, pgTable, text, unique, uuid } from "drizzle-orm/pg-core";
 
 import { isolateByOrganization } from "@antibody/database/policies/isolation";
 import { createdAt, primaryId, timestampColumn } from "@antibody/database/schema/columns";
-import { pullRequestState, riskTier, rung } from "@antibody/database/schema/enums";
+import { pullRequestState, riskTier, runMode, rung } from "@antibody/database/schema/enums";
 import { problems } from "@antibody/database/schema/problems";
 import { repositories } from "@antibody/database/schema/repositories";
 import { organizationReference } from "@antibody/database/schema/tenant";
@@ -18,10 +18,15 @@ export const pullRequests = pgTable(
     problemId: uuid("problem_id").references(() => problems.id, { onDelete: "set null" }),
     number: integer("number").notNull(),
     url: text("url").notNull(),
+    title: text("title"),
+    branch: text("branch"),
+    mode: runMode("mode"),
     rung: rung("rung").notNull(),
     riskTier: riskTier("risk_tier").notNull(),
     state: pullRequestState("state").notNull().default("open"),
     mergedAt: timestampColumn("merged_at"),
+    closedAt: timestampColumn("closed_at"),
+    syncedAt: timestampColumn("synced_at"),
     createdAt: createdAt(),
   },
   (table) => [

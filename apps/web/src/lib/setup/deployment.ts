@@ -1,4 +1,7 @@
+import { readEnvironment } from "@/lib/environment/read";
 import { FormFailureError } from "@/lib/forms/failure";
+
+import type { SetupDeployment } from "@/lib/setup/schema";
 
 const SECURE_PROTOCOL = "https:";
 
@@ -13,4 +16,13 @@ export function resolveApiUrl(publicUrl: string): string {
   }
 
   return url.origin;
+}
+
+export function readSetupDeployment(): SetupDeployment {
+  const environment = readEnvironment();
+
+  return {
+    actionReference: environment.ANTIBODY_ACTION_REFERENCE,
+    apiUrl: resolveApiUrl(environment.ANTIBODY_PUBLIC_URL),
+  };
 }

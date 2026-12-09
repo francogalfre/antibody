@@ -5,6 +5,7 @@ from antibody.action.oidc.limits import (
     JSON_CONTENT_TYPE,
     MODEL_KEY_PATH,
     OIDC_AUDIENCE,
+    RUN_GATE_PATH,
     RUN_REPORT_PATH,
 )
 from antibody.action.oidc.schema import HttpRequest
@@ -30,6 +31,16 @@ def build_model_key_request(api_url: str, oidc_token: str) -> HttpRequest:
     return HttpRequest(
         method="POST",
         url=api_url.rstrip("/") + MODEL_KEY_PATH,
+        headers=build_authorized_headers(oidc_token),
+        body="{}",
+    )
+
+
+def build_run_gate_request(api_url: str, oidc_token: str) -> HttpRequest:
+    """Build the request that asks whether this run should happen."""
+    return HttpRequest(
+        method="POST",
+        url=api_url.rstrip("/") + RUN_GATE_PATH,
         headers=build_authorized_headers(oidc_token),
         body="{}",
     )

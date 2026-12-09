@@ -1,4 +1,4 @@
-import { respondBadRequest, respondForbidden } from "@/lib/api/respond";
+import { respondBadRequest, respondForbidden, respondInactive } from "@/lib/api/respond";
 import { PUBLISH_PERMISSIONS } from "@/lib/github/permissions";
 import { isPublishJob } from "@/lib/oidc/workflow";
 import { publishBodySchema } from "@/lib/publish/schema";
@@ -49,11 +49,17 @@ export async function issuePublishToken(
     return respondPlain("Too many token requests for this repository.", STATUS_TOO_MANY_REQUESTS);
   }
 
-  const installationId = await dependencies.findInstallationId(outcome.claims);
+  const installation = await dependencies.findInstallation(outcome.claims);
 
-  if (installationId === null) {
+  if (installation === null) {
     return respondPlain("The Antibody app is not installed on this repository.", STATUS_NOT_FOUND);
   }
+
+  if (!installation.isActive) {
+    return respondInactive();
+  }
+
+  const { installationId } = installation;
 
   const [, repositoryName = ""] = repository.split("/");
 

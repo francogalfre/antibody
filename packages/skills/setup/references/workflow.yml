@@ -2,7 +2,7 @@ name: antibody
 
 on:
   schedule:
-    - cron: "__ANTIBODY_SCHEDULE__"
+    - cron: "0 6 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -40,6 +40,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: antibody-agent
+    outputs:
+      should_run: ${{ steps.agent.outputs.should_run }}
     permissions:
       contents: read
       id-token: write
@@ -52,7 +54,8 @@ jobs:
         with:
           name: antibody-findings
           path: .antibody/run
-      - uses: __ANTIBODY_ACTION_REFERENCE__
+      - id: agent
+        uses: __ANTIBODY_ACTION_REFERENCE__
         with:
           step: agent
         env:
@@ -75,7 +78,7 @@ jobs:
 
   trial:
     needs: agent
-    if: vars.ANTIBODY_TRIAL == 'true'
+    if: needs.agent.outputs.should_run == 'true' && vars.ANTIBODY_TRIAL == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -107,7 +110,7 @@ jobs:
 
   publish:
     needs: [agent, trial]
-    if: always() && needs.agent.result == 'success' && needs.trial.result != 'failure'
+    if: always() && needs.agent.result == 'success' && needs.agent.outputs.should_run == 'true' && needs.trial.result != 'failure'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: antibody-publish

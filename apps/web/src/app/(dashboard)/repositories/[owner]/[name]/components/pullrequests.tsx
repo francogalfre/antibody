@@ -3,13 +3,25 @@ import { GitPullRequestIcon } from "hugeicons-react";
 import { Empty } from "@antibody/ui/empty";
 import { Badge } from "@antibody/ui/badge";
 
-import { humanizeIdentifier } from "@/utils/format";
+import { formatIsoDate, humanizeIdentifier } from "@/utils/format";
 
 import type { PullRequestRow } from "@/lib/dashboard/schema";
 
 type PullRequestsProperties = {
   pullRequests: PullRequestRow[];
 };
+
+function describeKind(row: PullRequestRow): string {
+  if (row.mode === "initial_vaccine") {
+    return "Vaccine";
+  }
+
+  return row.mode === "improvement" ? "Improvement" : "Pull request";
+}
+
+function describeTitle(row: PullRequestRow): string {
+  return row.title ?? `Pull request #${row.number}`;
+}
 
 function describeEffect(row: PullRequestRow) {
   if (row.effect === "effective") {
@@ -45,16 +57,23 @@ export function PullRequests({ pullRequests }: PullRequestsProperties) {
   return (
     <ul className="divide-y divide-line border-y border-line">
       {pullRequests.map((row) => (
-        <li key={row.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
-          <a href={row.url} className="font-mono text-[14px] text-bone-bright">
-            #{row.number}
-          </a>
-          <span className="font-mono text-[13px] text-muted">
-            {humanizeIdentifier(row.rung)}, {humanizeIdentifier(row.riskTier)}
-          </span>
-          <span className="flex-1 font-mono text-[13px] text-muted">{describeCounts(row)}</span>
-          <Badge tone={row.state === "merged" ? "immune" : "neutral"}>{row.state}</Badge>
-          {describeEffect(row)}
+        <li key={row.id} className="grid gap-2 py-4">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <a href={row.url} className="min-w-0 flex-1 text-[15px] text-bone-bright">
+              {describeTitle(row)}
+              <span className="ml-2 font-mono text-[13px] text-muted">#{row.number}</span>
+            </a>
+            <Badge tone={row.state === "merged" ? "immune" : "neutral"}>{row.state}</Badge>
+            {describeEffect(row)}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[13px] text-muted">
+            <span>{describeKind(row)}</span>
+            <span>
+              {humanizeIdentifier(row.rung)}, {humanizeIdentifier(row.riskTier)}
+            </span>
+            <time dateTime={row.createdAt.toISOString()}>{formatIsoDate(row.createdAt)}</time>
+            <span className="flex-1">{describeCounts(row)}</span>
+          </div>
         </li>
       ))}
     </ul>

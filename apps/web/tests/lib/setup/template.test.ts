@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { buildReplacements, removeScheduleTrigger, renderTemplate } from "@/lib/setup/template";
+import { buildReplacements, renderTemplate } from "@/lib/setup/template";
 
 import type { SetupChoices } from "@/lib/setup/schema";
 
@@ -35,7 +35,6 @@ describe("template rendering", () => {
     );
 
     expect(rendered).not.toContain("__ANTIBODY_");
-    expect(rendered).toContain('cron: "0 6 * * 3"');
     expect(rendered).toContain("uses: acme/antibody@v1");
   });
 
@@ -64,33 +63,14 @@ describe("template rendering", () => {
     expect(() => renderTemplate("value: __ANTIBODY_UNKNOWN__", new Map())).toThrow();
   });
 
-  test("a daily schedule runs every day", () => {
-    const rendered = renderTemplate(
-      readTemplate("workflow.yml"),
-      buildReplacements({ ...CHOICES, scheduleKind: "daily" }, DEPLOYMENT),
-    );
-
-    expect(rendered).toContain('cron: "0 6 * * *"');
-  });
-
-  test("a manual schedule writes no cron at all", () => {
-    const manual = { ...CHOICES, scheduleKind: "manual" } as const;
-    const rendered = removeScheduleTrigger(
-      renderTemplate(readTemplate("workflow.yml"), buildReplacements(manual, DEPLOYMENT)),
-    );
-
-    expect(rendered).toContain("on:\n  workflow_dispatch:\n");
-    expect(rendered).not.toContain("cron");
-    expect(rendered).not.toContain("schedule:");
-  });
-
-  test("no schedule ever uses a step in the day of month field", () => {
+  test("every schedule kind renders the same fixed daily cron", () => {
     for (const scheduleKind of ["daily", "weekly", "manual"] as const) {
       const rendered = renderTemplate(
         readTemplate("workflow.yml"),
         buildReplacements({ ...CHOICES, scheduleKind }, DEPLOYMENT),
       );
 
+      expect(rendered).toContain('cron: "0 6 * * *"');
       expect(rendered).not.toContain("*/");
     }
   });

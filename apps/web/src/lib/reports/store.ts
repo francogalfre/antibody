@@ -23,6 +23,7 @@ import type {
 export type ReportTarget = {
   organizationId: string;
   repositoryId: string;
+  isActive: boolean;
 };
 
 type ProblemIdentifiers = Map<string, string>;
@@ -119,7 +120,14 @@ async function upsertPullRequests(
     const problemId = draft.problemFingerprint
       ? (identifiers.get(draft.problemFingerprint) ?? null)
       : null;
-    const columns = { problemId, url: draft.url, rung: draft.rung, riskTier: draft.riskTier };
+    const columns = {
+      problemId,
+      url: draft.url,
+      title: draft.title,
+      mode: draft.mode,
+      rung: draft.rung,
+      riskTier: draft.riskTier,
+    };
 
     await transaction
       .insert(pullRequests)

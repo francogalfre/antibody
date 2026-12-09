@@ -27,6 +27,10 @@ export type PullRequestRow = {
   id: string;
   number: number;
   url: string;
+  title: string | null;
+  branch: string | null;
+  mode: string | null;
+  createdAt: Date;
   rung: string;
   riskTier: string;
   state: string;

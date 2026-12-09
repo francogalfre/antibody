@@ -83,6 +83,8 @@ function mapPullRequests(report: Report): PullRequestDraft[] {
         problemFingerprint: outcome.group_fingerprint,
         number,
         url,
+        title: patch.title,
+        mode: patch.mode,
         rung: patch.rung,
         riskTier: patch.risk_tier,
       },
